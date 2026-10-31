@@ -214,8 +214,8 @@
       case "template":
         if (typeof m.id === "string" && typeof m.html === "string") templates[m.id] = m.html;
         break;
-      case "visible":
-        root.classList.toggle("hidden", !m.visible);
+      case "mode":
+        root.dataset.mode = ["fade", "always", "hidden"].includes(m.mode) ? m.mode : "fade";
         break;
       case "enabled":
         root.classList.toggle("on", !!m.enabled);

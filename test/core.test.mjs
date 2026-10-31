@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 
 const C = createRequire(import.meta.url)("../web/js/core.js");
 
@@ -81,4 +82,38 @@ test("skill check difficulty and hits", () => {
 test("rgb takes arrays from chat colours", () => {
   assert.equal(C.rgb([255, 90, 106]), "255, 90, 106");
   assert.equal(C.rgb([300, -5, "x"]), null);
+});
+
+test("layout places", () => {
+  assert.equal(C.place("textui", "top-center"), "top");
+  assert.equal(C.place("chat", "nope", "bottom-left"), "bottom-left");
+  assert.equal(C.place("notify", undefined), "top-right");
+});
+
+test("Lua and JS agree on the layout choices", () => {
+  const lua = readFileSync(new URL("../shared/sanitize.lua", import.meta.url), "utf8");
+  const start = lua.indexOf("local LAYOUT_CHOICES");
+  const block = lua.slice(lua.indexOf("{", start) + 1, lua.indexOf("\n}", start));
+  const fromLua = {};
+  for (const m of block.matchAll(/(\w+) = \{([^}]*)\}/g)) fromLua[m[1]] = [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(fromLua, C.LAYOUT);
+});
+
+test("every file the manifest lists exists", () => {
+  const root = new URL("../", import.meta.url);
+  const manifest = readFileSync(new URL("fxmanifest.lua", root), "utf8");
+  const files = [...manifest.matchAll(/'([^']+\.(?:lua|html|css|js))'/g)].map((m) => m[1]);
+  assert.ok(files.length > 10);
+  for (const f of files) {
+    if (f.includes("*")) {
+      // a glob like web/css/*.css must match at least one file
+      const dir = f.slice(0, f.lastIndexOf("/") + 1);
+      const ext = f.slice(f.lastIndexOf("."));
+      assert.ok(readdirSync(new URL(dir, root)).some((n) => n.endsWith(ext)), f + " matches nothing");
+    } else {
+      assert.ok(existsSync(new URL(f, root)), f + " is missing");
+    }
+  }
+  const html = readFileSync(new URL("web/index.html", root), "utf8");
+  for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(existsSync(new URL("web/" + m[1], root)), m[1] + " is missing");
 });

@@ -109,9 +109,11 @@ local function run(opts, style)
     local disable = type(opts.disable) == 'table' and opts.disable or {}
     local cancelControl = Config.Progress and Config.Progress.cancelControl or 73
 
-    CUISend({
+    CUI.Send({
         action = 'progress', state = 'start', style = style,
-        position = opts.position,
+        position = style == 'circle'
+            and CUI.Place('circle', opts.position, CUI.GetLayout().circle)
+            or CUI.Place('progress', opts.position, CUI.GetLayout().progress),
         label = opts.label and tostring(opts.label):sub(1, 120) or '',
         duration = duration,
         canCancel = opts.canCancel == true,
@@ -148,13 +150,13 @@ local function run(opts, style)
     local ok = not active.cancelled
     stopAnim(PlayerPedId(), playing)
     removeProps(props)
-    CUISend({ action = 'progress', style = style, state = ok and 'done' or 'cancel' })
+    CUI.Send({ action = 'progress', style = style, state = ok and 'done' or 'cancel' })
     active = nil
     return ok
 end
 exports('Progress', function(opts) return run(opts, 'bar') end)
 
---- Same options, round. position = 'middle' (default) or 'bottom'.
+--- Same options, round. position = 'middle' or 'bottom' (default: Config.Layout.circle).
 exports('ProgressCircle', function(opts) return run(opts, 'circle') end)
 
 exports('IsProgressActive', function()

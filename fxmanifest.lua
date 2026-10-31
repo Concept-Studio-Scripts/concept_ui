@@ -15,12 +15,15 @@ shared_scripts {
 }
 
 client_scripts {
-    'client/main.lua',
+    'client/nui.lua',
+    'client/layout.lua',
+    'client/notify.lua',
     'client/progress.lua',
     'client/dialog.lua',
     'client/context.lua',
     'client/skillcheck.lua',
     'client/chat.lua',
+    'client/demo.lua',
 }
 
 server_scripts {

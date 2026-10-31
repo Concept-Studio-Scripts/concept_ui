@@ -4,13 +4,14 @@
   --c: var(--cn-accent);
   position: fixed;
   left: 50%;
-  top: 62%;
+  top: 66%;
   width: calc(124px * var(--cn-scale));
   height: calc(124px * var(--cn-scale));
   translate: -50% -50%;
   display: none;
   z-index: 25;
 }
+#cn-skill[data-pos="middle"] { top: 50%; }
 #cn-skill.open { display: block; }
 #cn-skill.hit { --c: var(--cn-success); }
 #cn-skill.miss { --c: var(--cn-error); }

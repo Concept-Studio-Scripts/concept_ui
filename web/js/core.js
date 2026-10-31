@@ -6,10 +6,17 @@
 })(typeof self !== "undefined" ? self : this, function () {
   const TYPES = ["success", "error", "warning", "info", "primary"];
   const ALIASES = { inform: "info", information: "info", danger: "error", fail: "error", warn: "warning" };
-  const POSITIONS = [
-    "top-right", "top-left", "top", "bottom-right", "bottom-left", "bottom", "center-right", "center-left",
-  ];
-  const TEXTUI_POSITIONS = ["left-center", "right-center", "top", "bottom"];
+  // Valid places per part; the first is the fallback. Same table as shared/sanitize.lua.
+  const LAYOUT = {
+    notify: ["top-right", "top-left", "top", "bottom-right", "bottom-left", "bottom", "center-right", "center-left"],
+    textui: ["left-center", "right-center", "top", "bottom"],
+    progress: ["bottom", "top"],
+    circle: ["middle", "bottom"],
+    context: ["right", "left"],
+    skill: ["bottom", "middle"],
+    chat: ["top-left", "middle-left", "bottom-left"],
+  };
+  const LAYOUT_ALIASES = { "top-center": "top", "bottom-center": "bottom", center: "middle" };
 
   function type(t) {
     t = typeof t === "string" ? t.toLowerCase() : "";
@@ -17,12 +24,14 @@
     return TYPES.includes(t) ? t : "info";
   }
 
-  function position(p, fallback) {
-    return POSITIONS.includes(p) ? p : fallback || "top-right";
-  }
-
-  function textuiPosition(p, fallback) {
-    return TEXTUI_POSITIONS.includes(p) ? p : fallback || "left-center";
+  /** A valid place for one part, or the fallback, or the part's default. */
+  function place(part, value, fallback) {
+    const choices = LAYOUT[part] || [];
+    if (typeof value === "string") {
+      const v = LAYOUT_ALIASES[value.toLowerCase()] || value.toLowerCase();
+      if (choices.includes(v)) return v;
+    }
+    return choices.includes(fallback) ? fallback : choices[0];
   }
 
   function duration(d) {
@@ -173,7 +182,7 @@
   }
 
   return {
-    TYPES, POSITIONS, type, position, textuiPosition, duration, stackKey, enterOffset, rgb, percent,
+    TYPES, LAYOUT, type, place, duration, stackKey, enterOffset, rgb, percent,
     escapeHtml, colorSegments, colorHtml, formatTemplate, matchSuggestions,
     skillDifficulty, skillHit, skillZoneStart,
   };

@@ -7,7 +7,7 @@ window.CUI = (() => {
   const cfg = {
     maxVisible: 5,
     stack: true,
-    textUIPosition: "left-center",
+    layout: { notify: "top-right", textui: "left-center", progress: "bottom", circle: "middle", context: "right", skill: "bottom", chat: "top-left" },
     cancelKey: "X",
     text: {
       cancelled: "Cancelled",

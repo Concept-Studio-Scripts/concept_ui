@@ -18,8 +18,8 @@ local function SkillCheck(difficulty, inputs)
     nextId = nextId + 1
     local p = promise.new()
     current = { p = p, id = nextId }
-    CUIFocus('skill', false)
-    CUISend({ action = 'skill', show = true, id = nextId, difficulty = difficulty, inputs = keys })
+    CUI.Focus('skill', false)
+    CUI.Send({ action = 'skill', show = true, id = nextId, difficulty = difficulty, inputs = keys })
     local ok = Citizen.Await(p)
     return ok == true
 end
@@ -29,7 +29,7 @@ local function finish(ok)
     local c = current
     if not c then return end
     current = nil
-    CUIUnfocus('skill')
+    CUI.Unfocus('skill')
     c.p:resolve(ok)
 end
 
@@ -37,7 +37,7 @@ exports('SkillCheckActive', function() return current ~= nil end)
 
 exports('CancelSkillCheck', function()
     if not current then return end
-    CUISend({ action = 'skill', show = false })
+    CUI.Send({ action = 'skill', show = false })
     finish(false)
 end)
 

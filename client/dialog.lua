@@ -9,8 +9,8 @@ local function Alert(data)
     if current then current:resolve('cancel') end
     local p = promise.new()
     current = p
-    CUIFocus('alert', true)
-    CUISend({
+    CUI.Focus('alert', true)
+    CUI.Send({
         action = 'alert',
         show = true,
         header = data.header and tostring(data.header):sub(1, 120) or nil,
@@ -26,7 +26,7 @@ local function Alert(data)
     local result = Citizen.Await(p)
     if current == p then
         current = nil
-        CUIUnfocus('alert')
+        CUI.Unfocus('alert')
     end
     return result
 end
@@ -37,8 +37,8 @@ exports('CloseAlert', function()
     if not current then return end
     local p = current
     current = nil
-    CUISend({ action = 'alert', show = false })
-    CUIUnfocus('alert')
+    CUI.Send({ action = 'alert', show = false })
+    CUI.Unfocus('alert')
     p:resolve('cancel')
 end)
 
@@ -47,6 +47,6 @@ RegisterNUICallback('alertResult', function(data, cb)
     local p = current
     if not p then return end
     current = nil
-    CUIUnfocus('alert')
+    CUI.Unfocus('alert')
     p:resolve(data and data.result == 'confirm' and 'confirm' or 'cancel')
 end)

@@ -103,6 +103,7 @@
   flex-direction: column;
   z-index: 30;
 }
+#cn-context[data-side="left"] { right: auto; left: calc(var(--cn-edge) + 2vw); }
 #cn-context.open { display: flex; }
 
 .cn-x-head {

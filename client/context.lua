@@ -85,8 +85,8 @@ local function display(id)
         }
     end
     openId = id
-    CUIFocus('context', true)
-    CUISend({
+    CUI.Focus('context', true)
+    CUI.Send({
         action = 'context',
         show = true,
         id = id,
@@ -101,9 +101,9 @@ local function hide(runExit)
     if not openId then return end
     local menu = menus[openId]
     openId = nil
-    CUIUnfocus('context')
-    CUISend({ action = 'context', show = false })
-    if runExit and menu and menu.onExit then CUISafeCall(menu.onExit) end
+    CUI.Unfocus('context')
+    CUI.Send({ action = 'context', show = false })
+    if runExit and menu and menu.onExit then CUI.SafeCall(menu.onExit) end
 end
 
 exports('ShowContext', display)
@@ -122,7 +122,7 @@ RegisterNUICallback('contextSelect', function(data, cb)
     elseif not o.keepOpen then
         hide(false)
     end
-    if o.onSelect then CUISafeCall(o.onSelect, o.args) end
+    if o.onSelect then CUI.SafeCall(o.onSelect, o.args) end
     if o.event then TriggerEvent(o.event, o.args) end
     if o.serverEvent then TriggerServerEvent(o.serverEvent, o.args) end
 end)
@@ -131,7 +131,7 @@ RegisterNUICallback('contextBack', function(data, cb)
     cb({})
     local menu = menus[openId]
     if not menu or data.id ~= openId or not menu.menu then return end
-    if menu.onBack then CUISafeCall(menu.onBack) end
+    if menu.onBack then CUI.SafeCall(menu.onBack) end
     display(menu.menu)
 end)
 

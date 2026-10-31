@@ -3,17 +3,34 @@
   const C = CNCore;
   const cfg = CUI.cfg;
 
+  const byId = (id) => document.getElementById(id);
+
+  /** Put each part where the layout says. Notify and circle positions travel with each message. */
+  function applyLayout(layout) {
+    if (!layout) return;
+    for (const part of Object.keys(C.LAYOUT)) cfg.layout[part] = C.place(part, layout[part], cfg.layout[part]);
+    const tui = byId("cn-textui");
+    if (!tui.classList.contains("open")) tui.dataset.pos = cfg.layout.textui;
+    byId("cn-progress").dataset.pos = cfg.layout.progress;
+    byId("cn-context").dataset.side = cfg.layout.context;
+    byId("cn-skill").dataset.pos = cfg.layout.skill;
+    byId("cn-chat").dataset.pos = cfg.layout.chat;
+  }
+
+  CUI.on("layout", (m) => applyLayout(m.layout));
+
+  // Pause menu, cutscenes, SetHidden: hide the passive parts.
+  CUI.on("hidden", (m) => document.body.classList.toggle("cn-hidden", !!m.hidden));
+
   CUI.on("config", (m) => {
     if (m.maxVisible > 0) cfg.maxVisible = Math.floor(m.maxVisible);
     cfg.stack = m.stack !== false;
-    if (m.textUIPosition) cfg.textUIPosition = C.textuiPosition(m.textUIPosition);
-    document.getElementById("cn-textui").dataset.pos = cfg.textUIPosition;
+    applyLayout(m.layout);
     if (m.text) Object.assign(cfg.text, m.text);
     if (m.cancelKey) cfg.cancelKey = String(m.cancelKey);
     if (m.chat) {
       if (m.chat.fadeMs > 0) cfg.chat.fadeMs = m.chat.fadeMs;
       if (m.chat.maxMessages > 0) cfg.chat.maxMessages = Math.min(500, m.chat.maxMessages);
-      if (m.chat.position) document.getElementById("cn-chat").dataset.pos = m.chat.position;
     }
     const root = document.documentElement.style;
     if (m.scale > 0) root.setProperty("--cn-scale", String(Math.min(2, Math.max(0.6, m.scale))));

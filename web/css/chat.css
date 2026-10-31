@@ -10,15 +10,15 @@
   flex-direction: column;
   z-index: 20;
 }
+#cn-chat[data-pos="middle-left"] { top: 30vh; }
 #cn-chat[data-pos="bottom-left"] { top: auto; bottom: 34vh; }
 #cn-chat.on { display: flex; }
-#cn-chat.hidden { visibility: hidden; }
 
 .cn-ch-log {
   display: flex;
   flex-direction: column;
   gap: calc(4px * var(--cn-scale));
-  max-height: calc(11 * 33px * var(--cn-scale));
+  max-height: min(calc(11 * 33px * var(--cn-scale)), 32vh);
   padding-bottom: 4px; /* room for the hard shadows */
   overflow-y: hidden;
   scrollbar-width: none;
@@ -53,7 +53,10 @@
 .cn-ch-row.tpl { display: block; padding: calc(5px * var(--cn-scale)) calc(12px * var(--cn-scale)); }
 /* old messages fade away while the chat is closed */
 .cn-ch-row.old { opacity: 0; transform: translateX(-6px); }
-#cn-chat.open .cn-ch-row.old { opacity: 1; transform: none; transition-duration: 0.18s; }
+#cn-chat.open .cn-ch-row.old,
+#cn-chat[data-mode="always"] .cn-ch-row.old { opacity: 1; transform: none; transition-duration: 0.18s; }
+/* mode "hidden": messages only while typing */
+#cn-chat[data-mode="hidden"]:not(.open) .cn-ch-log { visibility: hidden; }
 
 /* solid slanted name tag */
 .cn-ch-author {

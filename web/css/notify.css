@@ -17,9 +17,10 @@
 .cn-stack[data-pos="center-right"] { top: 38%; right: var(--cn-edge); }
 .cn-stack[data-pos="center-left"] { top: 38%; left: var(--cn-edge); }
 
-/* while a context menu is open, right-side notifications slide left of it */
-.cn-stack[data-pos$="right"] { transition: right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 366px * var(--cn-scale)); }
+/* while a context menu is open, notifications on its side slide out of the way */
+.cn-stack { transition: right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+body.cn-ctx-right .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 366px * var(--cn-scale)); }
+body.cn-ctx-left .cn-stack[data-pos$="left"] { left: calc(var(--cn-edge) + 2vw + 366px * var(--cn-scale)); }
 
 /* Each card sits in a slot so the stack can close the gap smoothly. */
 .cn-slot { padding-bottom: var(--cn-gap); }
@@ -193,6 +194,7 @@ body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 36
   display: none;
   z-index: 11;
 }
+#cn-progress[data-pos="top"] { bottom: auto; top: calc(var(--cn-edge) + 5vh); }
 #cn-progress.open { display: block; }
 #cn-progress.done { --c: var(--cn-success); }
 #cn-progress.cancel { --c: var(--cn-error); }
@@ -275,3 +277,10 @@ body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 36
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 .cn-p-hint:empty { display: none; }
+
+/* Hidden (pause menu, cutscenes, SetHidden): the passive parts go away, dialogs and menus stay */
+body.cn-hidden .cn-stack,
+body.cn-hidden #cn-textui,
+body.cn-hidden #cn-progress,
+body.cn-hidden #cn-circle,
+body.cn-hidden #cn-chat { visibility: hidden; }

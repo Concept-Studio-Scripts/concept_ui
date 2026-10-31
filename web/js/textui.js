@@ -28,7 +28,7 @@
     }
     const wasOpen = tui.classList.contains("open");
     tui.getAnimations().forEach((a) => a.cancel());
-    tui.dataset.pos = C.textuiPosition(msg.position, cfg.textUIPosition);
+    tui.dataset.pos = C.place("textui", msg.position, cfg.layout.textui);
     const rgb = C.rgb(msg.color);
     if (rgb) tui.style.setProperty("--c", rgb);
     else tui.style.removeProperty("--c");

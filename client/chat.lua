@@ -12,7 +12,7 @@ local function send(op, data)
     if not active then return end
     data = data or {}
     data.action, data.op = 'chat', op
-    CUISend(data)
+    CUI.Send(data)
 end
 
 local function addMessage(msg)
@@ -34,10 +34,10 @@ local function setOpen(v)
     if v == open then return end
     open = v
     if v then
-        CUIFocus('chat', false)
+        CUI.Focus('chat', false)
         send('open')
     else
-        CUIUnfocus('chat')
+        CUI.Unfocus('chat')
         send('close')
     end
 end
@@ -72,21 +72,70 @@ RegisterNetEvent('chat:clear', function()
     send('clear')
 end)
 
+-- Mode: fade / always / hidden, saved per player -------------------------------
+
+local MODE_KVP = 'concept_ui:chatMode'
+local mode = nil
+
+local function applyMode()
+    send('mode', { mode = mode })
+end
+
+---@param m 'fade'|'always'|'hidden'
+---@param save boolean|nil remember it for this player
+local function setMode(m, save)
+    if not CUI.CHAT_MODES[m] then return false end
+    mode = m
+    if save then SetResourceKvp(MODE_KVP, m) end
+    applyMode()
+    return true
+end
+
+do
+    local saved = GetResourceKvpString(MODE_KVP)
+    mode = CUI.CHAT_MODES[saved] and saved or (CUI.CHAT_MODES[Config.Chat.mode] and Config.Chat.mode or 'fade')
+end
+
+if Config.Chat.modeCommand then
+    local order = { 'fade', 'always', 'hidden' }
+    RegisterCommand(Config.Chat.modeCommand, function(_, args)
+        local wanted = args[1] and args[1]:lower()
+        if not CUI.CHAT_MODES[wanted] then
+            -- no argument: go to the next mode
+            for i, m in ipairs(order) do
+                if m == mode then wanted = order[i % #order + 1] break end
+            end
+        end
+        setMode(wanted, true)
+        local labels = Config.Text.chatModes or {}
+        CUI.Notify(labels[wanted] or wanted, 'info', 2500)
+    end, false)
+end
+
 -- Exports ---------------------------------------------------------------------
 
 exports('AddChatMessage', addMessage)
 exports('ClearChat', function() send('clear') end)
 exports('IsChatOpen', function() return open end)
 exports('CloseChat', function() setOpen(false) end)
+--- Change the chat mode for this player: 'fade', 'always' or 'hidden'. save = remember it.
+exports('SetChatMode', function(m, save) return setMode(m, save) end)
+exports('GetChatMode', function() return mode end)
 
 -- Open with T (players can rebind it under Settings > Key Bindings > FiveM) --
 
 RegisterCommand('cui_chat', function()
     if not active or open then return end
-    if IsPauseMenuActive() or CUIHasFocus() then return end
+    -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
+    if IsPauseMenuActive() or CUI.IsHidden() or CUI.HasFocus() or IsNuiFocused() then return end
     setOpen(true)
 end, false)
 RegisterKeyMapping('cui_chat', 'Open chat', 'keyboard', Config.Chat.key or 't')
+
+-- Close the chat when the UI gets hidden (pause menu, cutscene, SetHidden).
+AddEventHandler('concept_ui:hiddenChanged', function(isHidden)
+    if isHidden then setOpen(false) end
+end)
 
 RegisterNUICallback('chatSubmit', function(data, cb)
     cb({})
@@ -134,18 +183,7 @@ CreateThread(function()
     end
     active = true
     send('enabled', { enabled = true })
+    applyMode()
     TriggerServerEvent('concept_ui:chatInit')
     refreshClientCommands()
-
-    -- hide while the pause menu is open
-    local hidden = false
-    while true do
-        local h = IsPauseMenuActive()
-        if h ~= hidden then
-            hidden = h
-            send('visible', { visible = not h })
-            if h then setOpen(false) end
-        end
-        Wait(300)
-    end
 end)

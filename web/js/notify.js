@@ -37,7 +37,7 @@
       message: raw.message ? String(raw.message) : null,
       type: C.type(raw.type),
       duration: C.duration(raw.duration),
-      position: C.position(raw.position),
+      position: C.place("notify", raw.position, cfg.layout.notify),
       icon: raw.icon ? String(raw.icon) : null,
       color: raw.color,
     };

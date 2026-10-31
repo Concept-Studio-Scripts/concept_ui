@@ -55,6 +55,26 @@ k, t = CUI.SplitKey('Open door')
 eq(k, nil, 'no key')
 eq(t, 'Open door', 'plain text')
 
+-- layout
+eq(CUI.Place('textui', 'top-center'), 'top', 'ox_lib top-center')
+eq(CUI.Place('textui', 'nowhere'), 'left-center', 'bad textui falls back to first choice')
+eq(CUI.Place('chat', 'nowhere', 'bottom-left'), 'bottom-left', 'fallback used')
+eq(CUI.Place('circle', 'center'), 'middle', 'center alias')
+eq(pcall(CUI.Place, 'nope', 'x'), false, 'unknown part errors')
+local base = { notify = 'top-right', chat = 'top-left', textui = 'left-center' }
+local hud = { notify = 'center-right', chat = 'middle-left' }
+local l = CUI.ResolveLayout(base, hud, false, nil)
+eq(l.notify, 'top-right', 'no hud keeps base')
+eq(l.skill, 'bottom', 'missing part gets default')
+l = CUI.ResolveLayout(base, hud, true, nil)
+eq(l.notify, 'center-right', 'hud layout applies while hud runs')
+eq(l.textui, 'left-center', 'parts the hud layout skips stay')
+l = CUI.ResolveLayout(base, hud, true, { notify = 'bottom' })
+eq(l.notify, 'bottom', 'runtime change wins')
+l = CUI.ResolveLayout(base, false, true, nil)
+eq(l.chat, 'top-left', 'HudLayout = false ignores the hud')
+eq(CUI.Build({ description = 'x' }, nil, nil, nil, { position = 'center-right' }).position, 'center-right', 'notify default from layout')
+
 if failed > 0 then
     print(failed .. ' failed')
     os.exit(1)

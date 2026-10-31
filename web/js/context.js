@@ -112,7 +112,7 @@
     if (!m.show) {
       if (!menu) return;
       menu = null;
-      document.body.classList.remove("cn-ctx");
+      document.body.classList.remove("cn-ctx-right", "cn-ctx-left");
       CUI.popOut(root, () => !menu && root.classList.remove("open"), "translateX(24px)");
       return;
     }
@@ -120,7 +120,8 @@
     menu = { id: m.id, canBack: !!m.canBack, canClose: m.canClose !== false, options: m.options || [] };
     root.getAnimations().forEach((a) => a.cancel());
     root.classList.add("open");
-    document.body.classList.add("cn-ctx"); // right-side notifications move aside
+    // notifications on the same side move aside
+    document.body.classList.add(root.dataset.side === "left" ? "cn-ctx-left" : "cn-ctx-right");
     render(m);
     if (!wasOpen) CUI.popIn(root, "translateX(32px)");
   }
