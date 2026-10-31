@@ -296,8 +296,8 @@ end
 -- (test/core.test.mjs checks they match).
 CUI.THEME_LOOK = {
     default = { bg = { 16, 18, 22 }, opacity = 0.95, radius = 6 },
-    midnight = { bg = { 0, 0, 0 }, opacity = 0.9, radius = 2 },
-    light = { bg = { 243, 244, 246 }, opacity = 0.97, radius = 6 },
+    midnight = { bg = { 0, 0, 0 }, opacity = 0.92, radius = 0 },
+    light = { bg = { 255, 255, 255 }, opacity = 0.97, radius = 12 },
 }
 CUI.THEME_PRESETS = { 'default', 'midnight', 'light' }
 local PRESETS = {}
@@ -347,7 +347,7 @@ function CUI.ThemePanel(t)
     if h and #h == 6 then r, g, b = tonumber(h:sub(1, 2), 16), tonumber(h:sub(3, 4), 16), tonumber(h:sub(5, 6), 16) end
     local op = (t.opacity and t.opacity > 0) and math.max(0.3, math.min(1, t.opacity)) or look.opacity
     local light = (r + g + b) / 3 > 150
-    local function lift(v) return math.floor((light and v + (255 - v) * 0.6 or v + (255 - v) * 0.07) + 0.5) end
+    local function lift(v) return math.floor((light and v * 0.95 or v + (255 - v) * 0.07) + 0.5) end
     return {
         bg = ('rgba(%d, %d, %d, %g)'):format(r, g, b, round2(op)),
         bg2 = ('rgba(%d, %d, %d, %g)'):format(lift(r), lift(g), lift(b), round2(math.min(1, op + 0.03))),

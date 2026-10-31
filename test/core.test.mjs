@@ -130,9 +130,10 @@ test("theme table matches the Lua one, and panels come out the same", () => {
   const p = C.themePanel({ preset: "light", background: "#000", opacity: 0.5 });
   assert.equal(p.bg, "rgba(0, 0, 0, 0.5)");
   assert.equal(p.bg2, "rgba(18, 18, 18, 0.53)");
-  assert.equal(p.radius, 6);
+  assert.equal(p.radius, 12);
   assert.equal(p.light, false);
-  assert.equal(C.themePanel({ preset: "midnight" }).radius, 2);
+  assert.equal(C.themePanel({ preset: "midnight" }).radius, 0);
+  assert.equal(C.themePanel({ preset: "light" }).bg2, "rgba(242, 242, 242, 1)");
   assert.equal(C.themePanel({ preset: "light" }).light, true);
   assert.equal(C.themePanel({ preset: "glass" }).bg, C.themePanel({}).bg);
 });

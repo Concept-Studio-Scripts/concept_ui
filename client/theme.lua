@@ -55,6 +55,7 @@ RegisterNUICallback('targetTheme', function(_, cb)
     local t = CUI.GetTheme()
     local panel = CUI.ThemePanel(t)
     cb({
+        preset = t.preset,
         accent = t.accent or Config.Accent,
         panel = panel.bg,
         radius = panel.radius,

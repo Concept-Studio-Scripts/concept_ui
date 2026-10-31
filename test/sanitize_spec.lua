@@ -132,9 +132,10 @@ eq(CUI.Theme('glass').preset, 'default', 'an old saved glass theme falls back to
 local panel = CUI.ThemePanel(CUI.Theme({ preset = 'light', background = '#000', opacity = 0.5 }))
 eq(panel.bg, 'rgba(0, 0, 0, 0.5)', 'own panel colour and opacity')
 eq(panel.bg2, 'rgba(18, 18, 18, 0.53)', 'second panel colour lifted')
-eq(panel.radius, 6, 'light keeps its corners')
+eq(panel.radius, 12, 'light keeps its corners')
 eq(panel.light, false, 'black panel is dark')
-eq(CUI.ThemePanel(CUI.Theme('midnight')).radius, 2, 'midnight corners')
+eq(CUI.ThemePanel(CUI.Theme('midnight')).radius, 0, 'midnight corners')
+eq(CUI.ThemePanel(CUI.Theme('light')).bg2, 'rgba(242, 242, 242, 1)', 'light second panel is a little darker')
 eq(CUI.ThemePanel(CUI.Theme('light')).light, true, 'light preset is light')
 
 -- text: every language has every word of English, and overrides win

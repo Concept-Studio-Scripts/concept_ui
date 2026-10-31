@@ -23,7 +23,8 @@ async function applyTheme() {
   if (accent) root.style.setProperty("--accent", accent.join(", "));
   // concept_ui sends the panel colour ready to use (CUI.ThemePanel)
   if (typeof t.panel === "string" && /^rgba\([\d\s.,]+\)$/.test(t.panel)) root.style.setProperty("--bg", t.panel);
-  if (t.light) root.dataset.theme = "light";
+  if (t.preset === "midnight" || t.preset === "light") root.dataset.theme = t.preset;
+  else if (t.light) root.dataset.theme = "light";
   else delete root.dataset.theme;
   if (Number.isFinite(t.radius)) root.style.setProperty("--radius", `${t.radius}px`);
   if (t.scale > 0) root.style.setProperty("--scale", String(Math.min(2, Math.max(0.6, t.scale))));

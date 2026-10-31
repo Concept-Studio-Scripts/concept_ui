@@ -1,6 +1,7 @@
 /* UI editor (/editui): a panel on the right, so the notifications stay visible as a preview */
 
 #cn-editor {
+  --cn-scale: var(--cn-ed-scale, 1);
   position: fixed;
   top: 0;
   bottom: 0;

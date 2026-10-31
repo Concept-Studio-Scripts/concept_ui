@@ -13,7 +13,12 @@
   --radius: 6px;
   --scale: 1;
 }
-:root[data-theme="light"] { --text: #1b1e25; }
+:root[data-theme="light"] { --text: #1b1e25; --radius: 12px; }
+:root[data-theme="midnight"] .option { box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.55); }
+:root[data-theme="midnight"] .option:hover { box-shadow: inset 0 0 0 1px rgb(var(--accent)), inset 3px 0 0 rgb(var(--accent)); }
+:root[data-theme="midnight"] .option-icon { background: transparent; color: rgb(var(--accent)); clip-path: none; }
+:root[data-theme="light"] .option { box-shadow: 0 6px 18px rgba(10, 14, 25, 0.22); }
+:root[data-theme="light"] .option-icon { clip-path: none; }
 
 body {
   visibility: hidden;

@@ -37,14 +37,6 @@
   --cn-edge: calc(28px * var(--cn-scale));
 }
 
-/* Panel colour, opacity and corners come from CNCore.themePanel (web/js/app.js); the light theme also swaps the text colours. */
-:root[data-theme="light"] {
-  --cn-line: rgba(17, 19, 27, 0.08);
-  --cn-text: #1b1e25;
-  --cn-dim: rgba(27, 30, 37, 0.64);
-  --cn-ink: 17, 19, 27;
-  --cn-strong: #11131b;
-}
 
 /* Font Awesome icons sit where the built-in SVGs do */
 .cn-fa { display: inline-block; font-size: calc(17px * var(--cn-scale)); line-height: 1; }

@@ -72,7 +72,8 @@
     return { node: row, paint };
   }
 
-  function slider(min, max, step, get, set, fmt) {
+  /** live = false: the label follows while dragging, the value applies on release. */
+  function slider(min, max, step, get, set, fmt, live = true) {
     const wrap = CUI.el("div", "cn-ed-slide");
     const e = CUI.el("input");
     e.type = "range";
@@ -81,7 +82,11 @@
     e.step = step;
     const out = CUI.el("span");
     const paint = () => { e.value = get(); out.textContent = fmt(Number(e.value)); };
-    e.addEventListener("input", () => { set(Number(e.value)); out.textContent = fmt(Number(e.value)); apply(); });
+    e.addEventListener("input", () => {
+      out.textContent = fmt(Number(e.value));
+      if (live) { set(Number(e.value)); apply(); }
+    });
+    if (!live) e.addEventListener("change", () => { set(Number(e.value)); apply(); sampleNotify(); });
     wrap.append(e, out);
     paint();
     return { node: wrap, paint };
@@ -102,7 +107,7 @@
     const panel = colours(PANELS, "background", true);
     const opacity = slider(30, 100, 1, () => Math.round((theme.opacity || (C.THEMES[theme.preset] || C.THEMES.default).opacity) * 100), (v) => { theme.opacity = v / 100; }, (v) => `${v}%`);
     const radius = slider(0, 20, 1, () => (Number.isFinite(theme.radius) ? theme.radius : (C.THEMES[theme.preset] || C.THEMES.default).radius), (v) => { theme.radius = v; }, (v) => `${v}px`);
-    const scale = slider(60, 200, 5, () => Math.round((theme.scale || 1) * 100), (v) => { theme.scale = v / 100; }, (v) => `${v}%`);
+    const scale = slider(60, 200, 5, () => Math.round((theme.scale || 1) * 100), (v) => { theme.scale = v / 100; }, (v) => `${v}%`, false);
     body.append(
       section(tx.theme, preset),
       section(tx.accent, accent.node),
@@ -142,6 +147,8 @@
   CUI.on("editor", (m) => {
     if (!m.show) return close(null);
     open = true;
+    // the editor keeps the size it opened with, so its own sliders do not move under the mouse
+    back.style.setProperty("--cn-ed-scale", getComputedStyle(document.documentElement).getPropertyValue("--cn-scale").trim() || "1");
     admin = m.admin !== false;
     personal = m.personal !== false;
     base = { accent: CUI.cfg.baseAccent, ...(m.base || {}) };

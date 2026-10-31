@@ -72,8 +72,8 @@
   // Panel colour, opacity and corners of each theme. Same table as CUI.THEME_LOOK in shared/sanitize.lua.
   const THEMES = {
     default: { bg: [16, 18, 22], opacity: 0.95, radius: 6 },
-    midnight: { bg: [0, 0, 0], opacity: 0.9, radius: 2 },
-    light: { bg: [243, 244, 246], opacity: 0.97, radius: 6 },
+    midnight: { bg: [0, 0, 0], opacity: 0.92, radius: 0 },
+    light: { bg: [255, 255, 255], opacity: 0.97, radius: 12 },
   };
   const round2 = (v) => Math.round(v * 100) / 100;
 
@@ -85,7 +85,7 @@
     const [r, g, b] = own ? own.split(",").map(Number) : look.bg;
     const op = t.opacity > 0 ? Math.max(0.3, Math.min(1, t.opacity)) : look.opacity;
     const light = (r + g + b) / 3 > 150;
-    const lift = (v) => Math.round(light ? v + (255 - v) * 0.6 : v + (255 - v) * 0.07);
+    const lift = (v) => Math.round(light ? v * 0.95 : v + (255 - v) * 0.07);
     return {
       bg: `rgba(${r}, ${g}, ${b}, ${round2(op)})`,
       bg2: `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${round2(Math.min(1, op + 0.03))})`,
