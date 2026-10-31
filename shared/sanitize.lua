@@ -144,4 +144,110 @@ end
 
 CUI.CHAT_MODES = { fade = true, always = true, hidden = true }
 
+-- Input dialog -----------------------------------------------------------------
+
+local INPUT_TYPES = {
+    input = true, number = true, checkbox = true, select = true, slider = true, ['multi-select'] = true,
+    date = true, ['date-range'] = true, time = true, textarea = true, color = true,
+}
+local INPUT_SIZES = { xs = true, sm = true, md = true, lg = true, xl = true }
+local MAX_ROWS, MAX_OPTIONS = 32, 100
+
+local function finite(v)
+    v = tonumber(v)
+    if v and v == v and v ~= math.huge and v ~= -math.huge then return v end
+    return nil
+end
+
+local function short(v, max)
+    if v == nil then return nil end
+    v = tostring(v)
+    if v == '' then return nil end
+    return v:sub(1, max)
+end
+
+local function optionValue(v)
+    if type(v) == 'number' then return v end
+    return tostring(v):sub(1, 120)
+end
+
+local function inputOptions(list)
+    if type(list) ~= 'table' then return nil end
+    local out = {}
+    for i = 1, math.min(#list, MAX_OPTIONS) do
+        local o = list[i]
+        if type(o) == 'table' and o.value ~= nil then
+            out[#out + 1] = { value = optionValue(o.value), label = short(o.label, 120) or tostring(o.value):sub(1, 120) }
+        elseif type(o) == 'string' or type(o) == 'number' then
+            out[#out + 1] = { value = optionValue(o), label = tostring(o):sub(1, 120) }
+        end
+    end
+    return out
+end
+
+local function defaultValue(v)
+    local t = type(v)
+    if t == 'string' then return v:sub(1, 2000) end
+    if t == 'number' then return finite(v) end
+    if t == 'boolean' then return v end
+    if t == 'table' then
+        local out = {}
+        for i = 1, math.min(#v, MAX_OPTIONS) do
+            local x = v[i]
+            if type(x) == 'string' or type(x) == 'number' then out[#out + 1] = x end
+        end
+        return out
+    end
+    return nil
+end
+
+--- ox_lib inputDialog rows -> clean rows for the page. Plain strings become text inputs.
+--- Every row is kept (bad ones turn into a plain text input) so values keep their index.
+---@param rows any
+---@return table
+function CUI.InputRows(rows)
+    local out = {}
+    if type(rows) ~= 'table' then return out end
+    for i = 1, math.min(#rows, MAX_ROWS) do
+        local r = rows[i]
+        if type(r) ~= 'table' then r = { label = r } end
+        local icon = r.icon
+        if type(icon) == 'table' then icon = icon[2] end -- ox_lib's { prefix, name }
+        out[i] = {
+            type = INPUT_TYPES[r.type] and r.type or 'input',
+            label = short(r.label, 80),
+            description = short(r.description, 240),
+            placeholder = short(r.placeholder, 80),
+            icon = type(icon) == 'string' and icon:sub(1, 64) or nil,
+            iconColor = type(r.iconColor) == 'string' and r.iconColor:sub(1, 32) or nil,
+            default = defaultValue(r.default),
+            checked = r.checked == true,
+            disabled = r.disabled == true,
+            required = r.required == true,
+            password = r.password == true,
+            min = finite(r.min),
+            max = finite(r.max),
+            step = finite(r.step),
+            minLength = finite(r.minLength),
+            maxLength = finite(r.maxLength),
+            autosize = r.autosize == true,
+            options = inputOptions(r.options),
+            clearable = r.clearable == true,
+            searchable = r.searchable == true,
+            maxSelectedValues = finite(r.maxSelectedValues),
+            returnString = r.returnString == true,
+            format = short(r.format, 32),
+        }
+    end
+    return out
+end
+
+--- ox_lib inputDialog options -> { allowCancel, size }.
+---@param o any
+---@return table
+function CUI.InputOptions(o)
+    o = type(o) == 'table' and o or {}
+    return { allowCancel = o.allowCancel ~= false, size = INPUT_SIZES[o.size] and o.size or 'md' }
+end
+
 return CUI

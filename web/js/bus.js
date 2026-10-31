@@ -15,6 +15,8 @@ window.CUI = (() => {
       confirm: "Confirm",
       cancel: "Cancel",
       back: "Back",
+      select: "Select",
+      search: "Search",
       chatPlaceholder: "Say something or type / for commands",
       chatSay: "SAY",
       chatCommand: "CMD",

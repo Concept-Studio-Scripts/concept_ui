@@ -25,6 +25,15 @@ if Config.Debug then
         elseif what == 'alert' then
             local r = exports.concept_ui:Alert({ header = 'Sell vehicle', content = 'Sell the Sultan RS for $18,500?\nThis cannot be undone.' })
             CUI.Notify('You chose: ' .. tostring(r), 'info')
+        elseif what == 'input' then
+            local r = exports.concept_ui:InputDialog('Give cash', {
+                { type = 'number', label = 'Player ID', icon = 'user', required = true, min = 1 },
+                { type = 'number', label = 'Amount', icon = 'money', default = 500, min = 1, max = 100000 },
+                { type = 'select', label = 'Account', options = { { value = 'cash', label = 'Cash' }, { value = 'bank', label = 'Bank' } }, default = 'cash' },
+                { type = 'input', label = 'Note', placeholder = 'What for?' },
+                { type = 'checkbox', label = 'Send a receipt', checked = true },
+            })
+            CUI.Notify(r and ('Sent: ' .. json.encode(r)) or 'Cancelled.', r and 'success' or 'error')
         elseif what == 'skill' then
             local ok = exports.concept_ui:SkillCheck({ 'easy', 'medium', 'hard' }, { 'w', 'a', 's', 'd' })
             CUI.Notify(ok and 'Skill check passed.' or 'Skill check failed.', ok and 'success' or 'error')

@@ -91,6 +91,8 @@
     } else if (name === "chatSubmit" && data.text) {
       if (data.text.startsWith("/")) emit({ action: "chat", op: "message", msg: { args: ["^1Unknown command: ^r" + data.text] } });
       else emit({ action: "chat", op: "message", msg: { args: ["Kristóf", data.text], color: [61, 138, 240] } });
+    } else if (name === "inputResult") {
+      emit({ action: "notify", data: { message: data.values ? "Sent: " + JSON.stringify(data.values) : "Cancelled", type: data.values ? "success" : "error" } });
     } else if (name === "skillResult") {
       emit({ action: "notify", data: { message: data.ok ? "Skill check passed" : "Skill check failed", type: data.ok ? "success" : "error" } });
     }
@@ -109,6 +111,16 @@
       setTimeout(() => emit({ action: "progress", style: "circle", state: "done" }), 3000);
     },
     Alert: () => emit({ action: "alert", show: true, header: "Sell vehicle", content: "Sell the Sultan RS for $18,500?\nThis cannot be undone." }),
+    Input: () => emit({ action: "input", show: true, id: 1, heading: "Give cash", rows: [
+      { type: "number", label: "Player ID", icon: "user", required: true, min: 1 },
+      { type: "number", label: "Amount", icon: "money", default: 500, min: 1, max: 100000 },
+      { type: "select", label: "Account", options: [{ value: "cash", label: "Cash" }, { value: "bank", label: "Bank" }], default: "cash" },
+      { type: "multi-select", label: "Notify", options: [{ value: "phone", label: "Phone" }, { value: "email", label: "Email" }, { value: "radio", label: "Radio" }] },
+      { type: "slider", label: "Tip %", min: 0, max: 25, default: 10 },
+      { type: "date", label: "Date", default: Date.now() },
+      { type: "input", label: "Note", placeholder: "What for?", description: "Shown on the receipt." },
+      { type: "checkbox", label: "Send a receipt", checked: true },
+    ] }),
     Context: () => {
       current = "garage";
       emit({ action: "context", show: true, ...menus.garage });

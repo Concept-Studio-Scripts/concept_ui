@@ -8,6 +8,10 @@
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 |
 | Syne | Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface) | SIL OFL 1.1 |
 
+## ox_lib drop-in (extras/ox_lib)
+
+The files in `extras/ox_lib/resource` are modified copies of [ox_lib](https://github.com/overextended/ox_lib) (Copyright © 2025 Linden and contributors), licensed under LGPL-3.0 or later. The license text is in `extras/ox_lib/LICENSE`. They are not loaded by concept_ui and are not covered by its MIT license.
+
 # SIL Open Font License, Version 1.1
 
 Copyright (c) as listed per font above.

@@ -1,6 +1,6 @@
 # Concept UI (`concept_ui`)
 
-A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert dialogs, context menus, skill checks and a chat. Flat, game-style design in the Concept Studio look (Concept blue, Syne titles), with one main colour you can change.
+A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert dialogs, input dialogs, context menus, skill checks and a chat. Flat, game-style design in the Concept Studio look (Concept blue, Syne titles), with one main colour you can change.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
@@ -9,7 +9,7 @@ Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox
 1. Put the `concept_ui` folder in `resources`.
 2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
 3. **Chat:** remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
-4. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|progress|circle|alert|context|skill` in game.
+4. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|progress|circle|alert|input|context|skill` in game.
 
 ## Notifications
 
@@ -72,6 +72,25 @@ local result = exports.concept_ui:Alert({
 if result == 'confirm' then ... end               -- 'confirm' or 'cancel'
 exports.concept_ui:CloseAlert()
 ```
+
+## Input dialog
+
+Same rows and return values as ox_lib's `inputDialog`.
+
+```lua
+local values = exports.concept_ui:InputDialog('Give cash', {
+    { type = 'number', label = 'Player ID', icon = 'user', required = true, min = 1 },
+    { type = 'number', label = 'Amount', default = 500, min = 1, max = 100000 },
+    { type = 'select', label = 'Account', default = 'cash',
+      options = { { value = 'cash', label = 'Cash' }, { value = 'bank', label = 'Bank' } } },
+    { type = 'checkbox', label = 'Send a receipt', checked = true },
+}, { allowCancel = true, size = 'md' })
+if not values then return end                    -- cancelled
+local id, amount, account, receipt = values[1], values[2], values[3], values[4]
+exports.concept_ui:CloseInputDialog()
+```
+
+Row types: `input` (`password`, `minLength`, `maxLength`), `textarea` (`autosize`), `number` and `slider` (`min`, `max`, `step`), `checkbox` (`checked`), `select` (`searchable`, `clearable`), `multi-select` (`maxSelectedValues`), `date` and `date-range` (`returnString`, `format` like `DD/MM/YYYY`), `time` and `color`. Every row takes `label`, `description`, `placeholder`, `icon`, `iconColor`, `default`, `required` and `disabled`. Empty fields return `nil`; Enter sends, Esc cancels.
 
 ## Context menu
 
@@ -164,15 +183,21 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 | `lib.showTextUI(text)` / `lib.hideTextUI()` | `exports.concept_ui:ShowTextUI(text)` / `HideTextUI()` |
 | `lib.progressBar(data)` / `lib.progressCircle(data)` | `exports.concept_ui:Progress(data)` / `ProgressCircle(data)` |
 | `lib.alertDialog(data)` | `exports.concept_ui:Alert(data)` |
+| `lib.inputDialog(heading, rows, options)` | `exports.concept_ui:InputDialog(heading, rows, options)` |
 | `lib.registerContext` / `lib.showContext` | `exports.concept_ui:RegisterContext` / `ShowContext` |
 | `lib.skillCheck(difficulty, inputs)` | `exports.concept_ui:SkillCheck(difficulty, inputs)` |
 | `ESX.ShowNotification(msg, type, ms)` / `QBCore.Functions.Notify(msg, type, ms)` | `exports.concept_ui:Notify(msg, type, ms)` |
 
 ### Every ox_lib script at once
 
-Scripts you can't edit (ox_inventory, ox_banking, ox_doorlock, ...) call ox_lib, and ox_lib draws its own UI. To send all of it here, add one line at the top of each function below in `ox_lib/resource/interface/client/`. While `concept_ui` runs it draws the UI; when it stops, ox_lib's own UI is back. Keep a copy of the original files: an ox_lib update overwrites the change.
+Scripts you can't edit (ox_inventory, ox_banking, ox_doorlock, ...) call ox_lib, and ox_lib draws its own UI. To send all of it here:
 
-Put this near the top of each of the six files:
+- **ox_lib 3.39.0:** copy [`extras/ox_lib`](extras/ox_lib) over your ox_lib folder (see its README).
+- **Other versions:** add one line at the top of each function below in `ox_lib/resource/interface/client/`.
+
+While `concept_ui` runs it draws the UI; when it stops, ox_lib's own UI is back. Keep a copy of the original files: an ox_lib update overwrites the change. The server console says when ox_lib still draws its own UI (`Config.OxLibHint`).
+
+Put this near the top of each of the seven files:
 
 ```lua
 local function conceptUI() return GetResourceState('concept_ui') == 'started' end
@@ -190,6 +215,8 @@ local function conceptUI() return GetResourceState('concept_ui') == 'started' en
 | | `lib.progressActive()` | `if conceptUI() and exports.concept_ui:IsProgressActive() then return true end` |
 | `alert.lua` | `lib.alertDialog(data, timeout)` | `if conceptUI() then return exports.concept_ui:Alert(data) end` |
 | | `lib.closeAlertDialog(reason)` | `if conceptUI() then exports.concept_ui:CloseAlert() end` |
+| `input.lua` | `lib.inputDialog(heading, rows, options)` | `if conceptUI() then return exports.concept_ui:InputDialog(heading, rows, options) end` |
+| | `lib.closeInputDialog()` | `if conceptUI() then exports.concept_ui:CloseInputDialog() end` |
 | `context.lua` | `lib.registerContext(context)` | `if conceptUI() then exports.concept_ui:RegisterContext(context) end` (no `return`: ox_lib keeps a copy too) |
 | | `lib.showContext(id)` | `if conceptUI() then return exports.concept_ui:ShowContext(id) end` |
 | | `lib.hideContext(onExit)` | `if conceptUI() then exports.concept_ui:HideContext(onExit) end` |
@@ -197,11 +224,11 @@ local function conceptUI() return GetResourceState('concept_ui') == 'started' en
 | | `lib.cancelSkillCheck()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return exports.concept_ui:CancelSkillCheck() end` |
 | | `lib.skillCheckActive()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return true end` |
 
-Notifications sent from the server (`lib.notify(source, data)`, `TriggerClientEvent('ox_lib:notify', ...)`) go through `lib.notify` on the client, so they are covered too. ox_lib's input dialog, list menu and radial menu are not part of concept_ui and stay as they are.
+Notifications sent from the server (`lib.notify(source, data)`, `TriggerClientEvent('ox_lib:notify', ...)`) go through `lib.notify` on the client, so they are covered too. ox_lib's list menu (`registerMenu`) and radial menu are not part of concept_ui yet and stay as they are.
 
 ## Config
 
-`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the chat (key, mode, mode command, fade time, rate limit, name colour) and every player-facing word (`Config.Text`).
+`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the chat (key, mode, mode command, fade time, rate limit, name colour) and every player-facing word (`Config.Text`), plus `Config.Debug` and `Config.OxLibHint`.
 
 ## Project layout
 
@@ -211,9 +238,11 @@ Notifications sent from the server (`lib.notify(source, data)`, `TriggerClientEv
 | `client/nui.lua` | Message queue to the page, config push, NUI focus owners, safe cross-resource callbacks. |
 | `client/layout.lua` | Layout, HUD awareness, pause / HUD / `SetHidden` visibility. |
 | `client/notify.lua` | Notifications and the `[E]` prompt. |
-| `client/progress.lua`, `dialog.lua`, `context.lua`, `skillcheck.lua`, `chat.lua` | One file per part. |
+| `client/progress.lua`, `dialog.lua`, `input.lua`, `context.lua`, `skillcheck.lua`, `chat.lua` | One file per part. |
 | `client/demo.lua` | `/uitest`, only with `Config.Debug`. |
 | `server/main.lua`, `server/chat.lua` | Server notify export; chat relay, rate limit and command suggestions. |
+| `server/oxlib.lua` | The console hint when ox_lib still draws its own UI. |
+| `extras/ox_lib/` | The ox_lib 3.39.0 drop-in (LGPL, not loaded by concept_ui). |
 | `web/` | The page: plain HTML, CSS and JavaScript, no build step. `web/js/core.js` holds the pure helpers the tests cover. |
 
 Client helpers live on one global table, `CUI`; nothing else is global.

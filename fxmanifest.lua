@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'concept_ui'
 author 'Concept Studio'
-description 'Notifications, prompts, progress bars, dialogs, context menus, skill checks and chat. Standalone, works with every framework.'
+description 'Notifications, prompts, progress bars, dialogs, input forms, context menus, skill checks and chat. Standalone, works with every framework.'
 version '1.0.0'
 
 ui_page 'web/index.html'
@@ -20,6 +20,7 @@ client_scripts {
     'client/notify.lua',
     'client/progress.lua',
     'client/dialog.lua',
+    'client/input.lua',
     'client/context.lua',
     'client/skillcheck.lua',
     'client/chat.lua',
@@ -29,6 +30,7 @@ client_scripts {
 server_scripts {
     'server/main.lua',
     'server/chat.lua',
+    'server/oxlib.lua',
 }
 
 files {

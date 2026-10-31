@@ -75,6 +75,30 @@ l = CUI.ResolveLayout(base, false, true, nil)
 eq(l.chat, 'top-left', 'HudLayout = false ignores the hud')
 eq(CUI.Build({ description = 'x' }, nil, nil, nil, { position = 'center-right' }).position, 'center-right', 'notify default from layout')
 
+-- input dialog rows
+local rows = CUI.InputRows({ 'Name', { type = 'number', label = 'Amount', min = '1', max = 1 / 0, default = 5 },
+    { type = 'nope', label = 'Bad type' }, 42, { type = 'select', options = { 'a', { value = 2, label = 'Two' }, { label = 'no value' } } },
+    { type = 'multi-select', default = { 'a', {}, 3 } }, { icon = { 'fas', 'user' } } })
+eq(#rows, 7, 'every row kept so values keep their index')
+eq(rows[1].type, 'input', 'string row is a text input')
+eq(rows[1].label, 'Name', 'string row label')
+eq(rows[2].min, 1, 'numeric string min')
+eq(rows[2].max, nil, 'infinite max dropped')
+eq(rows[3].type, 'input', 'unknown type falls back to input')
+eq(rows[4].label, '42', 'number row becomes a label')
+eq(#rows[5].options, 2, 'option without value dropped')
+eq(rows[5].options[1].value, 'a', 'string option')
+eq(rows[5].options[2].value, 2, 'number option value kept as number')
+eq(#rows[6].default, 2, 'multi-select default keeps strings and numbers only')
+eq(rows[7].icon, 'user', 'ox_lib icon table')
+eq(#CUI.InputRows(nil), 0, 'nil rows')
+local many = {}
+for i = 1, 50 do many[i] = 'r' .. i end
+eq(#CUI.InputRows(many), 32, 'row cap')
+eq(CUI.InputOptions(nil).allowCancel, true, 'cancel allowed by default')
+eq(CUI.InputOptions({ allowCancel = false, size = 'huge' }).size, 'md', 'bad size falls back')
+eq(CUI.InputOptions({ allowCancel = false }).allowCancel, false, 'allowCancel false')
+
 if failed > 0 then
     print(failed .. ' failed')
     os.exit(1)

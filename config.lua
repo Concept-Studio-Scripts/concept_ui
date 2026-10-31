@@ -98,6 +98,8 @@ Config.Text = {
     cancelHint = 'to cancel',
     confirm = 'Confirm',
     cancel = 'Cancel',
+    select = 'Select',          -- input dialog: empty dropdown
+    search = 'Search',          -- input dialog: dropdown search box
     chatPlaceholder = 'Say something or type / for commands',
     chatSay = 'SAY',
     chatCommand = 'CMD',
@@ -109,6 +111,9 @@ Config.Text = {
     },
 }
 
--- /uitest notify | prompt | progress | circle | alert | context | skill shows each part.
+-- /uitest notify | prompt | progress | circle | alert | input | context | skill shows each part.
 -- Turn off on a live server.
 Config.Debug = false
+
+-- Print a hint in the server console when ox_lib still draws its own UI (see extras/ox_lib).
+Config.OxLibHint = true
