@@ -1,19 +1,38 @@
--- Theme: Config.Theme, then the server's saved look (/editui), then a script's local change (SetTheme).
+-- Theme layers, lowest first: Config.Theme, the server's saved look (/editui, "Save for everyone"),
+-- the player's own look (/editui, "Save for me", kept on their PC with KVP), a script's SetTheme.
+
+local KVP = 'concept_ui:theme'
 
 local serverTheme = nil
+local playerTheme = nil
 local localTheme = nil
+
+do
+    local raw = GetResourceKvpString(KVP)
+    if raw and raw ~= '' then
+        local ok, t = pcall(json.decode, raw)
+        if ok and type(t) == 'table' then playerTheme = CUI.Theme(t) end
+    end
+end
+
+--- The server's look, without the player's own.
+local function serverLook()
+    return CUI.MergeTheme(Config.Theme, serverTheme)
+end
 
 ---@return table
 function CUI.GetTheme()
-    return CUI.MergeTheme(CUI.MergeTheme(Config.Theme, serverTheme), localTheme)
+    local t = serverLook()
+    if Config.PlayerThemes ~= false then t = CUI.MergeTheme(t, playerTheme) end
+    return CUI.MergeTheme(t, localTheme)
 end
 
 local function push()
     CUI.Send({ action = 'theme', theme = CUI.GetTheme() })
 end
 
---- SetTheme('glass') or SetTheme({ preset, accent, background, opacity, radius, scale }) for this player only.
---- SetTheme(nil) goes back to the server's theme.
+--- SetTheme('glass') or SetTheme({ preset, accent, background, opacity, radius, scale }) for this player,
+--- until they rejoin. SetTheme(nil) drops it.
 exports('SetTheme', function(t)
     localTheme = t ~= nil and CUI.Theme(t) or nil
     if type(t) == 'table' and t.preset == nil and localTheme then localTheme.preset = nil end
@@ -31,7 +50,7 @@ CreateThread(function()
     TriggerServerEvent('concept_ui:themeRequest')
 end)
 
--- ox_target's drop-in page (extras/ox_target) asks for the look when the eye opens.
+-- ox_target's page (extras/ox_target) asks for the look when the eye opens.
 RegisterNUICallback('targetTheme', function(_, cb)
     local t = CUI.GetTheme()
     cb({
@@ -46,22 +65,48 @@ end)
 
 -- Editor (/editui) ---------------------------------------------------------------
 
-RegisterNetEvent('concept_ui:openEditor', function()
+local editorAdmin = false
+
+-- admin = may save for everyone (the server checked the ACE)
+RegisterNetEvent('concept_ui:openEditor', function(admin)
     if CUI.HasFocus('editor') then return end
+    editorAdmin = admin == true
     CUI.Focus('editor', true)
     CUI.Send({
         action = 'editor',
         show = true,
         theme = CUI.GetTheme(),
-        base = CUI.MergeTheme(Config.Theme, nil),
+        -- Reset goes back to config.lua for admins, to the server's look for players
+        base = editorAdmin and CUI.MergeTheme(Config.Theme, nil) or serverLook(),
         presets = CUI.THEME_PRESETS,
+        admin = editorAdmin,
+        personal = Config.PlayerThemes ~= false,
     })
 end)
 
 RegisterNUICallback('editorSave', function(data, cb)
     cb({})
     CUI.Unfocus('editor')
-    TriggerServerEvent('concept_ui:saveTheme', CUI.Theme(data.theme))
+    local theme = CUI.Theme(data.theme)
+    if data.scope == 'all' then
+        if not editorAdmin then return push() end
+        -- the server checks the permission again
+        playerTheme = nil
+        DeleteResourceKvp(KVP)
+        TriggerServerEvent('concept_ui:saveTheme', theme)
+        return
+    end
+    if Config.PlayerThemes == false then return push() end
+    if data.same then
+        -- same as the server's look: keep following it
+        playerTheme = nil
+        DeleteResourceKvp(KVP)
+    else
+        playerTheme = theme
+        SetResourceKvp(KVP, json.encode(theme))
+    end
+    push()
+    CUI.Notify({ description = CUI.Text.editor.savedMine, type = 'success' })
 end)
 
 RegisterNUICallback('editorClose', function(_, cb)

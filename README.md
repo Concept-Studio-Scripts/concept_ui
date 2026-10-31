@@ -4,6 +4,10 @@ A free UI package for FiveM by Concept Studio: notifications, interaction prompt
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
+## Requirements
+
+None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected on their own: ox_lib, ox_target, concept_hud, concept_bridge. Font Awesome icons load from jsDelivr (`Config.FontAwesome`).
+
 ## Install
 
 1. Put the `concept_ui` folder in `resources`.
@@ -11,7 +15,7 @@ Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox
 3. **Chat:** remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
 4. **ox_lib servers:** run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
 5. **ox_target:** optionally copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
-6. **Theme editor:** give admins `add_ace group.admin concept_ui.edit allow`, then `/editui` in game.
+6. **Theme editor:** `/editui` in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
 7. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|keys|progress|circle|alert|input|context|menu|radial|skill` in game.
 
 ## Notifications
@@ -227,7 +231,9 @@ They also hide while the pause menu is open (`Config.HideOnPause`).
 
 Four looks: `default` (flat dark), `glass` (see-through, blurred), `midnight` (black, sharp corners) and `light`. On top of a theme you can set the main colour, the panel colour and opacity, the corner size and the UI size.
 
-- **In game:** `/editui` opens the editor with a live preview. **Save for everyone** stores it in `theme.json` and sends it to every player. Who may use it: the ACE in `Config.EditPermission` (`add_ace group.admin concept_ui.edit allow`). `editui reset` in the server console goes back to `config.lua`.
+- **In game:** `/editui` opens the editor with a live preview.
+  - **Save for me** keeps the look on the player's own PC (KVP, no database). Reset + Save for me goes back to the server's look. `Config.PlayerThemes = false` turns this off.
+  - **Save for everyone** (players with the ACE in `Config.EditPermission`, for example `add_ace group.admin concept_ui.edit allow`) stores it in `theme.json` and sends it to every player at once. `editui reset` in the server console goes back to `config.lua`.
 - **In config.lua:** `Config.Theme = { preset = 'glass', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
 - **From a script, for one player:**
 
@@ -310,6 +316,10 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 
 Client helpers live on one global table, `CUI`; nothing else is global.
 
+## Performance
+
+The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
+
 ## Tests
 
 ```bash
@@ -320,7 +330,21 @@ node --test test/core.test.mjs
 
 They also run on every push and pull request (`.github/workflows/test.yml`). The JavaScript tests check that the Lua and JavaScript layout tables match and that every file the manifest lists exists.
 
+The in-game checklist and results are in [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
+
 The UI also runs in a normal browser: serve the `web` folder with any local web server (for example `python -m http.server -d web`) to get demo buttons for every part.
+
+## Release
+
+`tools/package-release.ps1` builds `dist/concept_ui-<version>.zip` (version from `fxmanifest.lua`) with one `concept_ui/` folder: the resource, `extras/`, the licences, README and CHANGELOG. Tests, CI, docs and tools stay out, and the script checks the zip before it finishes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/package-release.ps1
+```
+
+## Credits
+
+Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.conceptstudio.store). Support and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
 
 ## License
 

@@ -13,9 +13,11 @@
   let open = false;
   let theme = {};
   let base = {};
+  let admin = false;
+  let personal = true;
 
   const t = () => ({ ...{ title: "UI editor", theme: "Theme", accent: "Main colour", panel: "Panel colour", opacity: "Panel opacity",
-    radius: "Corners", scale: "Size", preview: "Preview", reset: "Reset", save: "Save for everyone", cancel: "Cancel",
+    radius: "Corners", scale: "Size", preview: "Preview", reset: "Reset", save: "Save for everyone", saveMine: "Save for me", cancel: "Cancel",
     previewText: "This is how notifications look.", presets: {} }, ...(CUI.cfg.text.editor || {}) });
 
   const apply = () => CUI.applyTheme(theme);
@@ -87,7 +89,7 @@
   }
 
   function sampleNotify() {
-    CUI.emit({ action: "notify", data: { title: t().title, message: t().previewText, type: "primary", duration: 4000 } });
+    CUI.emit({ action: "notify", data: { title: t().title, message: t().previewText, type: "primary", duration: 4000, position: "top" } });
   }
 
   function build(presets) {
@@ -119,23 +121,30 @@
     };
     mk("ghost", tx.preview, sampleNotify);
     mk("ghost", tx.reset, () => { theme = { ...base }; apply(); build(presets); });
-    mk("ghost", CUI.cfg.text.cancel, () => close(false));
-    mk("solid", tx.save, () => close(true));
+    mk("ghost", CUI.cfg.text.cancel, () => close(null));
+    if (personal) mk(admin ? "ghost" : "solid", tx.saveMine, () => close("me"));
+    if (admin) mk("solid", tx.save, () => close("all"));
     card.append(head, body, btns);
     back.appendChild(card);
     return card;
   }
 
-  function close(save) {
+  const KEYS = ["preset", "accent", "background", "opacity", "radius", "scale"];
+  const same = (a, b) => KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
+
+  /** scope: "me" (this player), "all" (every player, admins only) or null (cancel). */
+  function close(scope) {
     if (!open) return;
     open = false;
-    CUI.post(save ? "editorSave" : "editorClose", save ? { theme } : {});
+    CUI.post(scope ? "editorSave" : "editorClose", scope ? { theme, scope, same: same(theme, base) } : {});
     CUI.popOut(back.firstChild, () => !open && back.classList.remove("open"), "translateX(30px)");
   }
 
   CUI.on("editor", (m) => {
-    if (!m.show) return close(false);
+    if (!m.show) return close(null);
     open = true;
+    admin = m.admin !== false;
+    personal = m.personal !== false;
     base = { accent: CUI.cfg.baseAccent, ...(m.base || {}) };
     theme = { ...base, ...(m.theme || {}) };
     if (!theme.accent) theme.accent = CUI.cfg.baseAccent || "#0055c4";
@@ -146,6 +155,6 @@
   });
 
   window.addEventListener("keydown", (e) => {
-    if (open && e.key === "Escape" && document.activeElement?.tagName !== "INPUT") close(false);
+    if (open && e.key === "Escape" && document.activeElement?.tagName !== "INPUT") close(null);
   });
 })();

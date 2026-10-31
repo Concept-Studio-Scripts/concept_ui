@@ -33,11 +33,13 @@ RegisterCommand('editui', function(src, args)
         end
         return
     end
-    if not allowed(src) then
+    local admin = allowed(src)
+    -- players without the permission can still pick a look for themselves (Config.PlayerThemes)
+    if not admin and Config.PlayerThemes == false then
         TriggerClientEvent('concept_ui:notify', src, { description = CUI.Text.editor.noAccess, type = 'error' })
         return
     end
-    TriggerClientEvent('concept_ui:openEditor', src)
+    TriggerClientEvent('concept_ui:openEditor', src, admin)
 end, false)
 
 RegisterNetEvent('concept_ui:saveTheme', function(t)

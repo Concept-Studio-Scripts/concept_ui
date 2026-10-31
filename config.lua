@@ -45,9 +45,12 @@ Config.Accent = '#0055c4'
 --   background: panel colour, hex (optional)   opacity: 0.3 - 1 (optional)   radius: corners in px, 0 - 20 (optional)
 Config.Theme = { preset = 'default' }
 
--- Who may open /editui: the ACE permission checked on the server.
--- add_ace group.admin concept_ui.edit allow
+-- /editui: players with this ACE can save a look for everyone (add_ace group.admin concept_ui.edit allow).
 Config.EditPermission = 'concept_ui.edit'
+
+-- Every player may also open /editui and save a look just for themselves (kept on their PC).
+-- Set to false to make /editui admin-only and everyone sees the server's look.
+Config.PlayerThemes = true
 
 -- Font Awesome icons (the names ox scripts use, like 'car' or 'fa-solid fa-house'), loaded from jsDelivr.
 -- Off or offline: the built-in icon set is used.
