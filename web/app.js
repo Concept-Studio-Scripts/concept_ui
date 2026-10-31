@@ -332,6 +332,8 @@
     if (m.cancelKey) cfg.cancelKey = String(m.cancelKey);
     const root = document.documentElement.style;
     if (m.scale > 0) root.setProperty("--cn-scale", String(Math.min(2, Math.max(0.6, m.scale))));
+    const accent = C.rgb(m.accent);
+    if (accent) root.setProperty("--cn-accent", accent);
     if (m.colors) {
       for (const t of C.TYPES) {
         const rgb = C.rgb(m.colors[t]);

@@ -17,13 +17,17 @@ Config.Stack = true
 -- UI size (1.0 = default). Players on 4K screens may want 1.15 or more.
 Config.Scale = 1.0
 
--- Colours per type. Any CSS colour works.
+-- Main colour: the [E] prompt, the progress bar and "primary" notifications.
+-- Hex only, like '#3d8af0' or '#e11d48'.
+Config.Accent = '#3d8af0'
+
+-- Colours per notification type (hex). Leave primary out to use Config.Accent.
 Config.Colors = {
     success = '#3ddc84',
     error   = '#ff5a6a',
     warning = '#ffb547',
     info    = '#4aa3ff',
-    primary = '#a78bfa',
+    -- primary = '#a78bfa',
 }
 
 -- Short GTA frontend sound when a notification appears. Set enabled = false to mute.

@@ -25,7 +25,8 @@
   --cn-error: 255, 90, 106;
   --cn-warning: 255, 181, 71;
   --cn-info: 74, 163, 255;
-  --cn-primary: 167, 139, 250;
+  /* main colour: the [E] prompt, the progress bar and "primary" notifications */
+  --cn-accent: 61, 138, 240;
   --cn-gap: calc(10px * var(--cn-scale));
   --cn-edge: calc(28px * var(--cn-scale));
 }
@@ -99,7 +100,7 @@ body {
 .cn-toast[data-type="error"] { --c: var(--cn-error); }
 .cn-toast[data-type="warning"] { --c: var(--cn-warning); }
 .cn-toast[data-type="info"] { --c: var(--cn-info); }
-.cn-toast[data-type="primary"] { --c: var(--cn-primary); }
+.cn-toast[data-type="primary"] { --c: var(--cn-primary, var(--cn-accent)); }
 
 /* Thin accent rail on the outer edge */
 .cn-toast::before {
@@ -202,7 +203,7 @@ body {
 /* Interaction prompt ------------------------------------------------------ */
 
 #cn-textui {
-  --c: var(--cn-info);
+  --c: var(--cn-accent);
   position: fixed;
   display: none;
   align-items: stretch;
@@ -249,7 +250,7 @@ body {
 /* Progress bar ------------------------------------------------------------ */
 
 #cn-progress {
-  --c: var(--cn-info);
+  --c: var(--cn-accent);
   position: fixed;
   left: 50%;
   bottom: calc(9vh + var(--cn-edge));

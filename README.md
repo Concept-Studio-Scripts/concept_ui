@@ -70,7 +70,7 @@ TriggerClientEvent('concept_notify:notify', source, 'Saved', 'success')       --
 
 ## Config
 
-`config.lua`: default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, colours per type, sounds, prompt position, the cancel key and every player-facing word.
+`config.lua`: the main colour (`Config.Accent`: the [E] prompt, the progress bar and "primary" notifications), default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, colours per type, sounds, prompt position, the cancel key and every player-facing word.
 
 ## Safety
 

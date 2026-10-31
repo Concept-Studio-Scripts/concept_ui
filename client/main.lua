@@ -15,6 +15,7 @@ end
 local function uiConfig()
     return {
         action = 'config',
+        accent = Config.Accent,
         colors = Config.Colors,
         maxVisible = Config.MaxVisible,
         stack = Config.Stack ~= false,
