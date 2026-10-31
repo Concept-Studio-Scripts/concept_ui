@@ -1,6 +1,6 @@
 # Concept UI (`concept_ui`)
 
-A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert dialogs, context menus, skill checks and a chat. Bold, flat, game-style design with one main colour you choose.
+A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert dialogs, context menus, skill checks and a chat. Flat, game-style design in the Concept Studio look (Concept blue, Syne titles), with one main colour you can change.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
@@ -136,7 +136,7 @@ exports.concept_ui:ClearChat()
 
 ## Config
 
-`config.lua`: the main colour (`Config.Accent`), colours per notification type, default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, sounds, prompt position, the cancel key, the chat (key, position, fade time, rate limit, name colour) and every player-facing word.
+`config.lua`: the main colour (`Config.Accent`, Concept blue by default), the small Concept Studio logo in dialogs and menus (`Config.Branding`), colours per notification type, default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, sounds, prompt position, the cancel key, the chat (key, position, fade time, rate limit, name colour) and every player-facing word.
 
 ## Tests
 
@@ -149,4 +149,4 @@ The UI also runs in a normal browser: serve the `web` folder with any local web 
 
 ## License
 
-Code: MIT (see `LICENSE`). Fonts: Barlow and Barlow Condensed, SIL OFL 1.1 (see `THIRD_PARTY_LICENSES.md`).
+Code: MIT (see `LICENSE`). Fonts: Barlow, Barlow Condensed and Syne, SIL OFL 1.1 (see `THIRD_PARTY_LICENSES.md`).

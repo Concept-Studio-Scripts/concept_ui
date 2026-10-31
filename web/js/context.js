@@ -6,7 +6,8 @@
   root.id = "cn-context";
   root.innerHTML =
     '<div class="cn-x-head"><button class="cn-x-back" hidden></button><div class="cn-x-title"></div>' +
-    '<button class="cn-x-close"></button></div><div class="cn-x-list"></div>';
+    '<button class="cn-x-close"></button></div><div class="cn-x-list"></div>' +
+    '<div class="cn-x-foot"><img class="cn-brand" src="img/concept-studio.png" alt=""></div>';
   document.body.appendChild(root);
   const title = root.querySelector(".cn-x-title");
   const list = root.querySelector(".cn-x-list");

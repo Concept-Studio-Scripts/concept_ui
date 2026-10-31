@@ -17,9 +17,12 @@ Config.Stack = true
 -- UI size (1.0 = default). Players on 4K screens may want 1.15 or more.
 Config.Scale = 1.0
 
--- Main colour: the [E] prompt, the progress bar and "primary" notifications.
--- Hex only, like '#3d8af0' or '#e11d48'.
-Config.Accent = '#3d8af0'
+-- Main colour: the [E] prompt, the progress bar, menus, dialogs and "primary" notifications.
+-- Hex only. Default is Concept blue; try '#e11d48' or '#22c55e'.
+Config.Accent = '#0055c4'
+
+-- Small Concept Studio logo in the alert dialog and under context menus.
+Config.Branding = true
 
 -- Colours per notification type (hex). Leave primary out to use Config.Accent.
 Config.Colors = {

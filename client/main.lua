@@ -23,6 +23,7 @@ local function uiConfig()
         textUIPosition = Config.TextUIPosition,
         text = Config.Text,
         cancelKey = Config.Progress and Config.Progress.cancelKeyLabel or 'X',
+        branding = Config.Branding ~= false,
         chat = Config.Chat and {
             fadeMs = (Config.Chat.fadeSeconds or 9) * 1000,
             maxMessages = Config.Chat.maxMessages,

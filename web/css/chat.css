@@ -161,9 +161,10 @@
   gap: calc(6px * var(--cn-scale));
 }
 .cn-ch-s-top b {
-  font-family: "CN Head", sans-serif;
-  font-weight: 400;
-  font-size: calc(18px * var(--cn-scale));
+  font-family: "CN Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(13px * var(--cn-scale));
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .cn-ch-p {

@@ -4,7 +4,7 @@
   back.id = "cn-alert";
   back.innerHTML =
     '<div class="cn-a-card"><div class="cn-a-head"></div><div class="cn-a-body"></div>' +
-    '<div class="cn-a-btns"><button class="cn-btn ghost" data-r="cancel"></button><button class="cn-btn solid" data-r="confirm"></button></div></div>';
+    '<div class="cn-a-btns"><img class="cn-brand" src="img/concept-studio.png" alt=""><button class="cn-btn ghost" data-r="cancel"></button><button class="cn-btn solid" data-r="confirm"></button></div></div>';
   document.body.appendChild(back);
   const card = back.querySelector(".cn-a-card");
   const head = back.querySelector(".cn-a-head");

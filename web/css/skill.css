@@ -122,8 +122,10 @@
 }
 .cn-c-label {
   margin-top: calc(10px * var(--cn-scale));
-  font-family: "CN Head", sans-serif;
-  font-size: calc(21px * var(--cn-scale));
+  font-family: "CN Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(13.5px * var(--cn-scale));
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-shadow: var(--cn-text-shadow);
 }

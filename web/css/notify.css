@@ -71,10 +71,11 @@ body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 36
   display: flex;
   align-items: center;
   gap: calc(8px * var(--cn-scale));
-  font-family: "CN Head", sans-serif;
-  font-size: calc(19px * var(--cn-scale));
-  line-height: 1.05;
-  letter-spacing: 0.01em;
+  font-family: "CN Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(13.5px * var(--cn-scale));
+  line-height: 1.2;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cn-text);
 }
@@ -163,8 +164,10 @@ body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 36
   margin-left: calc(-6px * var(--cn-scale));
   padding: 0 calc(22px * var(--cn-scale)) 0 calc(18px * var(--cn-scale));
   background: var(--cn-bg);
-  font-family: "CN Head", sans-serif;
-  font-size: calc(20px * var(--cn-scale));
+  font-family: "CN Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(14px * var(--cn-scale));
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px * var(--cn-scale)) 100%, 0 100%);
@@ -205,7 +208,10 @@ body.cn-ctx .cn-stack[data-pos$="right"] { right: calc(var(--cn-edge) + 2vw + 36
   text-shadow: var(--cn-text-shadow);
 }
 .cn-p-label {
-  font-size: calc(21px * var(--cn-scale));
+  font-family: "CN Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(14px * var(--cn-scale));
+  letter-spacing: 0.14em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
