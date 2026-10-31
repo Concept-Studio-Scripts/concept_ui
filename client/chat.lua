@@ -1,12 +1,22 @@
--- Chat. Takes over the events of FiveM's default chat resource, so scripts that use
--- chat:addMessage, chatMessage, chat:addSuggestion(s) or chat:addTemplate keep working.
--- It only switches on when the default `chat` resource is NOT running.
+-- Chat. Works like FiveM's default chat resource, so scripts written for it keep working: the events
+-- chat:addMessage, chatMessage, chat:addSuggestion(s), chat:removeSuggestion, chat:addTemplate,
+-- chat:clear, chat:addMode and chat:removeMode, and the exports addMessage, addSuggestion,
+-- removeSuggestion and addTemplate (also as exports.chat:* through extras/chat).
+-- It stays off while FiveM's own `chat` resource runs.
 
 if not (Config.Chat and Config.Chat.enabled) then return end
 
 local active = false
 local open = false
 local lastSend = 0
+
+-- FiveM's own chat: a started `chat` that is not our extras/chat and has the default chat's exports
+-- (concept_ui answers to the name `chat` too, through provide).
+local function defaultChatRunning()
+    return GetResourceState('chat') == 'started'
+        and GetResourceMetadata('chat', 'concept_ui_shim', 0) ~= 'yes'
+        and pcall(function() return exports.chat.addMessage end)
+end
 
 local function send(op, data)
     if not active then return end
@@ -22,11 +32,24 @@ local function addMessage(msg)
     if type(msg.args) == 'table' then
         for i = 1, math.min(#msg.args, 10) do args[i] = tostring(msg.args[i]):sub(1, 512) end
     end
+    local params
+    if type(msg.params) == 'table' then
+        params = {}
+        local n = 0
+        for k, v in pairs(msg.params) do
+            n = n + 1
+            if n > 20 then break end
+            if type(k) == 'string' or type(k) == 'number' then params[tostring(k)] = tostring(v):sub(1, 512) end
+        end
+    end
     send('message', { msg = {
         args = args,
         color = type(msg.color) == 'table' and msg.color or nil,
         template = type(msg.template) == 'string' and msg.template:sub(1, 2000) or nil,
         templateId = type(msg.templateId) == 'string' and msg.templateId or nil,
+        params = params,
+        mode = type(msg.mode) == 'string' and msg.mode:sub(1, 32) or nil,
+        multiline = msg.multiline ~= false,
     } })
 end
 
@@ -72,6 +95,21 @@ RegisterNetEvent('chat:clear', function()
     send('clear')
 end)
 
+-- chat modes from the server's registerMode (players switch with Tab)
+RegisterNetEvent('chat:addMode', function(m)
+    if type(m) ~= 'table' or type(m.name) ~= 'string' then return end
+    send('addMode', { mode = { name = m.name, displayName = tostring(m.displayName or m.name), color = m.color } })
+end)
+
+RegisterNetEvent('chat:removeMode', function(name)
+    send('removeMode', { name = name })
+end)
+
+-- the default chat's old print event
+AddEventHandler('__cfx_internal:serverPrint', function(text)
+    if type(text) == 'string' and text ~= '' then addMessage({ args = { text }, templateId = 'print' }) end
+end)
+
 -- mode: fade / always / hidden, saved per player
 
 local MODE_KVP = 'concept_ui:chatMode'
@@ -115,6 +153,13 @@ end
 -- exports
 
 exports('AddChatMessage', addMessage)
+-- the default chat's export names
+exports('addMessage', addMessage)
+exports('addSuggestion', function(name, help, params)
+    send('suggestions', { list = { { name = name, help = help, params = params } } })
+end)
+exports('removeSuggestion', function(name) send('removeSuggestion', { name = name }) end)
+exports('addTemplate', function(id, html) send('template', { id = id, html = html }) end)
 exports('ClearChat', function() send('clear') end)
 exports('IsChatOpen', function() return open end)
 exports('CloseChat', function() setOpen(false) end)
@@ -150,20 +195,35 @@ RegisterNUICallback('chatSubmit', function(data, cb)
     local now = GetGameTimer()
     if now - lastSend < (Config.Chat.cooldownMs or 600) then return end
     lastSend = now
-    TriggerServerEvent('concept_ui:chatSend', text)
+    -- same arguments as the default chat; the server builds the name itself and ignores these two
+    local mode = type(data.mode) == 'string' and data.mode or '_global'
+    TriggerServerEvent('_chat:messageEntered', GetPlayerName(PlayerId()), { 0, 0x99, 255 }, text, mode)
 end)
 
 -- Client commands as suggestions (server commands come from server/chat.lua).
+local commandOwner = {} -- command name -> resource
 local function refreshClientCommands()
     local list = {}
     for _, c in ipairs(GetRegisteredCommands()) do
         local n = c.name
-        if not n:find('^[%+%-]') and n ~= 'cui_chat' and IsAceAllowed(('command.%s'):format(n)) then
+        commandOwner[n] = c.resource
+        if not n:find('^[%+%-_]') and n ~= 'cui_chat' and IsAceAllowed(('command.%s'):format(n)) then
             list[#list + 1] = { name = '/' .. n }
         end
     end
     send('suggestions', { list = list })
 end
+
+-- the commands of a stopped resource leave the suggestions
+AddEventHandler('onClientResourceStop', function(res)
+    if not active then return end
+    for name, owner in pairs(commandOwner) do
+        if owner == res then
+            commandOwner[name] = nil
+            send('removeSuggestion', { name = '/' .. name })
+        end
+    end
+end)
 
 local refreshQueued = false
 AddEventHandler('onClientResourceStart', function()
@@ -177,13 +237,14 @@ end)
 
 CreateThread(function()
     Wait(1000)
-    if GetResourceState('chat') == 'started' then
-        print('^3[concept_ui] the default "chat" resource is running, so the concept_ui chat stays off. Remove "ensure chat" to use it.^0')
+    if defaultChatRunning() then
+        print('^3[concept_ui] FiveM\'s "chat" resource is running, so the concept_ui chat stays off. Remove "ensure chat" to use it.^0')
         return
     end
     active = true
     send('enabled', { enabled = true })
     applyMode()
-    TriggerServerEvent('concept_ui:chatInit')
+    -- like the default chat: the server answers with the modes and commands this player may use
+    TriggerServerEvent('chat:init')
     refreshClientCommands()
 end)

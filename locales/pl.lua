@@ -15,6 +15,7 @@ CUI.Locales['pl'] = {
     chatSay = 'MÓW',
     chatCommand = 'KOMENDA',
     unknownCommand = 'Nieznana komenda',
+    chatAnonymous = 'Anonim',
     chatModes = {
         fade = 'Czat: wiadomości znikają',
         always = 'Czat: zawsze widoczny',

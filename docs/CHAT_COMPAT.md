@@ -1,0 +1,52 @@
+# Chat compatibility checklist
+
+What scripts written for FiveM's default chat usually do, and what concept_ui should show. Most of it runs in one go with the test resource in `tests/chat_compat`: copy that folder into `resources`, `ensure chat_compat` after concept_ui, then `/chatcompat` in game (`/chatcompatclear` empties the chat). Write the date and the result next to each line.
+
+TODO Kristof: run it once on a server with the default chat removed, and once with `Config.Chat.enabled = false` and the default chat running.
+
+## Start and names
+
+- [ ] A resource with `dependency 'chat'` (chat_compat itself) starts with only concept_ui running.
+- [ ] With FiveM's own `chat` running, concept_ui's chat stays off and the console says so; nothing is shown twice.
+- [ ] With `extras/chat` running instead, concept_ui's chat stays on and `exports.chat:addMessage` works.
+- [ ] A player message shows the character's name; `Config.Chat.names` = `player`, `both`, `id`, `anonymous` and `nameFormat = '[{id}] {name}'` change it.
+- [ ] After a character switch the new name shows on the next message.
+
+## Messages from scripts
+
+- [ ] Server announcement to everyone: `TriggerClientEvent('chat:addMessage', -1, { color = {...}, args = { 'SERVER', '...' } })`.
+- [ ] A message to one player with `chat:addMessage` and with the old `chatMessage` event (author, colour, text).
+- [ ] `chat:addMessage` with only a string.
+- [ ] Job script messages: an author with a colour code (`'^1SYSTEM'`), and a colour table with `multiline = true`.
+- [ ] Inventory and menu script lines, including a template with the `chat-message` class.
+- [ ] `template` with `{0}` `{1}`, `chat:addTemplate` then `templateId`, `params` with `{name}` placeholders, the `print` template.
+- [ ] Colour codes `^0` to `^9`, `^*` bold, `^_` underline, `^~` strikethrough, `^r` reset.
+- [ ] HTML in args shows as text (`<img onerror>` does nothing); only templates are HTML.
+- [ ] A 160-character word wraps inside the message.
+
+## Player messages
+
+- [ ] A normal message reaches everyone; other scripts see it in `chatMessage` and `_chat:messageEntered` (the server console prints both with chat_compat).
+- [ ] A `chatMessage` handler that calls `CancelEvent()` stops the message ("secret" with chat_compat).
+- [ ] A message hook changes a message ("tag me" gets a HOOK tag) and routes one to an ACE group ("staff:").
+- [ ] A registered mode: Tab switches to it, the input shows its name and colour, the message carries its tag, and players without its `seObject` do not get the mode.
+- [ ] Up / Down bring back earlier messages; Tab completes a command.
+- [ ] `/notacommand` says "Unknown command" to the player only.
+- [ ] Two messages within `cooldownMs` send only the first.
+
+## Suggestions
+
+- [ ] `/` lists the commands the player may use (ACE), with parameters for `chat:addSuggestion` ones (`/compat`).
+- [ ] `chat:removeSuggestion` removes one (`/compatgone` does not show).
+- [ ] Starting a resource adds its commands; stopping it removes them.
+
+## Commands (`Config.Chat.commands`, all off by default)
+
+- [ ] `/me`, `/do` and `/looc` reach only players within their distance; `/ooc` with distance 0 reaches everyone.
+- [ ] With them off, a server's own `/me` script works unchanged.
+
+## txAdmin
+
+txAdmin shows announcements, direct messages and warnings in its own window, not in the chat, so nothing changes for it. With `Config.Chat.txAdminAnnouncements = true` announcements also appear in the chat.
+
+- [ ] An announcement from the txAdmin panel shows in txAdmin's window (and in the chat with the option on).

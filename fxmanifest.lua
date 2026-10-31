@@ -9,6 +9,9 @@ version '1.0.0'
 
 ui_page 'web/index.html'
 
+-- scripts with dependency 'chat' start with concept_ui in place of FiveM's chat (see extras/chat for exports.chat)
+provide 'chat'
+
 shared_scripts {
     'config.lua',
     'locales/*.lua',

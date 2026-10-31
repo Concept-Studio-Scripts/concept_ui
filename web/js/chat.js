@@ -1,4 +1,4 @@
-// Chat: replaces FiveM's default chat. Same events (chat:addMessage, chatMessage, suggestions, templates).
+// Chat: replaces FiveM's default chat. Same events (chat:addMessage, chatMessage, suggestions, templates, modes).
 (() => {
   const C = CNCore;
   const cfg = CUI.cfg;
@@ -18,7 +18,12 @@
   const sugg = root.querySelector(".cn-ch-sugg");
 
   const suggestions = new Map(); // name -> { name, help, params }
-  const templates = { default: null, defaultAlt: null };
+  // the default chat's built-in templates; "default" is the plain row, used when a hook wraps a message
+  const BUILTIN_DEFAULT = '<span class="cn-ch-author">{0}</span><span class="cn-ch-text">{1}</span>';
+  const templates = { default: BUILTIN_DEFAULT, defaultAlt: '<span class="cn-ch-text">{0}</span>', print: '<span class="cn-ch-print">{0}</span>' };
+  // chat modes (the default chat's registerMode); Tab switches, "_global" is everyone
+  const modes = [{ name: "_global", displayName: "", color: null }];
+  let modeIndex = 0;
   const history = [];
   let histPos = -1;
   let open = false;
@@ -32,10 +37,22 @@
     const args = Array.isArray(msg.args) ? msg.args.map((a) => (a === null || a === undefined ? "" : String(a))) : [];
     const row = CUI.el("div", "cn-ch-row");
 
-    const tpl = (msg.templateId && templates[msg.templateId]) || msg.template;
+    if (msg.mode && msg.mode !== "_global") {
+      const m = modes.find((x) => x.name === msg.mode);
+      if (m) {
+        const tag = CUI.el("span", "cn-ch-tag", m.displayName);
+        if (C.rgb(m.color)) tag.style.setProperty("--a", C.rgb(m.color));
+        row.appendChild(tag);
+      }
+    }
+    // a server that replaced the "default" template wants every plain message in it
+    let tpl = C.resolveTemplate(msg, templates);
+    if (!tpl && templates.default !== BUILTIN_DEFAULT) tpl = templates.default;
     if (tpl) {
       row.classList.add("tpl");
-      row.innerHTML = C.formatTemplate(tpl, args);
+      const body = CUI.el("span", "cn-ch-tplbody");
+      body.innerHTML = C.formatTemplate(tpl, args, msg.params);
+      row.appendChild(body);
     } else {
       const hasAuthor = args.length > 1 && args[0] !== "";
       if (hasAuthor) {
@@ -108,7 +125,11 @@
 
   function update() {
     const isCmd = input.value.startsWith("/");
-    mode.textContent = isCmd ? cfg.text.chatCommand : cfg.text.chatSay;
+    const m = modes[modeIndex] || modes[0];
+    mode.textContent = isCmd ? cfg.text.chatCommand : m.name === "_global" ? cfg.text.chatSay : m.displayName;
+    const rgb = !isCmd && m.name !== "_global" && C.rgb(m.color);
+    if (rgb) mode.style.setProperty("--c", rgb);
+    else mode.style.removeProperty("--c");
     bar.classList.toggle("cmd", isCmd);
     const left = 256 - input.value.length;
     count.textContent = left <= 40 ? String(left) : "";
@@ -148,7 +169,7 @@
       history.length = Math.min(history.length, 50);
     }
     setOpen(false);
-    CUI.post("chatSubmit", { text });
+    CUI.post("chatSubmit", { text, mode: (modes[modeIndex] || modes[0]).name });
   }
 
   input.addEventListener("input", () => {
@@ -169,6 +190,11 @@
     } else if (e.key === "Tab") {
       e.preventDefault();
       if (list[pick] && !input.value.includes(" ")) complete(list[pick]);
+      else if (!input.value.startsWith("/") && modes.length > 1) {
+        // the next chat mode
+        modeIndex = (modeIndex + (e.shiftKey ? modes.length - 1 : 1)) % modes.length;
+        update();
+      }
     } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       const dir = e.key === "ArrowUp" ? 1 : -1;
@@ -214,6 +240,25 @@
       case "template":
         if (typeof m.id === "string" && typeof m.html === "string") templates[m.id] = m.html;
         break;
+      case "addMode": {
+        const md = m.mode;
+        if (!md || typeof md.name !== "string" || md.name === "_global") break;
+        const i = modes.findIndex((x) => x.name === md.name);
+        const entry = { name: md.name, displayName: String(md.displayName || md.name), color: md.color || null };
+        if (i >= 0) modes[i] = entry;
+        else modes.push(entry);
+        if (open) update();
+        break;
+      }
+      case "removeMode": {
+        const i = modes.findIndex((x) => x.name === m.name);
+        if (i > 0) {
+          modes.splice(i, 1);
+          if (modeIndex >= modes.length || modeIndex === i) modeIndex = 0;
+          if (open) update();
+        }
+        break;
+      }
       case "mode":
         root.dataset.mode = ["fade", "always", "hidden"].includes(m.mode) ? m.mode : "fade";
         break;

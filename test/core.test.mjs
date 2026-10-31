@@ -142,3 +142,32 @@ test("alert markdown is escaped first", () => {
   assert.equal(C.miniMarkdown("**Sell** the *car*?\n`$500`"), "<b>Sell</b> the <i>car</i>?<br><code>$500</code>");
   assert.equal(C.miniMarkdown("<img src=x onerror=alert(1)> **x**"), "&lt;img src=x onerror=alert(1)&gt; <b>x</b>");
 });
+
+test("chat codes: underline, strikethrough, reset", () => {
+  assert.equal(C.colorHtml("^_under^r ^~gone^r ^=both"), '<span class="u">under</span> <span class="s">gone</span> <span class="u s">both</span>');
+  assert.equal(C.colorHtml("^1^*red bold"), '<span class="c1 b">red bold</span>');
+});
+
+test("templates: args, params, @id and @default", () => {
+  const templates = { default: "<i>{0}</i>: {1}", box: '<div class="box">{0}</div>' };
+  assert.equal(C.formatTemplate("{who} paid {0}", ["$5"], { who: "<Bob>" }), "&lt;Bob&gt; paid $5");
+  assert.equal(C.formatTemplate("{missing} {0}", ["a"], {}), "{missing} a");
+  assert.equal(C.resolveTemplate({ template: "@box" }, templates), '<div class="box">{0}</div>');
+  assert.equal(C.resolveTemplate({ template: '<b class="x">@default</b>' }, templates), '<b class="x"><i>{0}</i>: {1}</b>');
+  assert.equal(C.resolveTemplate({ templateId: "box" }, templates), '<div class="box">{0}</div>');
+  assert.equal(C.resolveTemplate({ templateId: "default" }, templates), null);
+  assert.equal(C.resolveTemplate({}, templates), null);
+});
+
+test("extras/chat forwards only exports concept_ui has", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (p) => readFileSync(new URL(p, root), "utf8");
+  const exported = (src) => new Set([...src.matchAll(/exports\('([A-Za-z]+)'/g)].map((m) => m[1]));
+  const client = exported(read("client/chat.lua"));
+  const server = exported(read("server/chat.lua"));
+  const shimClient = read("extras/chat/client.lua").match(/\{([^}]*)\}/)[1].match(/'([A-Za-z]+)'/g).map((x) => x.slice(1, -1));
+  for (const name of shimClient) assert.ok(client.has(name), "client export " + name);
+  for (const m of read("extras/chat/server.lua").matchAll(/exports\.concept_ui:([A-Za-z]+)/g)) assert.ok(server.has(m[1]), "server export " + m[1]);
+  assert.match(read("extras/chat/fxmanifest.lua"), /concept_ui_shim 'yes'/);
+  assert.match(read("fxmanifest.lua"), /provide 'chat'/);
+});

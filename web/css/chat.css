@@ -50,7 +50,7 @@
   padding-left: calc(12px * var(--cn-scale));
   box-shadow: inset calc(4px * var(--cn-scale)) 0 0 rgb(var(--a)), 0 calc(3px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.3);
 }
-.cn-ch-row.tpl { display: block; padding: calc(5px * var(--cn-scale)) calc(12px * var(--cn-scale)); }
+.cn-ch-row.tpl { flex-wrap: wrap; padding: calc(3px * var(--cn-scale)) calc(12px * var(--cn-scale)) calc(3px * var(--cn-scale)) calc(3px * var(--cn-scale)); }
 /* old messages fade away while the chat is closed */
 .cn-ch-row.old { opacity: 0; transform: translateX(-6px); }
 #cn-chat.open .cn-ch-row.old,
@@ -79,6 +79,29 @@
 
 /* ^0-^9 colour codes */
 #cn-chat .c0, #cn-chat .c7 { color: var(--cn-strong); }
+#cn-chat .u { text-decoration: underline; }
+#cn-chat .s { text-decoration: line-through; }
+#cn-chat .u.s { text-decoration: underline line-through; }
+.cn-ch-row, .cn-ch-text { overflow-wrap: anywhere; }
+/* a template's parts line up like a plain row (a hook that wraps @default keeps the author tag) */
+.cn-ch-tplbody { display: contents; }
+.cn-ch-tag {
+  align-self: center;
+  margin-right: calc(6px * var(--cn-scale));
+  padding: 0 calc(6px * var(--cn-scale));
+  border-radius: calc(3px * var(--cn-scale));
+  background: rgba(var(--a, var(--cn-accent)), 0.85);
+  color: #fff;
+  font-family: "CN Label", sans-serif;
+  font-size: calc(13px * var(--cn-scale));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cn-ch-mode[style*="--c"] { background: rgb(var(--c)); }
+.cn-ch-print { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
+/* templates from older chat themes (the class names many server scripts use) */
+#cn-chat .chat-message { display: block; padding: 2px 0; }
+#cn-chat .chat-message b, #cn-chat .chat-message strong { font-weight: 700; }
 #cn-chat .c1 { color: #ff4d5e; }
 #cn-chat .c2 { color: #2ecc71; }
 #cn-chat .c3 { color: #ffbe1e; }

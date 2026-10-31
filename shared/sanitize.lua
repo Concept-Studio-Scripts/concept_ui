@@ -159,6 +159,41 @@ end
 
 CUI.CHAT_MODES = { fade = true, always = true, hidden = true }
 
+local NAME_MODES = { character = true, player = true, both = true, id = true, anonymous = true }
+
+--- The name a chat message shows.
+---@param parts table { id, player, rp, steam } (rp nil when there is no character)
+---@param opts table|nil { names, fallback, format, anonymous } from Config.Chat (+ the anonymous word)
+---@return string
+function CUI.ChatName(parts, opts)
+    opts = type(opts) == 'table' and opts or {}
+    local mode = NAME_MODES[opts.names] and opts.names or 'character'
+    local id = tostring(parts.id or '')
+    local name
+    if mode == 'character' then name = parts.rp
+    elseif mode == 'player' then name = parts.player
+    elseif mode == 'both' then name = parts.rp and parts.player and ('%s (%s)'):format(parts.rp, parts.player) or nil
+    elseif mode == 'id' then name = '#' .. id
+    else name = opts.anonymous or 'Anonymous' end
+    if not name or name == '' then
+        -- the chosen name is missing: try the fallback order, then the id
+        local order = type(opts.fallback) == 'table' and opts.fallback or { 'rp', 'player' }
+        for i = 1, #order do
+            local v = order[i] == 'id' and ('#' .. id) or parts[order[i]]
+            if type(v) == 'string' and v ~= '' then name = v break end
+        end
+        name = name or ('#' .. id)
+    end
+    local format = type(opts.format) == 'string' and opts.format ~= '' and opts.format or '{name}'
+    local out = format:gsub('{(%a+)}', function(key)
+        if key == 'name' then return name end
+        local v = parts[key]
+        return v ~= nil and tostring(v) or ''
+    end)
+    -- names never carry line breaks, and stay short
+    return (out:gsub('[%c]', ' '):sub(1, 64))
+end
+
 -- input dialog
 
 local INPUT_TYPES = {

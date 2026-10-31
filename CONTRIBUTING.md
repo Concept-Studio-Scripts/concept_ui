@@ -2,7 +2,7 @@
 
 Thanks for helping. A few rules keep the code easy to read and safe to run on any server.
 
-- Run the tests before you open a pull request: `lua test/sanitize_spec.lua`, `lua test/oxlib_spec.lua` and `node --test test/core.test.mjs`. CI runs them too.
+- Run the tests before you open a pull request: `lua test/sanitize_spec.lua`, `lua test/oxlib_spec.lua`, `lua test/chat_spec.lua` and `node --test test/core.test.mjs`. CI runs them too.
 - Client helpers live on one global table, `CUI`. Keep everything else `local`.
 - Anything that reaches the page goes through `shared/sanitize.lua` or a check in the file that sends it. Text is shown with `textContent`; the only HTML is a chat template a server script sent and the escaped alert markdown.
 - Two tables live in Lua and JavaScript and must match: the layout choices (`LAYOUT_CHOICES` in `shared/sanitize.lua`, `LAYOUT` in `web/js/core.js`) and the themes (`CUI.THEME_LOOK`, `THEMES`). A test fails when they drift.

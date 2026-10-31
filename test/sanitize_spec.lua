@@ -107,6 +107,25 @@ eq(ox.showDuration, false, 'showDuration false kept')
 eq(CUI.Build({ description = 'x', iconAnimation = 'explode' }).anim, nil, 'unknown animation dropped')
 eq(CUI.Build('x').showDuration, true, 'timer shown by default')
 
+-- chat names
+local parts = { id = 12, player = 'Kristof', rp = 'John Doe', steam = '110000100000001' }
+eq(CUI.ChatName(parts, { names = 'character' }), 'John Doe', 'character name')
+eq(CUI.ChatName(parts, { names = 'player' }), 'Kristof', 'player name')
+eq(CUI.ChatName(parts, { names = 'both' }), 'John Doe (Kristof)', 'both names')
+eq(CUI.ChatName(parts, { names = 'id' }), '#12', 'id name')
+eq(CUI.ChatName(parts, { names = 'anonymous', anonymous = 'Stranger' }), 'Stranger', 'anonymous word')
+eq(CUI.ChatName(parts, { names = 'nope' }), 'John Doe', 'unknown mode is character')
+local noRp = { id = 3, player = 'Mike' }
+eq(CUI.ChatName(noRp, { names = 'character' }), 'Mike', 'no character falls back to the player name')
+eq(CUI.ChatName(noRp, { names = 'character', fallback = { 'id' } }), '#3', 'fallback order')
+eq(CUI.ChatName({ id = 4 }, { names = 'character', fallback = {} }), '#4', 'nothing at all gives the id')
+eq(CUI.ChatName(noRp, { names = 'both' }), 'Mike', 'both without a character falls back')
+eq(CUI.ChatName(parts, { names = 'character', format = '[{id}] {name}' }), '[12] John Doe', 'name format')
+eq(CUI.ChatName(parts, { names = 'player', format = '{name} | {steam}' }), 'Kristof | 110000100000001', 'steam in the format')
+eq(CUI.ChatName(parts, { format = '{name} {nope}' }), 'John Doe ', 'unknown placeholder is empty')
+eq(CUI.ChatName({ id = 1, player = 'A\nB%' }, { names = 'player' }), 'A B%', 'no line breaks, % kept')
+eq(#CUI.ChatName({ id = 1, player = string.rep('x', 100) }, { names = 'player' }), 64, 'names stay short')
+
 -- list menu layout part
 eq(CUI.Place('menu', 'bottom-right'), 'bottom-right', 'menu place')
 eq(CUI.Place('menu', 'middle'), 'top-left', 'bad menu place falls back')

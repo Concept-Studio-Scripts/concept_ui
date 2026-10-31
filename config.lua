@@ -124,10 +124,25 @@ Config.Chat = {
     maxMessages = 100,
     cooldownMs = 600,                -- per player, between two messages (checked on the server)
     authorColor = { 0, 85, 196 },    -- name tag colour for player messages
-    -- The name on a player's messages: 'character' (the RP name from ox_core, QBCore, Qbox or ESX,
-    -- through concept_bridge when it runs), 'player' (the FiveM name) or 'both' ("John Doe (Kristof)").
-    -- Without a character, the FiveM name is used.
+    -- The name on a player's messages, always built on the server:
+    --   'character' the RP name (ox_core, QBCore, Qbox or ESX, through concept_bridge when it runs)
+    --   'player'    the FiveM name          'both'       "John Doe (Kristof)"
+    --   'id'        "#12"                   'anonymous'  one word for everybody (the language file)
     names = 'character',
+    -- When the chosen name is missing (no character loaded yet), these are tried in order: rp, player, id.
+    fallback = { 'rp', 'player' },
+    -- The name as shown. {name} is the one above; also {id}, {rp}, {player}, {steam}. Example: '[{id}] {name}'
+    nameFormat = '{name}',
+    -- /me, /do, /ooc and /looc. Off by default, so scripts of your own for these keep working.
+    -- distance in metres; 0 = everyone on the server.
+    commands = {
+        me   = { enabled = false, distance = 20.0, color = { 194, 140, 255 } },
+        ['do'] = { enabled = false, distance = 20.0, color = { 120, 190, 255 } },
+        ooc  = { enabled = false, distance = 0, color = { 150, 156, 168 } },
+        looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
+    },
+    -- txAdmin shows its announcements in its own window. true = put them in the chat as well.
+    txAdminAnnouncements = false,
 }
 
 -- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). Add your own file there to translate.

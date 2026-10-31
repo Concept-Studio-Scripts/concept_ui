@@ -15,6 +15,7 @@ CUI.Locales['hu'] = {
     chatSay = 'ÍRÁS',
     chatCommand = 'PARANCS',
     unknownCommand = 'Ismeretlen parancs',
+    chatAnonymous = 'Névtelen',
     chatModes = {
         fade = 'Chat: az üzenetek elhalványulnak',
         always = 'Chat: mindig látszik',

@@ -120,33 +120,36 @@
   }
 
   /**
-   * GTA / FiveM colour codes: ^0-^9 colour, ^* bold, ^r reset. ^_ ^~ ^= are dropped.
-   * Returns [{ text, color: "0".."9" | null, bold }].
+   * FiveM chat codes: ^0-^9 colour, ^* bold, ^_ underline, ^~ strikethrough, ^= both, ^r reset.
+   * Returns [{ text, color: "0".."9" | null, bold, under, strike }].
    */
   function colorSegments(text) {
     const out = [];
     let color = null;
     let bold = false;
+    let under = false;
+    let strike = false;
     let buf = "";
+    const push = () => buf && out.push({ text: buf, color, bold, under, strike });
     const s = String(text ?? "");
     for (let i = 0; i < s.length; i++) {
       const ch = s[i];
       const next = s[i + 1];
       if (ch === "^" && next !== undefined && /[0-9*_~=r]/.test(next)) {
-        if (buf) out.push({ text: buf, color, bold });
+        push();
         buf = "";
         if (/[0-9]/.test(next)) color = next;
         else if (next === "*") bold = true;
-        else if (next === "r") {
-          color = null;
-          bold = false;
-        }
+        else if (next === "_") under = true;
+        else if (next === "~") strike = true;
+        else if (next === "=") under = strike = true;
+        else color = null, bold = under = strike = false;
         i++;
         continue;
       }
       buf += ch;
     }
-    if (buf) out.push({ text: buf, color, bold });
+    push();
     return out;
   }
 
@@ -155,16 +158,34 @@
     return colorSegments(text)
       .map((seg) => {
         const t = escapeHtml(seg.text);
-        if (seg.color === null && !seg.bold) return t;
-        const cls = [seg.color !== null ? "c" + seg.color : "", seg.bold ? "b" : ""].filter(Boolean).join(" ");
+        if (seg.color === null && !seg.bold && !seg.under && !seg.strike) return t;
+        const cls = [seg.color !== null ? "c" + seg.color : "", seg.bold ? "b" : "", seg.under ? "u" : "", seg.strike ? "s" : ""]
+          .filter(Boolean).join(" ");
         return `<span class="${cls}">${t}</span>`;
       })
       .join("");
   }
 
-  /** Default-chat style template: {0}, {1}… become the escaped, colourised args. The template itself is trusted. */
-  function formatTemplate(tpl, args) {
-    return String(tpl).replace(/\{(\d+)\}/g, (_, i) => colorHtml(args[Number(i)] ?? ""));
+  /**
+   * Default-chat style template: {0}, {1}… become the escaped, colourised args and {name} the params.
+   * The template itself is trusted (it comes from a server script).
+   */
+  function formatTemplate(tpl, args, params) {
+    return String(tpl).replace(/\{(\d+|[A-Za-z_][\w]*)\}/g, (all, key) => {
+      if (/^\d+$/.test(key)) return colorHtml(args[Number(key)] ?? "");
+      return params && Object.prototype.hasOwnProperty.call(params, key) ? colorHtml(params[key]) : all;
+    });
+  }
+
+  /**
+   * The template a message uses: "@id" names a registered one, and "@default" inside a template is
+   * replaced by the default one (that is how the default chat's hooks wrap a message). null = plain row.
+   */
+  function resolveTemplate(msg, templates) {
+    let tpl = msg.template || (msg.templateId && msg.templateId !== "default" ? templates[msg.templateId] : null);
+    if (!tpl) return null;
+    if (tpl.startsWith("@")) tpl = templates[tpl.slice(1)] || templates.default;
+    return tpl.replace(/@default/g, templates.default);
   }
 
   /** Command suggestions for what is typed. Returns { list, param } where param is the active parameter index. */
@@ -218,7 +239,7 @@
 
   return {
     TYPES, LAYOUT, THEMES, themePanel, type, place, duration, stackKey, enterOffset, rgb, percent,
-    escapeHtml, miniMarkdown, colorSegments, colorHtml, formatTemplate, matchSuggestions,
+    escapeHtml, miniMarkdown, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions,
     skillDifficulty, skillHit, skillZoneStart,
   };
 });
