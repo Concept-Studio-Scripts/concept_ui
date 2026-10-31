@@ -252,19 +252,6 @@ function ConceptUI:SkillCheck(difficulty, inputs) end
 function ConceptUI:SkillCheckActive() end
 function ConceptUI:CancelSkillCheck() end
 
----@param message { args?: string[], color?: integer[], template?: string, multiline?: boolean }
-function ConceptUI:AddChatMessage(message) end
-function ConceptUI:ClearChat() end
----@return boolean
-function ConceptUI:IsChatOpen() end
-function ConceptUI:CloseChat() end
----@param mode 'fade'|'always'|'hidden'
----@param save? boolean
----@return boolean
-function ConceptUI:SetChatMode(mode, save) end
----@return 'fade'|'always'|'hidden'
-function ConceptUI:GetChatMode() end
-
 ---@param changes table<string, string|false>
 function ConceptUI:SetLayout(changes) end
 ---@return table<string, string>

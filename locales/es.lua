@@ -11,16 +11,6 @@ CUI.Locales['es'] = {
     more = 'Más',
     select = 'Elegir',
     search = 'Buscar',
-    chatPlaceholder = 'Escribe algo o / para comandos',
-    chatSay = 'DECIR',
-    chatCommand = 'CMD',
-    unknownCommand = 'Comando desconocido',
-    chatAnonymous = 'Anónimo',
-    chatModes = {
-        fade = 'Chat: los mensajes se desvanecen',
-        always = 'Chat: siempre visible',
-        hidden = 'Chat: solo al escribir',
-    },
     editor = {
         title = 'Editor de interfaz',
         theme = 'Tema',

@@ -1,6 +1,8 @@
 # Concept UI (`concept_ui`)
 
-A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus, skill checks and a chat, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with three themes, any main colour and an in-game editor (`/editui`). Eight languages.
+A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus and skill checks, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with three themes, any main colour and an in-game editor (`/editui`). Eight languages.
+
+The chat is a separate resource now, [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat), so concept_ui works next to any chat.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
@@ -12,12 +14,10 @@ None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected
 
 1. Put the `concept_ui` folder in `resources`.
 2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
-3. Remove `ensure chat` (FiveM's default chat) from `server.cfg` (see [Using concept_ui as your chat](#using-concept_ui-as-your-chat)). While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
-   A script with `dependency 'chat'` in its fxmanifest does not start without the default chat. If you run one, keep `ensure chat` and set `Config.Chat.enabled = false`: you get every other part of concept_ui and keep FiveM's chat.
-4. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
-5. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
-6. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
-7. To see everything once, run `/cuidemo` in game (with `Config.Debug = true` or the edit permission).
+3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
+4. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
+5. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
+6. To see everything once, run `/cuidemo` in game (with `Config.Debug = true` or the edit permission).
 
 ## Notifications
 
@@ -187,66 +187,16 @@ exports.concept_ui:CancelSkillCheck()
 
 Press the shown key while the needle is inside the zone. Every round must hit; a wrong key or a miss fails.
 
-## Using concept_ui as your chat
-
-concept_ui's chat replaces FiveM's default `chat` resource and works like it, so scripts written for the default chat need no changes.
-
-To use it:
-
-1. Remove `ensure chat` from `server.cfg`. While FiveM's chat runs, concept_ui's chat stays off on its own, so you never get two.
-2. Scripts with `dependency 'chat'` still start: concept_ui declares `provide 'chat'`.
-3. If a script calls `exports.chat:...` (for example `exports.chat:addMessage` or `exports.chat:registerMessageHook`), also install `extras/chat`, a tiny resource called `chat` that passes those calls to concept_ui. Remove FiveM's own `chat` folder first, so the name is free (see `extras/chat/README.md`).
-
-To keep FiveM's chat instead, set `Config.Chat.enabled = false` and leave `ensure chat` in `server.cfg`. Everything else in concept_ui keeps working.
-
-Players open it with T (rebindable). Enter sends, Esc closes, Up / Down for history, Tab completes a command or switches the chat mode, PageUp / PageDown scroll. Typing `/` shows the commands the player may use, with their parameters. Three display modes: `fade`, `always` and `hidden` (`Config.Chat.mode`, players switch with `/chatmode`).
-
-Names are built on the server, never sent by the client: `Config.Chat.names` (`character`, `player`, `both`, `id`, `anonymous`), `fallback` for when there is no character yet, and `nameFormat` with `{name}`, `{id}`, `{rp}`, `{player}` and `{steam}`. The character's name comes from ox_core, QBCore, Qbox or ESX (through concept_bridge when it runs), is cached per player and cleared on a character switch.
-
-`/me`, `/do`, `/ooc` and `/looc` are in `Config.Chat.commands`, each with a distance, all off by default so your own scripts for them keep working.
-
-```lua
-TriggerClientEvent('chat:addMessage', -1, { color = { 255, 190, 30 }, args = { 'SERVER', 'Restart in 10 minutes' } })
-exports.concept_ui:addMessage(source, { args = { 'Hello' } })          -- server; exports.chat:addMessage with extras/chat
-exports.concept_ui:registerMessageHook(function(src, msg, hook)       -- server
-    hook.updateMessage({ color = { 255, 0, 0 } })                       -- also hook.cancel(), hook.setSeObject(ace), hook.setRouting(id)
-end)
-exports.concept_ui:registerMode({ name = 'staff', displayName = 'Staff', color = '#e11d48', seObject = 'group.admin' })
-exports.concept_ui:SetChatMode('always', true)                        -- client: fade | always | hidden, true = remember
-```
-
-### Compatibility with FiveM's default chat
-
-| Feature | Supported |
-| --- | --- |
-| `chat:addMessage` with `args`, `color`, `multiline`, `template`, `templateId`, `params`, `mode` | Yes |
-| `chatMessage` on the client (author, colour, text) | Yes |
-| `chatMessage` on the server, `CancelEvent()` from other handlers | Yes |
-| `_chat:messageEntered` on the server | Yes, same arguments; the name is rebuilt on the server |
-| `chat:addSuggestion(s)`, `chat:removeSuggestion`, ACE-filtered command list, refreshed on resource start and stop | Yes |
-| `chat:addTemplate`, `chat:clear`, `@default` in templates, the `print` template | Yes |
-| `chat:init`, `chat:addMode`, `chat:removeMode` | Yes |
-| Server `registerMessageHook` (updateMessage, cancel, setSeObject, setRouting) | Yes |
-| Server `registerMode` / `unregisterMode` with `seObject` | Yes |
-| Exports `addMessage`, `addSuggestion`, `removeSuggestion`, `addTemplate` (client), `addMessage` (server) | Yes, as `exports.concept_ui:*`, and as `exports.chat:*` with `extras/chat` |
-| `dependency 'chat'` | Yes (`provide 'chat'`) |
-| Colour codes `^0`-`^9`, `^*`, `^_`, `^~`, `^=`, `^r` | Yes |
-| `say` from the server console | Yes |
-| HTML in message text | No, it shows as text on purpose; only templates are HTML |
-| Chat themes other resources add with `chat_theme` in their fxmanifest | No; use concept_ui's themes |
-
-[`docs/CHAT_COMPAT.md`](docs/CHAT_COMPAT.md) is the checklist to test it, and `tests/chat_compat` sends every pattern in one command.
-
 ## Layout and visibility
 
-Every part's place is set in `Config.Layout` (notifications, prompt, progress bar, circle, context menu, list menu, skill check, chat). Scripts can still pass their own position per call, and you can move parts at runtime:
+Every part's place is set in `Config.Layout` (notifications, prompt, progress bar, circle, context menu, list menu, skill check). Scripts can still pass their own position per call, and you can move parts at runtime:
 
 ```lua
-exports.concept_ui:SetLayout({ notify = 'top-left', chat = 'bottom-left' })  -- false puts a part back to config.lua
+exports.concept_ui:SetLayout({ notify = 'top-left', textui = 'bottom' })  -- false puts a part back to config.lua
 exports.concept_ui:GetLayout()
 ```
 
-Hide the passive parts (chat, notifications, prompt, progress) for a cutscene, a screenshot mode or a menu of your own. Dialogs and menus stay usable. Hides stack per resource and reason, and a resource that stops never leaves the UI hidden:
+Hide the passive parts (notifications, prompt, progress) for a cutscene, a screenshot mode or a menu of your own. Dialogs and menus stay usable. Hides stack per resource and reason, and a resource that stops never leaves the UI hidden:
 
 ```lua
 exports.concept_ui:SetHidden(true, 'cutscene')
@@ -289,7 +239,7 @@ With a gamepad, the d-pad, A and B work like the arrow keys, Enter and Esc in th
 
 ## Concept HUD
 
-While `concept_hud` runs, `Config.HudLayout` moves the parts that would sit on top of it: notifications go center-right (the HUD has money and ID top-right), the chat goes middle-left (vitals are top-left, the minimap bottom-left) and the prompt goes to the bottom. It switches back when the HUD stops. Set `Config.HudLayout = false` to ignore the HUD.
+While `concept_hud` runs, `Config.HudLayout` moves the parts that would sit on top of it: notifications go center-right (the HUD has money and ID top-right) and the prompt goes to the bottom. It switches back when the HUD stops. Set `Config.HudLayout = false` to ignore the HUD.
 
 With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is blocked (`exports.concept_hud:SetBlocked`), so character select, clothing menus and cutscenes stay clean.
 
@@ -332,7 +282,7 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 
 ## Config
 
-`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), the theme and who may edit it, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, the chat (key, mode, mode command, fade time, rate limit, name colour), the language (`Config.Locale`, `Config.Text`), `Config.Debug` and the ox_lib patch options.
+`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), the theme and who may edit it, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, the language (`Config.Locale`, `Config.Text`), `Config.Debug` and the ox_lib patch options.
 
 ## Project layout
 
@@ -344,14 +294,12 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 | `client/nui.lua` | Message queue to the page, config push, NUI focus owners, safe cross-resource callbacks. |
 | `client/layout.lua` | Layout, HUD awareness, pause / HUD / `SetHidden` visibility. |
 | `client/notify.lua` | Notifications and the `[E]` prompt. |
-| `client/progress.lua`, `dialog.lua`, `input.lua`, `context.lua`, `menu.lua`, `radial.lua`, `skillcheck.lua`, `chat.lua` | One file per part. |
+| `client/progress.lua`, `dialog.lua`, `input.lua`, `context.lua`, `menu.lua`, `radial.lua`, `skillcheck.lua` | One file per part. |
 | `client/theme.lua`, `server/theme.lua` | Themes, `SetTheme`, the `/editui` editor and `theme.json`. |
 | `client/demo.lua` | `/uitest`, only with `Config.Debug`. |
-| `server/main.lua`, `server/chat.lua` | Server notify export; chat relay, rate limit and command suggestions. |
+| `server/main.lua` | Server notify export. |
 | `server/oxlib.lua` | `cui_oxlib`, the auto patch and the console hint. |
 | `extras/ox_target/` | ox_target's eye in this look (not loaded by concept_ui). |
-| `extras/chat/` | Optional resource called `chat` for `exports.chat:*` (not loaded by concept_ui). |
-| `tests/chat_compat/` | Test resource for the chat, not in the release zip. |
 | `web/` | The page: plain HTML, CSS and JavaScript, no build step. `web/js/core.js` holds the pure helpers the tests cover. |
 
 Client helpers live on one global table, `CUI`; nothing else is global.
@@ -374,7 +322,6 @@ The only loop that always runs is a 250 ms visibility check (pause menu, concept
 ```bash
 lua test/sanitize_spec.lua
 lua test/oxlib_spec.lua
-lua test/chat_spec.lua
 node --test test/core.test.mjs
 ```
 

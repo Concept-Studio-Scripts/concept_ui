@@ -16,7 +16,6 @@
     const menu = byId("cn-menu");
     if (menu && !menu.classList.contains("open")) menu.dataset.pos = cfg.layout.menu;
     byId("cn-skill").dataset.pos = cfg.layout.skill;
-    byId("cn-chat").dataset.pos = cfg.layout.chat;
   }
 
   CUI.on("layout", (m) => applyLayout(m.layout));
@@ -55,10 +54,6 @@
     applyLayout(m.layout);
     if (m.text) Object.assign(cfg.text, m.text);
     if (m.cancelKey) cfg.cancelKey = String(m.cancelKey);
-    if (m.chat) {
-      if (m.chat.fadeMs > 0) cfg.chat.fadeMs = m.chat.fadeMs;
-      if (m.chat.maxMessages > 0) cfg.chat.maxMessages = Math.min(500, m.chat.maxMessages);
-    }
     const root = document.documentElement.style;
     if (m.scale > 0) cfg.baseScale = Math.min(2, Math.max(0.6, m.scale));
     if (C.rgb(m.accent)) cfg.baseAccent = m.accent;
@@ -131,9 +126,6 @@
     } else if (name === "contextBack") {
       current = "garage";
       emit({ action: "context", show: true, ...menus.garage });
-    } else if (name === "chatSubmit" && data.text) {
-      if (data.text.startsWith("/")) emit({ action: "chat", op: "message", msg: { args: ["^1Unknown command: ^r" + data.text] } });
-      else emit({ action: "chat", op: "message", msg: { args: ["Kristóf", data.text], color: [61, 138, 240] } });
     } else if (name === "inputResult") {
       emit({ action: "notify", data: { message: data.values ? "Sent: " + JSON.stringify(data.values) : "Cancelled", type: data.values ? "success" : "error" } });
     } else if (name === "skillResult") {
@@ -169,7 +161,6 @@
       emit({ action: "context", show: true, ...menus.garage });
     },
     Skill: () => emit({ action: "skill", show: true, difficulty: ["easy", "medium", "hard"], inputs: ["w", "a", "s", "d"] }),
-    Chat: () => emit({ action: "chat", op: "open" }),
     Keys: () => emit({ action: "textui", show: !document.getElementById("cn-textui").classList.contains("open"), key: "E", text: "Open", keys: [{ key: "G", label: "Lock" }, { key: "H", label: "Knock" }] }),
     Menu: () => emit({ action: "menu", show: true, id: "demo", title: "Clothing", position: cfg.layout.menu, canClose: true, start: 1, options: [
       { label: "Hat", icon: "hat-cowboy", values: [{ label: "None" }, { label: "Cap" }, { label: "Beanie" }, { label: "Cowboy" }], description: "Left / right to change" },
@@ -189,15 +180,4 @@
     bar.appendChild(b);
   }
   document.body.appendChild(bar);
-
-  emit({ action: "chat", op: "enabled", enabled: true });
-  emit({ action: "chat", op: "suggestions", list: [
-    { name: "/me", help: "Describe what your character does", params: [{ name: "action", help: "What you do" }] },
-    { name: "/ooc", help: "Out of character message", params: [{ name: "message" }] },
-    { name: "/givecash", help: "Give cash to a player", params: [{ name: "id", help: "Server ID" }, { name: "amount", help: "How much" }] },
-    { name: "/garage", help: "Open your garage" },
-  ] });
-  emit({ action: "chat", op: "message", msg: { args: ["^3SYSTEM", "Welcome to Concept RP. Type ^5/help^r for commands."], color: [255, 181, 71] } });
-  emit({ action: "chat", op: "message", msg: { args: ["Lester", "Got a job for you. Meet me at the warehouse."], color: [167, 139, 250] } });
-  emit({ action: "chat", op: "message", msg: { args: ["^2* Kristóf checks his watch"] } });
 })();

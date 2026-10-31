@@ -16,7 +16,6 @@ end
 
 --- Everything the page needs from config.lua (plus the resolved layout).
 function CUI.PushConfig()
-    local chat = Config.Chat or {}
     CUI.Send({
         action = 'config',
         accent = Config.Accent,
@@ -30,10 +29,6 @@ function CUI.PushConfig()
         fontAwesome = Config.FontAwesome ~= false,
         sound = Config.Sound,
         cancelKey = Config.Progress and Config.Progress.cancelKeyLabel or 'X',
-        chat = {
-            fadeMs = (chat.fadeSeconds or 9) * 1000,
-            maxMessages = chat.maxMessages,
-        },
     })
 end
 
@@ -47,7 +42,7 @@ RegisterNUICallback('ready', function(_, cb)
 end)
 
 -- focus
--- Several parts (chat, alert, menus, skill check) need NUI focus. Each one takes it
+-- Several parts (alert, menus, skill check) need NUI focus. Each one takes it
 -- under its own name; the cursor goes away only when the last one lets go. The game
 -- keeps its input (walking while a list menu is open) only while every owner allows it.
 

@@ -7,7 +7,7 @@ window.CUI = (() => {
   const cfg = {
     maxVisible: 5,
     stack: true,
-    layout: { notify: "top-right", textui: "left-center", progress: "bottom", circle: "middle", context: "right", skill: "bottom", chat: "top-left", menu: "top-left" },
+    layout: { notify: "top-right", textui: "left-center", progress: "bottom", circle: "middle", context: "right", skill: "bottom", menu: "top-left" },
     cancelKey: "X",
     text: {
       cancelled: "Cancelled",
@@ -24,11 +24,7 @@ window.CUI = (() => {
       more: "More",
       select: "Select",
       search: "Search",
-      chatPlaceholder: "Say something or type / for commands",
-      chatSay: "SAY",
-      chatCommand: "CMD",
     },
-    chat: { fadeMs: 9000, maxMessages: 100 },
   };
 
   return {

@@ -64,38 +64,11 @@ Call them as `exports.concept_ui:Name(...)`.
 | `SkillCheckActive()` | boolean | |
 | `CancelSkillCheck()` | | |
 
-### Chat
-
-| Export | Returns | Notes |
-| --- | --- | --- |
-| `AddChatMessage(message)` | | the `chat:addMessage` shape |
-| `ClearChat()` | | |
-| `IsChatOpen()` | boolean | |
-| `CloseChat()` | | |
-| `SetChatMode(mode, save)` | boolean | `fade`, `always`, `hidden`; `save` keeps it for the player |
-| `GetChatMode()` | mode | |
-| `addMessage(message)`, `addSuggestion(name, help, params)`, `removeSuggestion(name)`, `addTemplate(id, html)` | | the default chat's export names, also `exports.chat:*` with `extras/chat` |
-
-### Layout, visibility, theme
-
-| Export | Returns | Notes |
-| --- | --- | --- |
-| `SetLayout(changes)` | | `{ notify = 'top-left', ... }`, `false` puts a part back |
-| `GetLayout()` | table | |
-| `SetHidden(state, reason)` | | stacks per resource and reason |
-| `IsHidden()` | boolean | |
-| `SetTheme(theme)` | | for this player until they rejoin; `nil` drops it |
-| `GetTheme()` | table | `{ preset, accent, background, opacity, radius, scale }` |
-
 ## Server exports
 
 | Export | Notes |
 | --- | --- |
 | `Notify(target, ...)` | `target` is a player id or `-1` for everyone, then the same arguments as the client export |
-| `addMessage(target, message)` | a chat message to a player or `-1`; `addMessage(message)` goes to everyone |
-| `registerMessageHook(fn)` | `fn(source, outMessage, hookRef)` for every player message; `hookRef.updateMessage(t)`, `cancel()`, `setSeObject(ace)`, `setRouting(target)` |
-| `registerMode({ name, displayName, color, seObject, cb })` | a chat mode players pick with Tab; `cb` works like a hook for that mode |
-| `unregisterMode(name)` | |
 
 ## Events
 
@@ -103,11 +76,6 @@ Call them as `exports.concept_ui:Name(...)`.
 | --- | --- | --- |
 | `concept_ui:notify` | client (net) | `TriggerClientEvent('concept_ui:notify', id, data)` |
 | `concept_ui:hiddenChanged` | client (local) | `function(hidden)` when the passive parts hide or show |
-| `chat:addMessage`, `chatMessage`, `chat:addSuggestion`, `chat:addSuggestions`, `chat:removeSuggestion`, `chat:addTemplate`, `chat:clear` | client | the default chat's events |
-| `chatMessage` | server | the default chat's event; other scripts can `CancelEvent()` it |
-| `_chat:messageEntered` | server | a player message (author, colour, text, mode), as the default chat sends it |
-| `chat:init` | server | the client asks for its modes and commands once it runs |
-| `chat:addMode`, `chat:removeMode` | client | the modes from `registerMode` |
 
 The `concept_ui:theme`, `concept_ui:openEditor`, `concept_ui:demo`, `concept_ui:saveTheme` and `concept_ui:themeRequest` events are internal.
 
@@ -119,9 +87,5 @@ The `concept_ui:theme`, `concept_ui:openEditor`, `concept_ui:demo`, `concept_ui:
 | `editui reset` | server console | back to `Config.Theme` |
 | `/cuidemo` | `Config.Debug` or ACE `concept_ui.edit` | plays every part once |
 | `/uitest <part>` | `Config.Debug` | one part: notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill |
-| `/chatmode [mode]` | everyone | `Config.Chat.modeCommand` |
-| `/me`, `/do`, `/ooc`, `/looc` | everyone, when on | `Config.Chat.commands`, off by default |
-| `say <text>` | server console | a message from the console |
 | `cui_oxlib install`, `status`, `remove` | server console | the ox_lib hand-over |
 | Radial key (Z) | everyone | `Config.Radial.key`, rebindable in Key Bindings |
-| Chat key (T) | everyone | `Config.Chat.key`, rebindable |

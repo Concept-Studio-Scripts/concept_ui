@@ -11,16 +11,6 @@ CUI.Locales['fr'] = {
     more = 'Plus',
     select = 'Choisir',
     search = 'Rechercher',
-    chatPlaceholder = 'Écris quelque chose ou / pour les commandes',
-    chatSay = 'DIRE',
-    chatCommand = 'CMD',
-    unknownCommand = 'Commande inconnue',
-    chatAnonymous = 'Anonyme',
-    chatModes = {
-        fade = 'Chat : les messages s’effacent',
-        always = 'Chat : toujours visible',
-        hidden = 'Chat : seulement en écrivant',
-    },
     editor = {
         title = 'Éditeur d’interface',
         theme = 'Thème',

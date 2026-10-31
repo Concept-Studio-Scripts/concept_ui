@@ -58,11 +58,11 @@ eq(t, 'Open door', 'plain text')
 -- layout
 eq(CUI.Place('textui', 'top-center'), 'top', 'ox_lib top-center')
 eq(CUI.Place('textui', 'nowhere'), 'left-center', 'bad textui falls back to first choice')
-eq(CUI.Place('chat', 'nowhere', 'bottom-left'), 'bottom-left', 'fallback used')
+eq(CUI.Place('menu', 'nowhere', 'bottom-right'), 'bottom-right', 'fallback used')
 eq(CUI.Place('circle', 'center'), 'middle', 'center alias')
 eq(pcall(CUI.Place, 'nope', 'x'), false, 'unknown part errors')
-local base = { notify = 'top-right', chat = 'top-left', textui = 'left-center' }
-local hud = { notify = 'center-right', chat = 'middle-left' }
+local base = { notify = 'top-right', menu = 'top-left', textui = 'left-center' }
+local hud = { notify = 'center-right', menu = 'bottom-right' }
 local l = CUI.ResolveLayout(base, hud, false, nil)
 eq(l.notify, 'top-right', 'no hud keeps base')
 eq(l.skill, 'bottom', 'missing part gets default')
@@ -72,7 +72,7 @@ eq(l.textui, 'left-center', 'parts the hud layout skips stay')
 l = CUI.ResolveLayout(base, hud, true, { notify = 'bottom' })
 eq(l.notify, 'bottom', 'runtime change wins')
 l = CUI.ResolveLayout(base, false, true, nil)
-eq(l.chat, 'top-left', 'HudLayout = false ignores the hud')
+eq(l.menu, 'top-left', 'HudLayout = false ignores the hud')
 eq(CUI.Build({ description = 'x' }, nil, nil, nil, { position = 'center-right' }).position, 'center-right', 'notify default from layout')
 
 -- input dialog rows
@@ -106,25 +106,6 @@ eq(ox.anim, 'spin', 'iconAnimation kept')
 eq(ox.showDuration, false, 'showDuration false kept')
 eq(CUI.Build({ description = 'x', iconAnimation = 'explode' }).anim, nil, 'unknown animation dropped')
 eq(CUI.Build('x').showDuration, true, 'timer shown by default')
-
--- chat names
-local parts = { id = 12, player = 'Kristof', rp = 'John Doe', steam = '110000100000001' }
-eq(CUI.ChatName(parts, { names = 'character' }), 'John Doe', 'character name')
-eq(CUI.ChatName(parts, { names = 'player' }), 'Kristof', 'player name')
-eq(CUI.ChatName(parts, { names = 'both' }), 'John Doe (Kristof)', 'both names')
-eq(CUI.ChatName(parts, { names = 'id' }), '#12', 'id name')
-eq(CUI.ChatName(parts, { names = 'anonymous', anonymous = 'Stranger' }), 'Stranger', 'anonymous word')
-eq(CUI.ChatName(parts, { names = 'nope' }), 'John Doe', 'unknown mode is character')
-local noRp = { id = 3, player = 'Mike' }
-eq(CUI.ChatName(noRp, { names = 'character' }), 'Mike', 'no character falls back to the player name')
-eq(CUI.ChatName(noRp, { names = 'character', fallback = { 'id' } }), '#3', 'fallback order')
-eq(CUI.ChatName({ id = 4 }, { names = 'character', fallback = {} }), '#4', 'nothing at all gives the id')
-eq(CUI.ChatName(noRp, { names = 'both' }), 'Mike', 'both without a character falls back')
-eq(CUI.ChatName(parts, { names = 'character', format = '[{id}] {name}' }), '[12] John Doe', 'name format')
-eq(CUI.ChatName(parts, { names = 'player', format = '{name} | {steam}' }), 'Kristof | 110000100000001', 'steam in the format')
-eq(CUI.ChatName(parts, { format = '{name} {nope}' }), 'John Doe ', 'unknown placeholder is empty')
-eq(CUI.ChatName({ id = 1, player = 'A\nB%' }, { names = 'player' }), 'A B%', 'no line breaks, % kept')
-eq(#CUI.ChatName({ id = 1, player = string.rep('x', 100) }, { names = 'player' }), 64, 'names stay short')
 
 -- list menu layout part
 eq(CUI.Place('menu', 'bottom-right'), 'bottom-right', 'menu place')
@@ -172,11 +153,11 @@ for code, words in pairs(CUI.Locales) do
     for k in pairs(enKeys) do eq(have[k], true, code .. ' has ' .. k) end
     for k in pairs(have) do eq(enKeys[k], true, code .. ' has no extra word ' .. k) end
 end
-local text = CUI.ResolveText(CUI.Locales, 'hu', { cancel = 'Nem', chatModes = { fade = 'X' } })
+local text = CUI.ResolveText(CUI.Locales, 'hu', { cancel = 'Nem', editor = { title = 'X' } })
 eq(text.cancel, 'Nem', 'override wins')
 eq(text.confirm, CUI.Locales.hu.confirm, 'chosen language')
-eq(text.chatModes.fade, 'X', 'nested override')
-eq(text.chatModes.always, CUI.Locales.hu.chatModes.always, 'nested keeps the rest')
+eq(text.editor.title, 'X', 'nested override')
+eq(text.editor.theme, CUI.Locales.hu.editor.theme, 'nested keeps the rest')
 eq(CUI.ResolveText(CUI.Locales, 'xx', nil).cancel, 'Cancel', 'unknown language falls back to English')
 
 if failed > 0 then

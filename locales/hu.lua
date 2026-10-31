@@ -11,16 +11,6 @@ CUI.Locales['hu'] = {
     more = 'Továbbiak',
     select = 'Válassz',
     search = 'Keresés',
-    chatPlaceholder = 'Írj valamit, vagy / a parancsokhoz',
-    chatSay = 'ÍRÁS',
-    chatCommand = 'PARANCS',
-    unknownCommand = 'Ismeretlen parancs',
-    chatAnonymous = 'Névtelen',
-    chatModes = {
-        fade = 'Chat: az üzenetek elhalványulnak',
-        always = 'Chat: mindig látszik',
-        hidden = 'Chat: csak írás közben',
-    },
     editor = {
         title = 'UI-szerkesztő',
         theme = 'Téma',

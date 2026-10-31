@@ -6,11 +6,10 @@
 
 ### Added
 
-- Notifications with `x2` stacking, the `[E]` prompt with one or several keys, progress bar and circle, alert and input dialogs, context, list and radial menus, skill check, and a chat that replaces FiveM's default one.
+- No chat in this package. The chat is its own resource, concept_chat, so concept_ui runs next to any chat.
+
+- Notifications with `x2` stacking, the `[E]` prompt with one or several keys, progress bar and circle, alert and input dialogs, context, list and radial menus, and skill check.
 - The same options and return values as ox_lib, plus the ESX and QBCore notify shape.
-- Chat messages show the character's name from ox_core, QBCore, Qbox or ESX, with name modes, a fallback order and a name format.
-- The chat works as a drop-in for FiveM's default chat: `provide 'chat'`, `_chat:messageEntered`, message hooks, chat modes, `chat:init`, templates with params, and `extras/chat` for `exports.chat:*`.
-- Optional `/me`, `/do`, `/ooc` and `/looc` with a distance each, off by default.
 - Three themes (default, midnight, light) with any main colour, panel colour and opacity, corner size and UI size.
 - `/editui`, an in-game editor with a live preview. Players save a look for themselves; admins save one for everyone.
 - Short UI sounds made in the page, each one switchable with its own volume.

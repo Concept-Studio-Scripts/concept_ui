@@ -15,7 +15,7 @@ The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning,
 | 5 | Without ox_lib (QBCore or ESX server) | | | |
 | 6 | Without concept_hud (default layout) | | | |
 | 7 | Another HUD running (nothing overlaps in the default layout) | | | |
-| 8 | FiveM's default `chat` still running (concept_ui's chat stays off, no double chat) | | | |
+| 8 | concept_chat, FiveM's default chat, or another chat next to concept_ui (no clash) | | | |
 | 9 | ox_target with `extras/ox_target/web` | | | |
 
 ## Performance (`resmon`)
@@ -30,7 +30,6 @@ The only always-running loop is the 250 ms visibility check in `client/layout.lu
 | Progress bar running | under 0.10 ms | |
 | List menu open | under 0.10 ms | |
 | Radial menu open | under 0.10 ms | |
-| Chat open | under 0.05 ms | |
 
 ## Every part (`Config.Debug = true`, then `/uitest <part>`)
 
@@ -44,7 +43,6 @@ The only always-running loop is the 250 ms visibility check in `client/layout.lu
 - [ ] `radial`: Z opens and closes, the mouse picks a wedge, submenu and back, `keepOpen`, more than 8 items, `hold = true` picks on release, items go away when their resource stops.
 - [ ] `skill`: hits, misses, wrong key.
 - [ ] Start a progress with a prop (`/uitest progress` holds none, use a script with `prop`), `restart concept_ui` mid-way: the prop is gone from the hand.
-- [ ] Chat: T, `/` hints, history, colour codes, `/chatmode`, two players, rate limit, the character's name on messages (`Config.Chat.names`).
 
 ## Themes and languages
 
@@ -54,3 +52,47 @@ The only always-running loop is the 250 ms visibility check in `client/layout.lu
 - [ ] `editui reset` in the server console.
 - [ ] `Config.Locale = 'hu'` (and one more language): every word translated.
 - [ ] `Config.FontAwesome = false`: built-in icons only, nothing blank.
+
+## Magyar tesztlap (játékon belül)
+
+Kristóf, ezt menet közben töltsd ki. Minden sorhoz dátum, OK / hiba, és ha hiba, egy mondat arról, mit láttál.
+
+### Előkészítés
+
+1. `server.cfg`: `ensure concept_ui` a többi UI-t használó script előtt.
+2. `config.lua`: `Config.Debug = true` a teszt idejére, utána vissza `false`-ra.
+3. Szerver konzol: `restart concept_ui`, és nézd meg, hogy nincs piros hiba.
+4. Játékban F8, ott `resmon 1` a mérésekhez.
+
+### Felállások
+
+Mindegyiknél futtasd le: `/cuidemo`, aztán `/uitest notify`, `/uitest progress`, `/uitest menu`, `/uitest radial`, `/uitest input`.
+
+| Felállás | Hogyan | Dátum | Eredmény |
+| --- | --- | --- | --- |
+| concept_hud-dal | `ensure concept_hud` a concept_ui után. Az értesítések jobb középen, a prompt alul, semmi nem lóg rá a HUD-ra | | |
+| concept_hud nélkül | `stop concept_hud`, majd `restart concept_ui`. Minden a `Config.Layout` szerinti helyre kerül | | |
+| HUD menet közben leáll | concept_hud fut, aztán konzolban `stop concept_hud`. A részek visszaugranak az alap helyükre | | |
+| ox_lib-bel, patch-csel | `cui_oxlib install`, szerver restart. ox_inventory vagy ox_doorlock értesítése már ebben a kinézetben jön | | |
+| ox_lib-bel, patch nélkül | `cui_oxlib remove`, restart. Az ox scriptek az ox_lib saját UI-ját mutatják, a `/uitest` parancsok működnek | | |
+| ox_lib nélkül | `stop ox_lib` vagy QBCore / ESX szerver. Nincs hiba a konzolban, a `/uitest` parancsok működnek | | |
+| Kontroller | Csatlakoztatott gamepad. `/uitest menu`: fel / le lépked, A választ, B vissza. `/uitest radial` is, `/uitest input` mezők között lépked | | |
+| Chat nyitva | concept_chat vagy más chat fut. T-vel nyisd meg a chatet, közben jöjjön egy `/uitest notify`. Az értesítés látszik, a chat gépelés nem akad meg, Esc után a menü nyitható | | |
+| Szünet menü | Esc menü egy nyitott prompt vagy progress alatt. Eltűnik, visszalépés után újra látszik | | |
+| Restart közben | `/uitest progress` prop-pal futó scriptből, közben konzol `restart concept_ui`. A prop eltűnik a kézből, a karakter mozog | | |
+
+### resmon mérés
+
+F8 konzol: `resmon 1`. Mindegyik állapotot legalább 30 másodpercig figyeld, és a concept_ui sor átlagát írd be (a csúcsot külön, ha nagyon kilóg).
+
+| Állapot | Hogyan | Cél | concept_hud-dal | concept_hud nélkül |
+| --- | --- | --- | --- | --- |
+| Üresjárat | semmi nincs nyitva, sétálsz | 0.00 ms | | |
+| Progress bar | `/uitest progress` | 0.10 ms alatt | | |
+| Lista menü | `/uitest menu`, közben sétálsz | 0.10 ms alatt | | |
+| Radiál menü | Z nyomva | 0.10 ms alatt | | |
+| Input dialógus | `/uitest input` | 0.05 ms alatt | | |
+| Chat nyitva | T, gépelés közben | 0.00 ms (a chat külön resource) | | |
+| ox_lib patch | `cui_oxlib install` után üresjárat | 0.00 ms | | |
+
+Ha valamelyik érték a cél fölött van, írd mellé, mi volt még nyitva, és melyik szerveren mérted.
