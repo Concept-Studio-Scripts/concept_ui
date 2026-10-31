@@ -168,6 +168,37 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 | `lib.skillCheck(difficulty, inputs)` | `exports.concept_ui:SkillCheck(difficulty, inputs)` |
 | `ESX.ShowNotification(msg, type, ms)` / `QBCore.Functions.Notify(msg, type, ms)` | `exports.concept_ui:Notify(msg, type, ms)` |
 
+### Every ox_lib script at once
+
+Scripts you can't edit (ox_inventory, ox_banking, ox_doorlock, ...) call ox_lib, and ox_lib draws its own UI. To send all of it here, add one line at the top of each function below in `ox_lib/resource/interface/client/`. While `concept_ui` runs it draws the UI; when it stops, ox_lib's own UI is back. Keep a copy of the original files: an ox_lib update overwrites the change.
+
+Put this near the top of each of the six files:
+
+```lua
+local function conceptUI() return GetResourceState('concept_ui') == 'started' end
+```
+
+| File | Function | First line |
+| --- | --- | --- |
+| `notify.lua` | `lib.notify(data)` | `if conceptUI() then return exports.concept_ui:Notify(data) end` |
+| `textui.lua` | `lib.showTextUI(text, options)` | `if conceptUI() then return exports.concept_ui:ShowTextUI(text, options) end` |
+| | `lib.hideTextUI()` | `if conceptUI() then exports.concept_ui:HideTextUI() end` |
+| | `lib.isTextUIOpen()` | `if conceptUI() then return exports.concept_ui:IsTextUIOpen() end` |
+| `progress.lua` | `lib.progressBar(data)` | `if conceptUI() then return exports.concept_ui:Progress(data) end` |
+| | `lib.progressCircle(data)` | `if conceptUI() then return exports.concept_ui:ProgressCircle(data) end` |
+| | `lib.cancelProgress()` | `if conceptUI() and exports.concept_ui:IsProgressActive() then return exports.concept_ui:CancelProgress() end` |
+| | `lib.progressActive()` | `if conceptUI() and exports.concept_ui:IsProgressActive() then return true end` |
+| `alert.lua` | `lib.alertDialog(data, timeout)` | `if conceptUI() then return exports.concept_ui:Alert(data) end` |
+| | `lib.closeAlertDialog(reason)` | `if conceptUI() then exports.concept_ui:CloseAlert() end` |
+| `context.lua` | `lib.registerContext(context)` | `if conceptUI() then exports.concept_ui:RegisterContext(context) end` (no `return`: ox_lib keeps a copy too) |
+| | `lib.showContext(id)` | `if conceptUI() then return exports.concept_ui:ShowContext(id) end` |
+| | `lib.hideContext(onExit)` | `if conceptUI() then exports.concept_ui:HideContext(onExit) end` |
+| `skillcheck.lua` | `lib.skillCheck(difficulty, inputs)` | `if conceptUI() then return exports.concept_ui:SkillCheck(difficulty, inputs) end` |
+| | `lib.cancelSkillCheck()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return exports.concept_ui:CancelSkillCheck() end` |
+| | `lib.skillCheckActive()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return true end` |
+
+Notifications sent from the server (`lib.notify(source, data)`, `TriggerClientEvent('ox_lib:notify', ...)`) go through `lib.notify` on the client, so they are covered too. ox_lib's input dialog, list menu and radial menu are not part of concept_ui and stay as they are.
+
 ## Config
 
 `config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the chat (key, mode, mode command, fade time, rate limit, name colour) and every player-facing word (`Config.Text`).
