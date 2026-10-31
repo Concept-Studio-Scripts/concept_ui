@@ -10,7 +10,6 @@
     document.getElementById("cn-textui").dataset.pos = cfg.textUIPosition;
     if (m.text) Object.assign(cfg.text, m.text);
     if (m.cancelKey) cfg.cancelKey = String(m.cancelKey);
-    document.body.classList.toggle("cn-nobrand", m.branding === false);
     if (m.chat) {
       if (m.chat.fadeMs > 0) cfg.chat.fadeMs = m.chat.fadeMs;
       if (m.chat.maxMessages > 0) cfg.chat.maxMessages = Math.min(500, m.chat.maxMessages);

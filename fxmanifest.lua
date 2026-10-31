@@ -33,5 +33,4 @@ files {
     'web/css/*.css',
     'web/js/*.js',
     'web/fonts/*',
-    'web/img/*',
 }

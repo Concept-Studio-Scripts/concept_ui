@@ -136,7 +136,7 @@ exports.concept_ui:ClearChat()
 
 ## Config
 
-`config.lua`: the main colour (`Config.Accent`, Concept blue by default), the small Concept Studio logo in dialogs and menus (`Config.Branding`), colours per notification type, default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, sounds, prompt position, the cancel key, the chat (key, position, fade time, rate limit, name colour) and every player-facing word.
+`config.lua`: the main colour (`Config.Accent`, Concept blue by default), colours per notification type, default position and duration, how many cards one corner shows, the `x2` stacking, UI scale, sounds, prompt position, the cancel key, the chat (key, position, fade time, rate limit, name colour) and every player-facing word.
 
 ## Tests
 

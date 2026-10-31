@@ -21,9 +21,6 @@ Config.Scale = 1.0
 -- Hex only. Default is Concept blue; try '#e11d48' or '#22c55e'.
 Config.Accent = '#0055c4'
 
--- Small Concept Studio logo in the alert dialog and under context menus.
-Config.Branding = true
-
 -- Colours per notification type (hex). Leave primary out to use Config.Accent.
 Config.Colors = {
     success = '#2ecc71',

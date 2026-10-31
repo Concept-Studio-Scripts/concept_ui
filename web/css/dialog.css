@@ -251,21 +251,3 @@
 }
 .cn-x-arrow svg { stroke-width: 3; }
 .cn-x-opt.focus .cn-x-arrow { color: #fff; transform: translateX(3px); }
-
-/* Concept Studio logo (Config.Branding) ----------------------------------- */
-
-.cn-brand {
-  align-self: center;
-  height: calc(30px * var(--cn-scale));
-  margin-right: auto;
-  opacity: 0.85;
-  pointer-events: none;
-}
-.cn-x-foot {
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(8px * var(--cn-scale)) calc(4px * var(--cn-scale)) 0;
-}
-.cn-x-foot .cn-brand { height: calc(26px * var(--cn-scale)); margin: 0; opacity: 0.7; }
-body.cn-nobrand .cn-brand,
-body.cn-nobrand .cn-x-foot { display: none; }
