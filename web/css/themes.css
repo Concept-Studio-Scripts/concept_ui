@@ -1,6 +1,20 @@
 /* The midnight and light themes. Default is the look the other files describe; these change the
    shapes as well as the colours. Panel colour, opacity and corners come from CNCore.themePanel. */
 
+/* Text that sits straight on the game (chat lines, progress and circle labels) stays light in every
+   theme; only text on panels follows the theme. */
+.cn-ch-log,
+.cn-p-head,
+.cn-p-hint,
+.cn-c-label,
+.cn-c-hint {
+  --cn-text: #eceef1;
+  --cn-dim: rgba(236, 238, 241, 0.66);
+  --cn-strong: #fff;
+  --cn-ink: 255, 255, 255;
+  color: var(--cn-text);
+}
+
 /* midnight: black panels, thin outlines in the main colour, no fills behind titles, square corners */
 
 :root[data-theme="midnight"] {
