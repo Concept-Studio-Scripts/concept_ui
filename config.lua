@@ -108,6 +108,7 @@ Config.Radial = {
 
 -- chat
 -- Replaces FiveM's default chat and uses the same events, so other scripts keep working.
+-- Scripts with dependency 'chat' in their fxmanifest need the default chat: keep it and set enabled = false.
 -- It stays off while the default "chat" resource runs: remove "ensure chat" from
 -- server.cfg to use this one. Set enabled = false if you use another chat script.
 Config.Chat = {
@@ -123,6 +124,10 @@ Config.Chat = {
     maxMessages = 100,
     cooldownMs = 600,                -- per player, between two messages (checked on the server)
     authorColor = { 0, 85, 196 },    -- name tag colour for player messages
+    -- The name on a player's messages: 'character' (the RP name from ox_core, QBCore, Qbox or ESX,
+    -- through concept_bridge when it runs), 'player' (the FiveM name) or 'both' ("John Doe (Kristof)").
+    -- Without a character, the FiveM name is used.
+    names = 'character',
 }
 
 -- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). Add your own file there to translate.

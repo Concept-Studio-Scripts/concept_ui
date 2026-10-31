@@ -13,6 +13,7 @@ None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected
 1. Put the `concept_ui` folder in `resources`.
 2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
 3. Remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
+   A script with `dependency 'chat'` in its fxmanifest does not start without the default chat. If you run one, keep `ensure chat` and set `Config.Chat.enabled = false`: you get every other part of concept_ui and keep FiveM's chat.
 4. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
 5. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
 6. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
@@ -188,14 +189,14 @@ Press the shown key while the needle is inside the zone. Every round must hit; a
 
 ## Chat
 
-Replaces FiveM's default chat and listens to the same events, so other scripts keep working:
+Replaces FiveM's default chat and listens to the same events, so other scripts keep working. It needs the default `chat` resource stopped; scripts with `dependency 'chat'` in their fxmanifest will not start then, so on such a server keep the default chat and set `Config.Chat.enabled = false`. The events it listens to:
 `chat:addMessage`, `chatMessage`, `chat:addSuggestion(s)`, `chat:removeSuggestion`, `chat:addTemplate`, `chat:clear`, and the server event `chatMessage` (other scripts can `CancelEvent()` it).
 
 - T opens it (players can rebind it). Enter sends, Esc closes, Up / Down for history, Tab completes a command, PageUp / PageDown scroll.
 - Typing `/` shows matching commands with their parameters; the one you are typing is highlighted.
 - `^1`…`^9` colour codes work. Player text is always escaped, never run as HTML.
 - Three modes: `fade` (new messages show, then fade), `always` (stay on screen) and `hidden` (only while typing). The server picks the default in `Config.Chat.mode`; players switch with `/chatmode` (saved per player; `Config.Chat.modeCommand = false` turns it off).
-- Server-side rate limit per player; player names come from the server, not the client.
+- Server-side rate limit per player. Names come from the server, not the client: the character's name (ox_core, QBCore, Qbox, ESX, through concept_bridge when it runs) or the FiveM name, set with `Config.Chat.names` (`character`, `player` or `both`).
 
 ```lua
 TriggerClientEvent('chat:addMessage', source, { args = { 'SYSTEM', 'Welcome!' }, color = { 255, 190, 30 } })
@@ -325,6 +326,8 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 Client helpers live on one global table, `CUI`; nothing else is global.
 
 ## Performance
+
+TODO Kristof: the measured resmon numbers go here (see `docs/TEST_MATRIX.md`).
 
 The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
 

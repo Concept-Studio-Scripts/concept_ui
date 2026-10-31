@@ -10,6 +10,54 @@ end
 
 local lastMessage = {}
 
+-- The character's name from the framework, or nil. concept_bridge first (it knows every framework),
+-- then the frameworks themselves.
+local function characterName(src)
+    local first, last
+    local function try(fn)
+        if first then return end
+        local ok, a, b = pcall(fn)
+        if ok and type(a) == 'string' and a ~= '' then first, last = a, type(b) == 'string' and b or nil end
+    end
+    if GetResourceState('concept_bridge') == 'started' then
+        try(function() return exports.concept_bridge:Framework().GetPlayerName(src) end)
+    end
+    if GetResourceState('qbx_core') == 'started' then
+        try(function()
+            local c = exports.qbx_core:GetPlayer(src).PlayerData.charinfo
+            return c.firstname, c.lastname
+        end)
+    elseif GetResourceState('qb-core') == 'started' then
+        try(function()
+            local c = exports['qb-core']:GetCoreObject().Functions.GetPlayer(src).PlayerData.charinfo
+            return c.firstname, c.lastname
+        end)
+    end
+    if GetResourceState('es_extended') == 'started' then
+        try(function() return exports.es_extended:getSharedObject().GetPlayerFromId(src).getName() end)
+    end
+    if GetResourceState('ox_core') == 'started' then
+        try(function()
+            local p = exports.ox_core:GetPlayer(src)
+            if type(p.get) == 'function' then return p.get('firstName'), p.get('lastName') end
+            return p.firstName, p.lastName
+        end)
+    end
+    if not first then return nil end
+    return last and last ~= '' and (first .. ' ' .. last) or first
+end
+
+--- The name the chat shows for a player (Config.Chat.names: character, player or both).
+local function chatName(src)
+    local player = GetPlayerName(src) or ('#' .. src)
+    local mode = Config.Chat.names or 'character'
+    if mode == 'player' then return player end
+    local rp = characterName(src)
+    if not rp then return player end
+    if mode == 'both' then return ('%s (%s)'):format(rp, player) end
+    return rp
+end
+
 RegisterNetEvent('concept_ui:chatSend', function(text)
     local src = source
     if defaultChatRunning() or type(text) ~= 'string' then return end
@@ -20,7 +68,7 @@ RegisterNetEvent('concept_ui:chatSend', function(text)
     if lastMessage[src] and now - lastMessage[src] < (Config.Chat.cooldownMs or 600) then return end
     lastMessage[src] = now
 
-    local name = GetPlayerName(src) or ('#' .. src)
+    local name = chatName(src)
     print(('[chat] %s: %s'):format(name, text))
     TriggerEvent('chatMessage', src, name, text)
     if WasEventCanceled() then return end
@@ -36,7 +84,7 @@ end)
 AddEventHandler('__cfx_internal:commandFallback', function(command)
     if defaultChatRunning() then return end
     local src = source
-    local name = GetPlayerName(src) or ('#' .. src)
+    local name = chatName(src)
     TriggerEvent('chatMessage', src, name, '/' .. command)
     if not WasEventCanceled() then
         TriggerClientEvent('chat:addMessage', src, {

@@ -20,6 +20,12 @@ Upload these from `concept_ui_media` when posting, all recorded in the default t
 
 Full showcase video: `concept_ui_showcase.mp4`
 
+TODO Kristof: replace the GIFs and video with your own in-game recordings if you make new ones.
+
+## Performance
+
+TODO Kristof: resmon numbers from `docs/TEST_MATRIX.md` (idle, and with several parts open).
+
 ## What's in it
 
 - Notifications in four types with icons; a repeated message shows a `x2` counter instead of a second card.
@@ -39,7 +45,7 @@ Full showcase video: `concept_ui_showcase.mp4`
 
 1. Download the zip from GitHub Releases and put `concept_ui` in your `resources` folder.
 2. Add `ensure concept_ui` to `server.cfg`, before the scripts that use it.
-3. Remove `ensure chat` (FiveM's default chat).
+3. Remove `ensure chat` (FiveM's default chat). If a script on your server has `dependency 'chat'`, keep the default chat instead and set `Config.Chat.enabled = false`.
 4. On an ox_lib server, run `cui_oxlib install` in the server console once and restart.
 5. If you like, copy `extras/ox_target/web` over `ox_target/web` for the matching eye.
 6. Give admins `add_ace group.admin concept_ui.edit allow` so they can save a theme for everyone.

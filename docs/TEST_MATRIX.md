@@ -2,6 +2,8 @@
 
 The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning, layout, themes, languages and the ox_lib patch (also against the real ox_lib 3.39.0 files). This page is the in-game pass before a release. Fill in date, result and notes.
 
+> TODO Kristof: the in-game pass and the resmon numbers below are yours to fill in.
+
 ## Setups
 
 | # | Setup | Date | Result | Notes |
@@ -17,6 +19,8 @@ The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning,
 | 9 | ox_target with `extras/ox_target/web` | | | |
 
 ## Performance (`resmon`)
+
+TODO Kristof: measure and fill in the Measured column.
 
 The only always-running loop is the 250 ms visibility check in `client/layout.lua` (pause menu, concept_hud blocked). Menus and progress bars run a per-frame loop only while they are open.
 
@@ -39,7 +43,8 @@ The only always-running loop is the 250 ms visibility check in `client/layout.lu
 - [ ] `menu`: walk while open, left / right values, checkbox, Enter, Backspace / Esc, the phone and pause menu do not open.
 - [ ] `radial`: Z opens and closes, the mouse picks a wedge, submenu and back, `keepOpen`, more than 8 items, `hold = true` picks on release, items go away when their resource stops.
 - [ ] `skill`: hits, misses, wrong key.
-- [ ] Chat: T, `/` hints, history, colour codes, `/chatmode`, two players, rate limit.
+- [ ] Start a progress with a prop (`/uitest progress` holds none, use a script with `prop`), `restart concept_ui` mid-way: the prop is gone from the hand.
+- [ ] Chat: T, `/` hints, history, colour codes, `/chatmode`, two players, rate limit, the character's name on messages (`Config.Chat.names`).
 
 ## Themes and languages
 
