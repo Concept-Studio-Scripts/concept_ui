@@ -59,6 +59,13 @@ exports('SetTheme', function(t)
 end)
 exports('GetTheme', CUI.GetTheme)
 
+-- the self-test puts a script's look back the way it found it
+function CUI.GetLocalTheme() return localTheme end
+function CUI.SetLocalTheme(t)
+    localTheme = t
+    push()
+end
+
 -- Only the server sends these (server/theme.lua).
 RegisterNetEvent('concept_ui:theme', function(t)
     serverTheme = type(t) == 'table' and CUI.Theme(t) or nil

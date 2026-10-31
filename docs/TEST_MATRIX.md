@@ -1,102 +1,73 @@
 # Test matrix
 
-The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning, layout, themes, languages and the ox_lib patch (also against the real ox_lib 3.39.0 files). This page is the in-game pass before a release. Fill in date, result and notes.
+One command tests concept_ui and concept_chat in game. It plays every part with captions, asks you a few yes / no questions, checks the code paths other scripts use, and writes the results to a file.
 
-> TODO Kristof: the in-game pass and the resmon numbers below are yours to fill in.
+## Four steps
 
-## Setups
+1. Put `concept_ui` (and `concept_chat`, renamed to `chat`) in `resources` and add them to `server.cfg`:
 
-| # | Setup | Date | Result | Notes |
-| --- | --- | --- | --- | --- |
-| 1 | ox_core + ox_lib **patched** (`cui_oxlib install`) + concept_hud | 2026-10-31 | Partly: notify, prompt, progress seen working | Full pass below still open |
-| 2 | ox_lib **not patched** (ox scripts keep ox_lib's UI, concept_ui's own exports work) | | | |
-| 3 | `cui_oxlib remove` + restart: ox_lib's own UI back, no errors | | | |
-| 4 | `stop concept_ui` while patched: ox_lib's own UI takes over | | | |
-| 5 | Without ox_lib (QBCore or ESX server) | | | |
-| 6 | Without concept_hud (default layout) | | | |
-| 7 | Another HUD running (nothing overlaps in the default layout) | | | |
-| 8 | concept_chat, FiveM's default chat, or another chat next to concept_ui (no clash) | | | |
-| 9 | ox_target with `extras/ox_target/web` | | | |
-| 10 | concept_ui + concept_chat: `/editui` change shows in the chat too; `stop concept_ui` puts the chat back on its own config | | | |
-| 11 | Startup line in the server console shows the right framework, chat, ox_lib and HUD; with `Config.Debug = false` no other concept_ui lines | | | |
-| 12 | `/cuidemo` as admin plays every part incl. the chat step; as a normal player it says no access | | | |
-| 13 | Unicode and long text: notify, prompt, progress, menu and input with `Árvíztűrő tükörfúrógép`, Cyrillic, Arabic, emoji and a 300 letter word. Nothing spills out of its box, no `�` at the cut, Arabic lines read right to left. Check at 1080p, 1440p, ultrawide and `Config.Scale` 0.8 / 1.2, with `Config.Locale = 'de'` | | | |
+   ```cfg
+   ensure concept_ui
+   ensure chat
+   add_ace group.admin concept_ui.edit allow
+   add_ace group.admin concept_chat.demo allow
+   ```
 
-## Performance (`resmon`)
+2. Join as an admin and type `/cstest` in chat.
+3. Read the caption at the top and answer with Y or N (controller: A or B). Doing nothing for 25 seconds counts as skipped.
+4. Send these files back: `resources/chat/selftest_all.md` (both parts in one), or `resources/concept_ui/selftest_results.md` and `resources/chat/selftest_results.md`. The `.json` next to them has the same data for scripts.
 
-TODO Kristof: measure and fill in the Measured column.
+`/cuitest` runs only concept_ui and `/cchattest` only the chat. The result is also printed in chat and in the server console.
 
-The only always-running loop is the 250 ms visibility check in `client/layout.lua` (pause menu, concept_hud blocked). Menus and progress bars run a per-frame loop only while they are open.
+What it does: every export exists, every part opens and closes, Enter / arrows / clicks reach it, ox_lib style return values come back right (alert `confirm` / `cancel`, input values per field type, context `onSelect` arguments, menu callbacks), focus and the cursor are given back, props leave the hand, every theme preset, three sizes, every language with its longest strings, Hungarian, Cyrillic, CJK, Arabic, emoji and a 300 letter word. On the chat side: messages, colours, templates, modes, suggestions, history, hide / open / close, `chat:clear`, the `chatMessage` event, message hooks that change and cancel a message, the name cache, every name format and the proximity commands. Nothing is sent to other players, no money or items are touched, and your theme, size and language are put back at the end.
 
-| State | Target | Measured |
-| --- | --- | --- |
-| Nothing open | 0.00 ms | |
-| Progress bar running | under 0.10 ms | |
-| List menu open | under 0.10 ms | |
-| Radial menu open | under 0.10 ms | |
+Timings: the file lists frame times before, during and after the run, and how long the hot calls take. Frame time is the whole game on your PC, so compare "before" with "after", not with another PC. For the resource alone use resmon (F8, `resmon 1`): concept_ui and chat should read 0.00 ms with nothing open.
 
-## Every part (`Config.Debug = true`, then `/uitest <part>`)
+Turn it off with `Config.Selftest.enabled = false` in either `config.lua`.
 
-- [ ] `notify`: four types, `x2` stacking, the sound.
-- [ ] `prompt` and `keys`: one key, three keys, hides cleanly.
-- [ ] `progress` and `circle`: animation and prop, X cancels, ragdoll / death cancel.
-- [ ] `alert`: mouse, Enter, Esc.
-- [ ] `input`: every row type, required fields, Esc, numbers clamp.
-- [ ] `context`: submenu, back, metadata, `onSelect` / event / serverEvent.
-- [ ] `menu`: walk while open, left / right values, checkbox, Enter, Backspace / Esc, the phone and pause menu do not open.
-- [ ] `radial`: Z opens and closes, the mouse picks a wedge, submenu and back, `keepOpen`, more than 8 items, `hold = true` picks on release, items go away when their resource stops.
-- [ ] `skill`: hits, misses, wrong key.
-- [ ] Start a progress with a prop (`/uitest progress` holds none, use a script with `prop`), `restart concept_ui` mid-way: the prop is gone from the hand.
+## What only you can check
 
-## Themes and languages
+Run `/cstest` again in each of these and send the file each time.
 
-- [ ] `/editui` as admin: each preset, colours, opacity, corners, size; **Save for everyone** reaches a second player at once; a rejoin keeps it.
-- [ ] `/editui` as a player: **Save for me** only; kept after a rejoin; Reset + Save for me goes back to the server's look.
-- [ ] `Config.PlayerThemes = false`: `/editui` refused for players.
-- [ ] `editui reset` in the server console.
-- [ ] `Config.Locale = 'hu'` (and one more language): every word translated.
-- [ ] `Config.FontAwesome = false`: built-in icons only, nothing blank.
+- [ ] With concept_hud: `ensure concept_hud` after concept_ui.
+- [ ] Without concept_hud: `stop concept_hud`, then `restart concept_ui`.
+- [ ] ox_lib patched: `cui_oxlib install` in the server console, restart the server.
+- [ ] ox_lib not patched: `cui_oxlib remove`, restart. Then open an ox_inventory or ox_doorlock notification by hand: it is ox_lib's own look.
+- [ ] Without ox_lib: comment out `ensure ox_lib` in `server.cfg` (only on a QBCore or ESX server, ox_core needs it), restart.
+- [ ] Controller: plug in a gamepad before `/cstest`. The Controller step waits 12 seconds for a button.
+- [ ] IME: switch Windows to a Japanese or Chinese input, open the chat with T, type a word and pick it. It appears whole, Enter sends it once.
+- [ ] Screens: 1440p and an ultrawide if you have one. The file records the resolution.
 
-## Magyar tesztlap (játékon belül)
+## Magyarul
 
-Kristóf, ezt menet közben töltsd ki. Minden sorhoz dátum, OK / hiba, és ha hiba, egy mondat arról, mit láttál.
+Egy parancs leteszteli a concept_ui-t és a concept_chatet játékon belül. Felirattal végigjátszik minden részt, feltesz pár igen / nem kérdést, ellenőrzi, amit más scriptek használnak, és fájlba írja az eredményt.
 
-### Előkészítés
+### Négy lépés
 
-1. `server.cfg`: `ensure concept_ui` a többi UI-t használó script előtt.
-2. `config.lua`: `Config.Debug = true` a teszt idejére, utána vissza `false`-ra.
-3. Szerver konzol: `restart concept_ui`, és nézd meg, hogy nincs piros hiba.
-4. Játékban F8, ott `resmon 1` a mérésekhez.
+1. Tedd a `concept_ui`-t és a `chat` névre átnevezett `concept_chat`-et a `resources` mappába, és a `server.cfg`-be ezt:
 
-### Felállások
+   ```cfg
+   ensure concept_ui
+   ensure chat
+   add_ace group.admin concept_ui.edit allow
+   add_ace group.admin concept_chat.demo allow
+   ```
 
-Mindegyiknél futtasd le: `/cuidemo`, aztán `/uitest notify`, `/uitest progress`, `/uitest menu`, `/uitest radial`, `/uitest input`.
+2. Lépj be adminként, és írd be a chatbe: `/cstest`.
+3. Olvasd a felső feliratot, és Y-nal vagy N-nel válaszolj (kontrolleren A vagy B). Ha 25 másodpercig nem nyomsz semmit, kihagyottnak számít.
+4. Küldd el: `resources/chat/selftest_all.md` (benne van mindkettő), vagy külön a `resources/concept_ui/selftest_results.md` és a `resources/chat/selftest_results.md`.
 
-| Felállás | Hogyan | Dátum | Eredmény |
-| --- | --- | --- | --- |
-| concept_hud-dal | `ensure concept_hud` a concept_ui után. Az értesítések jobb középen, a prompt alul, semmi nem lóg rá a HUD-ra | | |
-| concept_hud nélkül | `stop concept_hud`, majd `restart concept_ui`. Minden a `Config.Layout` szerinti helyre kerül | | |
-| HUD menet közben leáll | concept_hud fut, aztán konzolban `stop concept_hud`. A részek visszaugranak az alap helyükre | | |
-| ox_lib-bel, patch-csel | `cui_oxlib install`, szerver restart. ox_inventory vagy ox_doorlock értesítése már ebben a kinézetben jön | | |
-| ox_lib-bel, patch nélkül | `cui_oxlib remove`, restart. Az ox scriptek az ox_lib saját UI-ját mutatják, a `/uitest` parancsok működnek | | |
-| ox_lib nélkül | `stop ox_lib` vagy QBCore / ESX szerver. Nincs hiba a konzolban, a `/uitest` parancsok működnek | | |
-| Kontroller | Csatlakoztatott gamepad. `/uitest menu`: fel / le lépked, A választ, B vissza. `/uitest radial` is, `/uitest input` mezők között lépked | | |
-| Chat nyitva | concept_chat vagy más chat fut. T-vel nyisd meg a chatet, közben jöjjön egy `/uitest notify`. Az értesítés látszik, a chat gépelés nem akad meg, Esc után a menü nyitható | | |
-| Szünet menü | Esc menü egy nyitott prompt vagy progress alatt. Eltűnik, visszalépés után újra látszik | | |
-| Restart közben | `/uitest progress` prop-pal futó scriptből, közben konzol `restart concept_ui`. A prop eltűnik a kézből, a karakter mozog | | |
+Csak a UI: `/cuitest`. Csak a chat: `/cchattest`. Az eredmény a chatben és a szerver konzolban is megjelenik. A teszt más játékosnak nem küld semmit, pénzhez és tárgyhoz nem nyúl, a témát, méretet és nyelvet a végén visszaállítja. Kikapcsolás: `Config.Selftest.enabled = false`.
 
-### resmon mérés
+### Amit csak te tudsz megnézni
 
-F8 konzol: `resmon 1`. Mindegyik állapotot legalább 30 másodpercig figyeld, és a concept_ui sor átlagát írd be (a csúcsot külön, ha nagyon kilóg).
+Mindegyiknél futtasd újra a `/cstest`-et, és küldd a fájlt.
 
-| Állapot | Hogyan | Cél | concept_hud-dal | concept_hud nélkül |
-| --- | --- | --- | --- | --- |
-| Üresjárat | semmi nincs nyitva, sétálsz | 0.00 ms | | |
-| Progress bar | `/uitest progress` | 0.10 ms alatt | | |
-| Lista menü | `/uitest menu`, közben sétálsz | 0.10 ms alatt | | |
-| Radiál menü | Z nyomva | 0.10 ms alatt | | |
-| Input dialógus | `/uitest input` | 0.05 ms alatt | | |
-| Chat nyitva | T, gépelés közben | 0.00 ms (a chat külön resource) | | |
-| ox_lib patch | `cui_oxlib install` után üresjárat | 0.00 ms | | |
-
-Ha valamelyik érték a cél fölött van, írd mellé, mi volt még nyitva, és melyik szerveren mérted.
+- [ ] concept_hud-dal: `ensure concept_hud` a concept_ui után.
+- [ ] concept_hud nélkül: `stop concept_hud`, aztán `restart concept_ui`.
+- [ ] ox_lib patch-csel: konzolban `cui_oxlib install`, szerver restart.
+- [ ] ox_lib patch nélkül: `cui_oxlib remove`, restart. Egy ox_inventory vagy ox_doorlock értesítés az ox_lib saját kinézetével jön.
+- [ ] ox_lib nélkül: a `server.cfg`-ben kommenteld ki az `ensure ox_lib` sort (csak QBCore vagy ESX szerveren, az ox_core-nak kell), restart.
+- [ ] Kontroller: a gamepad legyen bedugva a `/cstest` előtt. A Controller lépés 12 másodpercig vár egy gombra.
+- [ ] IME: Windowsban válts japán vagy kínai bevitelre, T-vel nyisd a chatet, írj be egy szót és válaszd ki. Egyben jelenik meg, Enterre egyszer megy el.
+- [ ] Képernyő: 1440p és ultrawide, ha van. A fájl rögzíti a felbontást.

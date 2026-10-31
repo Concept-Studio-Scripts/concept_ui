@@ -14,6 +14,7 @@ shared_scripts {
     'locales/*.lua',
     'shared/sanitize.lua',
     'shared/log.lua',
+    'shared/selftest.lua',
 }
 
 client_scripts {
@@ -30,6 +31,7 @@ client_scripts {
     'client/radial.lua',
     'client/skillcheck.lua',
     'client/demo.lua',
+    'client/selftest.lua',
 }
 
 server_scripts {
@@ -39,6 +41,7 @@ server_scripts {
     'server/theme.lua',
     'server/demo.lua',
     'server/startup.lua',
+    'server/selftest.lua',
 }
 
 files {

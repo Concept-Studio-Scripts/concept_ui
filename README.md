@@ -18,6 +18,7 @@ Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox
 
 3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart the server.
 4. Join and type `/cuidemo` to see every part once.
+   To test everything, type `/cstest` and follow [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
 5. Chat: concept_ui has none of its own and works next to any chat. For the matching one, use [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) in place of `ensure chat`; it takes the same theme on its own.
 
 ## Requirements
