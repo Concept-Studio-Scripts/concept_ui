@@ -1,6 +1,6 @@
 # Concept UI (`concept_ui`)
 
-A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert dialogs, input dialogs, context menus, skill checks and a chat. Flat, game-style design in the Concept Studio look (Concept blue, Syne titles), with one main colour you can change.
+A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus, skill checks and a chat, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with four themes, any main colour and an in-game editor (`/editui`). Eight languages.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
@@ -9,7 +9,10 @@ Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox
 1. Put the `concept_ui` folder in `resources`.
 2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
 3. **Chat:** remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
-4. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|progress|circle|alert|input|context|skill` in game.
+4. **ox_lib servers:** run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
+5. **ox_target:** optionally copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
+6. **Theme editor:** give admins `add_ace group.admin concept_ui.edit allow`, then `/editui` in game.
+7. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|keys|progress|circle|alert|input|context|menu|radial|skill` in game.
 
 ## Notifications
 
@@ -39,6 +42,9 @@ exports.concept_ui:ShowTextUI('[E] Open the garage')
 exports.concept_ui:ShowTextUI('Open the garage', { key = 'E', position = 'right-center' })
 exports.concept_ui:HideTextUI()
 local open, text = exports.concept_ui:IsTextUIOpen()
+
+-- several keys in one prompt: [E] Open  [G] Lock  [H] Knock
+exports.concept_ui:ShowTextUI('[E] Open', { keys = { { key = 'G', label = 'Lock' }, { key = 'H', label = 'Knock' } } })
 ```
 
 ## Progress bar and circle
@@ -115,6 +121,58 @@ exports.concept_ui:GetOpenContextMenu()
 
 Mouse or keyboard: arrows, Enter, Esc / Backspace to go back. Metadata shows when the option is hovered. While a menu is open, notifications on the right slide aside.
 
+## List menu
+
+The keyboard menu from ox_lib's `registerMenu`: the player keeps walking while it is open (unless `disableInput = true`).
+
+```lua
+exports.concept_ui:RegisterMenu({
+    id = 'clothing',
+    title = 'Clothing',
+    position = 'top-left',                       -- top-left | top-right | bottom-left | bottom-right
+    canClose = true,
+    onSideScroll = function(selected, scrollIndex, args) end,
+    onCheck = function(selected, checked, args) end,
+    onSelected = function(selected, secondary, args) end,   -- moving between options
+    onClose = function(keyPressed) end,                     -- 'Escape' | 'Backspace'
+    options = {
+        { label = 'Hat', icon = 'hat-cowboy', values = { 'None', 'Cap', 'Beanie' }, defaultIndex = 1 },
+        { label = 'Glasses', values = { { label = 'Aviators', description = 'Gold frame' } } },
+        { label = 'Mask on', checked = false },
+        { label = 'Armour', progress = 60, colorScheme = '#2ecc71' },
+        { label = 'Save outfit', description = 'Keeps it for later', args = { save = true }, close = false },
+    },
+}, function(selected, scrollIndex, args, checked) end)   -- Enter
+exports.concept_ui:ShowMenu('clothing', 1)
+exports.concept_ui:HideMenu(true)              -- true runs onClose
+exports.concept_ui:SetMenuOptions('clothing', { label = 'Hat' }, 1)
+exports.concept_ui:GetOpenMenu()
+```
+
+Up / Down move, Left / Right change a value, Enter picks (or ticks a checkbox), Backspace / Esc close.
+
+## Radial menu
+
+A ring the player opens with Z (`Config.Radial.key`, rebindable; `hold = true` picks on release). Scripts add items to it; the wedge in the mouse's direction is picked, like a game emote wheel. More than 8 items get a "More" wedge.
+
+```lua
+exports.concept_ui:AddRadialItem({
+    { id = 'vehicle', label = 'Vehicle', icon = 'car', menu = 'vehicle_menu' },
+    { id = 'show_id', label = 'Show ID', icon = 'id-card', onSelect = function(currentMenu, index) end },
+})
+exports.concept_ui:RegisterRadial({ id = 'vehicle_menu', items = {
+    { label = 'Engine', icon = 'power-off', keepOpen = true, onSelect = function() end },
+    { label = 'Trunk', icon = 'box-open', onSelect = 'myExport' },   -- an export of the calling resource
+} })
+exports.concept_ui:RemoveRadialItem('show_id')
+exports.concept_ui:ClearRadialItems()
+exports.concept_ui:HideRadial()
+exports.concept_ui:DisableRadial(true)
+exports.concept_ui:GetCurrentRadialId()
+```
+
+Items and submenus go away when the resource that added them stops.
+
 ## Skill check
 
 ```lua
@@ -147,7 +205,7 @@ exports.concept_ui:GetChatMode()
 
 ## Layout and visibility
 
-Every part's place is set in `Config.Layout` (notifications, prompt, progress bar, circle, context menu, skill check, chat). Scripts can still pass their own position per call, and you can move parts at runtime:
+Every part's place is set in `Config.Layout` (notifications, prompt, progress bar, circle, context menu, list menu, skill check, chat). Scripts can still pass their own position per call, and you can move parts at runtime:
 
 ```lua
 exports.concept_ui:SetLayout({ notify = 'top-left', chat = 'bottom-left' })  -- false puts a part back to config.lua
@@ -165,6 +223,26 @@ AddEventHandler('concept_ui:hiddenChanged', function(hidden) end)   -- client ev
 
 They also hide while the pause menu is open (`Config.HideOnPause`).
 
+## Themes and the UI editor
+
+Four looks: `default` (flat dark), `glass` (see-through, blurred), `midnight` (black, sharp corners) and `light`. On top of a theme you can set the main colour, the panel colour and opacity, the corner size and the UI size.
+
+- **In game:** `/editui` opens the editor with a live preview. **Save for everyone** stores it in `theme.json` and sends it to every player. Who may use it: the ACE in `Config.EditPermission` (`add_ace group.admin concept_ui.edit allow`). `editui reset` in the server console goes back to `config.lua`.
+- **In config.lua:** `Config.Theme = { preset = 'glass', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
+- **From a script, for one player:**
+
+```lua
+exports.concept_ui:SetTheme('light')                       -- or { preset, accent, background, opacity, radius, scale }
+exports.concept_ui:SetTheme(nil)                            -- back to the server's theme
+exports.concept_ui:GetTheme()
+```
+
+Icons: with `Config.FontAwesome = true` (default) any Font Awesome name works (`'car'`, `'fa-solid fa-house'`), loaded from jsDelivr. Without it, or offline, names are matched to the built-in icon set.
+
+## Languages
+
+`Config.Locale`: `en`, `hu`, `de`, `fr`, `es`, `it`, `pl` or `pt` (files in `locales/`). Missing words fall back to English. Change single words with `Config.Text`, for example `Config.Text = { cancel = 'Nope' }`. To add a language, copy `locales/en.lua`, translate it and set `Config.Locale` to its code.
+
 ## Concept HUD
 
 While `concept_hud` runs, `Config.HudLayout` moves the parts that would sit on top of it: notifications go center-right (the HUD has money and ID top-right), the chat goes middle-left (vitals are top-left, the minimap bottom-left) and the prompt goes to the bottom. It switches back when the HUD stops. Set `Config.HudLayout = false` to ignore the HUD.
@@ -173,7 +251,7 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 
 ## Concept Bridge
 
-[Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars and menus when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`).
+[Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars, menus and input dialogs when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`, `InputSystem`).
 
 ## Switching from ox_lib / ESX / QBCore
 
@@ -186,63 +264,48 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 | `lib.inputDialog(heading, rows, options)` | `exports.concept_ui:InputDialog(heading, rows, options)` |
 | `lib.registerContext` / `lib.showContext` | `exports.concept_ui:RegisterContext` / `ShowContext` |
 | `lib.skillCheck(difficulty, inputs)` | `exports.concept_ui:SkillCheck(difficulty, inputs)` |
+| `lib.registerMenu` / `lib.showMenu` | `exports.concept_ui:RegisterMenu` / `ShowMenu` |
+| `lib.addRadialItem` / `lib.registerRadial` | `exports.concept_ui:AddRadialItem` / `RegisterRadial` |
 | `ESX.ShowNotification(msg, type, ms)` / `QBCore.Functions.Notify(msg, type, ms)` | `exports.concept_ui:Notify(msg, type, ms)` |
 
 ### Every ox_lib script at once
 
-Scripts you can't edit (ox_inventory, ox_banking, ox_doorlock, ...) call ox_lib, and ox_lib draws its own UI. To send all of it here:
+Scripts you can't edit (ox_inventory, ox_banking, ox_doorlock, ...) call ox_lib, and ox_lib draws its own UI. In the **server console**:
 
-- **ox_lib 3.39.0:** copy [`extras/ox_lib`](extras/ox_lib) over your ox_lib folder (see its README).
-- **Other versions:** add one line at the top of each function below in `ox_lib/resource/interface/client/`.
-
-While `concept_ui` runs it draws the UI; when it stops, ox_lib's own UI is back. Keep a copy of the original files: an ox_lib update overwrites the change. The server console says when ox_lib still draws its own UI (`Config.OxLibHint`).
-
-Put this near the top of each of the seven files:
-
-```lua
-local function conceptUI() return GetResourceState('concept_ui') == 'started' end
+```
+cui_oxlib install   adds one line to each of ox_lib's UI functions; restart the server after
+cui_oxlib status    says whether ox_lib still draws its own UI
+cui_oxlib remove    takes the lines out again
 ```
 
-| File | Function | First line |
-| --- | --- | --- |
-| `notify.lua` | `lib.notify(data)` | `if conceptUI() then return exports.concept_ui:Notify(data) end` |
-| `textui.lua` | `lib.showTextUI(text, options)` | `if conceptUI() then return exports.concept_ui:ShowTextUI(text, options) end` |
-| | `lib.hideTextUI()` | `if conceptUI() then exports.concept_ui:HideTextUI() end` |
-| | `lib.isTextUIOpen()` | `if conceptUI() then return exports.concept_ui:IsTextUIOpen() end` |
-| `progress.lua` | `lib.progressBar(data)` | `if conceptUI() then return exports.concept_ui:Progress(data) end` |
-| | `lib.progressCircle(data)` | `if conceptUI() then return exports.concept_ui:ProgressCircle(data) end` |
-| | `lib.cancelProgress()` | `if conceptUI() and exports.concept_ui:IsProgressActive() then return exports.concept_ui:CancelProgress() end` |
-| | `lib.progressActive()` | `if conceptUI() and exports.concept_ui:IsProgressActive() then return true end` |
-| `alert.lua` | `lib.alertDialog(data, timeout)` | `if conceptUI() then return exports.concept_ui:Alert(data) end` |
-| | `lib.closeAlertDialog(reason)` | `if conceptUI() then exports.concept_ui:CloseAlert() end` |
-| `input.lua` | `lib.inputDialog(heading, rows, options)` | `if conceptUI() then return exports.concept_ui:InputDialog(heading, rows, options) end` |
-| | `lib.closeInputDialog()` | `if conceptUI() then exports.concept_ui:CloseInputDialog() end` |
-| `context.lua` | `lib.registerContext(context)` | `if conceptUI() then exports.concept_ui:RegisterContext(context) end` (no `return`: ox_lib keeps a copy too) |
-| | `lib.showContext(id)` | `if conceptUI() then return exports.concept_ui:ShowContext(id) end` |
-| | `lib.hideContext(onExit)` | `if conceptUI() then exports.concept_ui:HideContext(onExit) end` |
-| `skillcheck.lua` | `lib.skillCheck(difficulty, inputs)` | `if conceptUI() then return exports.concept_ui:SkillCheck(difficulty, inputs) end` |
-| | `lib.cancelSkillCheck()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return exports.concept_ui:CancelSkillCheck() end` |
-| | `lib.skillCheckActive()` | `if conceptUI() and exports.concept_ui:SkillCheckActive() then return true end` |
+Each line goes right after a function header in `ox_lib/resource/interface/client/` (notify, text UI, progress, alert, input, context, list and radial menus, skill check), so it works on any ox_lib version. While `concept_ui` runs it draws the UI; when it stops, ox_lib's own UI is back. Server-sent ox_lib notifications are covered too.
 
-Notifications sent from the server (`lib.notify(source, data)`, `TriggerClientEvent('ox_lib:notify', ...)`) go through `lib.notify` on the client, so they are covered too. ox_lib's list menu (`registerMenu`) and radial menu are not part of concept_ui yet and stay as they are.
+An ox_lib update replaces its files, so run `cui_oxlib install` again after updating, or set `Config.OxLibAutoPatch = true` to have it done at start. The server console says when ox_lib still draws its own UI (`Config.OxLibHint`).
+
+## ox_target
+
+`extras/ox_target/web` is ox_target's eye in this look: a small ring that fills with the main colour, and the options as slanted cards with Font Awesome icons. Copy it over `ox_target/web` (keep a copy of the original) and restart ox_target. It uses ox_target's own events, so nothing else changes. While `concept_ui` runs, the eye follows its theme (main colour, panels, corners, size), including changes from `/editui`; without it, it stays Concept blue.
 
 ## Config
 
-`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the chat (key, mode, mode command, fade time, rate limit, name colour) and every player-facing word (`Config.Text`), plus `Config.Debug` and `Config.OxLibHint`.
+`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), the theme and who may edit it, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, the chat (key, mode, mode command, fade time, rate limit, name colour), the language (`Config.Locale`, `Config.Text`), `Config.Debug` and the ox_lib patch options.
 
 ## Project layout
 
 | Path | What it does |
 | --- | --- |
-| `shared/sanitize.lua` | Pure helpers: cleans every call's input, resolves the layout. No natives, so tests load it. |
+| `shared/sanitize.lua` | Pure helpers: cleans every call's input, resolves the layout, text and theme. No natives, so tests load it. |
+| `shared/oxlib_patch.lua` | The ox_lib patch as pure text work (tested in `test/oxlib_spec.lua`). |
+| `locales/` | One file per language. |
 | `client/nui.lua` | Message queue to the page, config push, NUI focus owners, safe cross-resource callbacks. |
 | `client/layout.lua` | Layout, HUD awareness, pause / HUD / `SetHidden` visibility. |
 | `client/notify.lua` | Notifications and the `[E]` prompt. |
-| `client/progress.lua`, `dialog.lua`, `input.lua`, `context.lua`, `skillcheck.lua`, `chat.lua` | One file per part. |
+| `client/progress.lua`, `dialog.lua`, `input.lua`, `context.lua`, `menu.lua`, `radial.lua`, `skillcheck.lua`, `chat.lua` | One file per part. |
+| `client/theme.lua`, `server/theme.lua` | Themes, `SetTheme`, the `/editui` editor and `theme.json`. |
 | `client/demo.lua` | `/uitest`, only with `Config.Debug`. |
 | `server/main.lua`, `server/chat.lua` | Server notify export; chat relay, rate limit and command suggestions. |
-| `server/oxlib.lua` | The console hint when ox_lib still draws its own UI. |
-| `extras/ox_lib/` | The ox_lib 3.39.0 drop-in (LGPL, not loaded by concept_ui). |
+| `server/oxlib.lua` | `cui_oxlib`, the auto patch and the console hint. |
+| `extras/ox_target/` | ox_target's eye in this look (not loaded by concept_ui). |
 | `web/` | The page: plain HTML, CSS and JavaScript, no build step. `web/js/core.js` holds the pure helpers the tests cover. |
 
 Client helpers live on one global table, `CUI`; nothing else is global.
@@ -251,6 +314,7 @@ Client helpers live on one global table, `CUI`; nothing else is global.
 
 ```bash
 lua test/sanitize_spec.lua
+lua test/oxlib_spec.lua
 node --test test/core.test.mjs
 ```
 
@@ -260,4 +324,4 @@ The UI also runs in a normal browser: serve the `web` folder with any local web 
 
 ## License
 
-Code: MIT (see `LICENSE`). Fonts: Barlow, Barlow Condensed and Syne, SIL OFL 1.1 (see `THIRD_PARTY_LICENSES.md`).
+Code: MIT (see `LICENSE`). `extras/ox_target` is based on ox_target's page (MIT, Overextended). Fonts: Barlow, Barlow Condensed and Syne, SIL OFL 1.1. Font Awesome Free loads from jsDelivr when enabled (icons CC BY 4.0, fonts OFL). See `THIRD_PARTY_LICENSES.md`.

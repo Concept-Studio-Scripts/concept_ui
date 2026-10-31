@@ -44,21 +44,23 @@ local function optionList(options)
     return list
 end
 
-local function register(menu)
+local function register(menu, owner)
     if type(menu) ~= 'table' or not menu.id then return end
     menu.options = optionList(menu.options)
     -- remember who registered it, so the menu goes away when that resource stops
-    menu.__resource = GetInvokingResource() or GetCurrentResourceName()
+    menu.__resource = owner
     menus[menu.id] = menu
 end
 
---- RegisterContext(menu) or RegisterContext({ menu, menu, ... })
-local function RegisterContext(data)
+--- RegisterContext(menu) or RegisterContext({ menu, menu, ... }). owner: the resource it belongs to
+--- (ox_lib passes the script that called it; defaults to the caller).
+local function RegisterContext(data, owner)
     if type(data) ~= 'table' then return end
+    owner = type(owner) == 'string' and owner or GetInvokingResource() or GetCurrentResourceName()
     if data.id then
-        register(data)
+        register(data, owner)
     else
-        for i = 1, #data do register(data[i]) end
+        for i = 1, #data do register(data[i], owner) end
     end
 end
 exports('RegisterContext', RegisterContext)

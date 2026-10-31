@@ -10,6 +10,7 @@ Config.Layout = {
     context  = 'right',        -- context menu: right | left
     skill    = 'bottom',       -- skill check: bottom | middle
     chat     = 'top-left',     -- top-left | middle-left | bottom-left
+    menu     = 'top-left',     -- list menu: top-left | top-right | bottom-left | bottom-right
 }
 
 -- concept_hud draws vitals top-left, money / ID top-right and the minimap bottom-left.
@@ -19,6 +20,7 @@ Config.HudLayout = {
     notify = 'center-right',
     textui = 'bottom',
     chat   = 'middle-left',
+    menu   = 'bottom-right',
 }
 
 -- Hide the chat, notifications, prompt and progress while the pause menu is open.
@@ -36,6 +38,20 @@ Config.Scale = 1.0
 -- Main colour: the [E] prompt, the progress bar, menus, dialogs and "primary" notifications.
 -- Hex only. Default is Concept blue; try '#e11d48' or '#22c55e'.
 Config.Accent = '#0055c4'
+
+-- Theme: the starting look. Admins change it in game with /editui (saved to theme.json, which
+-- then wins over this; delete theme.json to go back).
+--   preset:     'default' (flat dark) | 'glass' (see-through, blurred) | 'midnight' (black, sharp) | 'light'
+--   background: panel colour, hex (optional)   opacity: 0.3 - 1 (optional)   radius: corners in px, 0 - 20 (optional)
+Config.Theme = { preset = 'default' }
+
+-- Who may open /editui: the ACE permission checked on the server.
+-- add_ace group.admin concept_ui.edit allow
+Config.EditPermission = 'concept_ui.edit'
+
+-- Font Awesome icons (the names ox scripts use, like 'car' or 'fa-solid fa-house'), loaded from jsDelivr.
+-- Off or offline: the built-in icon set is used.
+Config.FontAwesome = true
 
 -- Colours per notification type (hex). Leave primary out to use Config.Accent.
 Config.Colors = {
@@ -73,6 +89,14 @@ Config.Progress = {
     cancelKeyLabel = 'X',
 }
 
+-- Radial menu --------------------------------------------------------------------------
+-- The ring menu scripts fill with AddRadialItem (ox_lib's addRadialItem goes here too).
+Config.Radial = {
+    enabled = true,
+    key = 'z',                       -- players can rebind it in Settings > Key Bindings > FiveM
+    hold = false,                    -- true: open while the key is held, pick on release
+}
+
 -- Chat -------------------------------------------------------------------------------
 -- Replaces FiveM's default chat and uses the same events, so other scripts keep working.
 -- It stays off while the default "chat" resource runs: remove "ensure chat" from
@@ -92,28 +116,19 @@ Config.Chat = {
     authorColor = { 0, 85, 196 },    -- name tag colour for player messages
 }
 
--- Every player-facing word lives here.
-Config.Text = {
-    cancelled = 'Cancelled',
-    cancelHint = 'to cancel',
-    confirm = 'Confirm',
-    cancel = 'Cancel',
-    select = 'Select',          -- input dialog: empty dropdown
-    search = 'Search',          -- input dialog: dropdown search box
-    chatPlaceholder = 'Say something or type / for commands',
-    chatSay = 'SAY',
-    chatCommand = 'CMD',
-    unknownCommand = 'Unknown command',
-    chatModes = {
-        fade = 'Chat: messages fade',
-        always = 'Chat: always visible',
-        hidden = 'Chat: only while typing',
-    },
-}
+-- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). Add your own file there to translate.
+Config.Locale = 'en'
+
+-- Change single words without editing the language file, for example:
+-- Config.Text = { cancel = 'Nope', chatModes = { fade = 'Chat fades' } }
+Config.Text = {}
 
 -- /uitest notify | prompt | progress | circle | alert | input | context | skill shows each part.
 -- Turn off on a live server.
 Config.Debug = false
 
--- Print a hint in the server console when ox_lib still draws its own UI (see extras/ox_lib).
-Config.OxLibHint = true
+-- ox_lib: ox scripts call ox_lib, which draws its own UI. "cui_oxlib install" in the server console adds
+-- one line to each of its UI functions so they come here instead (any ox_lib version; "cui_oxlib remove"
+-- undoes it). With AutoPatch it happens on its own at start, also after an ox_lib update.
+Config.OxLibAutoPatch = false
+Config.OxLibHint = true      -- say so in the server console while ox_lib still draws its own UI

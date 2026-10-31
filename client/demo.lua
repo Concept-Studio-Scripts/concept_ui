@@ -1,4 +1,4 @@
--- /uitest <part>: shows each part of the UI. Only registered with Config.Debug = true.
+-- /uitest <part>: shows each part of the UI (notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill). Only registered with Config.Debug = true.
 
 if Config.Debug then
     RegisterCommand('uitest', function(_, args)
@@ -56,6 +56,41 @@ if Config.Debug then
                 } },
             })
             exports.concept_ui:ShowContext('cui_demo')
+        elseif what == 'menu' then
+            exports.concept_ui:RegisterMenu({
+                id = 'cui_demo_menu', title = 'Clothing', position = 'top-left',
+                onSideScroll = function(i, scroll) CUI.Notify(('Option %d -> %d'):format(i, scroll), 'info', 1500) end,
+                onCheck = function(i, checked) CUI.Notify(('Option %d %s'):format(i, checked and 'on' or 'off'), 'info', 1500) end,
+                options = {
+                    { label = 'Hat', icon = 'hat-cowboy', values = { 'None', 'Cap', 'Beanie', 'Cowboy' }, description = 'Left / right to change' },
+                    { label = 'Glasses', icon = 'glasses', values = { { label = 'None' }, { label = 'Aviators', description = 'Gold frame' } } },
+                    { label = 'Mask on', icon = 'masks-theater', checked = false },
+                    { label = 'Armour', icon = 'shield', progress = 60 },
+                    { label = 'Save outfit', icon = 'floppy-disk', args = { save = true } },
+                },
+            }, function(selected, scroll, args)
+                CUI.Notify(('Picked %d (%s)'):format(selected, tostring(scroll)), 'success')
+            end)
+            exports.concept_ui:ShowMenu('cui_demo_menu')
+        elseif what == 'radial' then
+            exports.concept_ui:RegisterRadial({ id = 'cui_demo_car', items = {
+                { label = 'Engine', icon = 'power-off', onSelect = function() CUI.Notify('Engine toggled', 'info') end },
+                { label = 'Doors', icon = 'door-open', keepOpen = true, onSelect = function() CUI.Notify('Doors', 'info') end },
+                { label = 'Trunk', icon = 'box-open' },
+            } })
+            exports.concept_ui:AddRadialItem({
+                { id = 'cui_demo_car', label = 'Vehicle', icon = 'car', menu = 'cui_demo_car' },
+                { id = 'cui_demo_emote', label = 'Emotes', icon = 'face-smile' },
+                { id = 'cui_demo_walk', label = 'Walk style', icon = 'person-walking' },
+                { id = 'cui_demo_id', label = 'Show ID', icon = 'id-card', onSelect = function() CUI.Notify('You showed your ID.', 'info') end },
+                { id = 'cui_demo_phone', label = 'Phone', icon = 'phone' },
+                { id = 'cui_demo_house', label = 'Property', icon = 'house' },
+            })
+            CUI.Notify('Radial items added. Press ' .. ((Config.Radial or {}).key or 'Z'):upper() .. ' to open.', 'info')
+        elseif what == 'keys' then
+            CUI.ShowTextUI('[E] Open', { keys = { { key = 'G', label = 'Lock' }, { key = 'H', label = 'Knock' } } })
+            Wait(5000)
+            CUI.HideTextUI()
         end
     end, false)
 end

@@ -78,7 +78,7 @@
 .cn-ch-text { color: var(--cn-text); }
 
 /* ^0-^9 colour codes */
-#cn-chat .c0, #cn-chat .c7 { color: #ffffff; }
+#cn-chat .c0, #cn-chat .c7 { color: var(--cn-strong); }
 #cn-chat .c1 { color: #ff4d5e; }
 #cn-chat .c2 { color: #2ecc71; }
 #cn-chat .c3 { color: #ffbe1e; }
@@ -130,7 +130,7 @@
   font: 600 calc(16px * var(--cn-scale)) "CN Body", sans-serif;
   caret-color: rgb(var(--c));
 }
-.cn-ch-input input::placeholder { color: rgba(255, 255, 255, 0.38); }
+.cn-ch-input input::placeholder { color: rgba(var(--cn-ink), 0.38); }
 .cn-ch-count {
   flex: none;
   font-family: "CN Head", sans-serif;
@@ -173,7 +173,7 @@
 .cn-ch-p {
   padding: 0 calc(7px * var(--cn-scale));
   border-radius: calc(3px * var(--cn-scale));
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--cn-ink), 0.1);
   color: var(--cn-dim);
   font-family: "CN Label", sans-serif;
   font-size: calc(13px * var(--cn-scale));

@@ -25,7 +25,9 @@ function CUI.PushConfig()
         stack = Config.Stack ~= false,
         scale = Config.Scale or 1.0,
         layout = CUI.GetLayout(),
-        text = Config.Text,
+        text = CUI.Text,
+        theme = CUI.GetTheme(),
+        fontAwesome = Config.FontAwesome ~= false,
         cancelKey = Config.Progress and Config.Progress.cancelKeyLabel or 'X',
         chat = {
             fadeMs = (chat.fadeSeconds or 9) * 1000,
@@ -44,25 +46,28 @@ RegisterNUICallback('ready', function(_, cb)
 end)
 
 -- Focus ----------------------------------------------------------------------
--- Several parts (chat, alert, context menu, skill check) need NUI focus. Each one
--- takes it under its own name; the cursor goes away only when the last one lets go.
+-- Several parts (chat, alert, menus, skill check) need NUI focus. Each one takes it
+-- under its own name; the cursor goes away only when the last one lets go. The game
+-- keeps its input (walking while a list menu is open) only while every owner allows it.
 
-local focusOwners = {}
+local focusOwners = {} -- owner -> { cursor, keepInput }
 
 local function applyFocus()
-    local any, cursor = false, false
-    for _, wantsCursor in pairs(focusOwners) do
+    local any, cursor, keep = false, false, true
+    for _, f in pairs(focusOwners) do
         any = true
-        if wantsCursor then cursor = true end
+        if f.cursor then cursor = true end
+        if not f.keepInput then keep = false end
     end
     SetNuiFocus(any, cursor)
-    SetNuiFocusKeepInput(false)
+    SetNuiFocusKeepInput(any and keep)
 end
 
 ---@param owner string
 ---@param wantsCursor boolean
-function CUI.Focus(owner, wantsCursor)
-    focusOwners[owner] = wantsCursor and true or false
+---@param keepInput boolean|nil let the game keep keyboard and mouse input (moving) while focused
+function CUI.Focus(owner, wantsCursor, keepInput)
+    focusOwners[owner] = { cursor = wantsCursor == true, keepInput = keepInput == true }
     applyFocus()
 end
 

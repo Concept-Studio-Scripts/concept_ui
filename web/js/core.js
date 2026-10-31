@@ -15,6 +15,7 @@
     context: ["right", "left"],
     skill: ["bottom", "middle"],
     chat: ["top-left", "middle-left", "bottom-left"],
+    menu: ["top-left", "top-right", "bottom-left", "bottom-right"],
   };
   const LAYOUT_ALIASES = { "top-center": "top", "bottom-center": "bottom", center: "middle" };
 

@@ -23,7 +23,7 @@
 }
 .cn-s-track {
   fill: var(--cn-bg);
-  stroke: rgba(255, 255, 255, 0.14);
+  stroke: rgba(var(--cn-ink), 0.14);
   stroke-width: 9;
 }
 .cn-s-zone {
@@ -48,7 +48,7 @@
   place-items: center;
   font-family: "CN Head", sans-serif;
   font-size: calc(44px * var(--cn-scale));
-  color: #fff;
+  color: var(--cn-strong);
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
 .cn-s-pips {
@@ -102,7 +102,7 @@
 }
 .cn-c-track {
   fill: var(--cn-bg);
-  stroke: rgba(255, 255, 255, 0.12);
+  stroke: rgba(var(--cn-ink), 0.12);
   stroke-width: 8;
 }
 .cn-c-fill {

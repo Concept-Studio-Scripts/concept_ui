@@ -40,7 +40,7 @@ AddEventHandler('__cfx_internal:commandFallback', function(command)
     TriggerEvent('chatMessage', src, name, '/' .. command)
     if not WasEventCanceled() then
         TriggerClientEvent('chat:addMessage', src, {
-            args = { ('%s: /%s'):format(Config.Text.unknownCommand or 'Unknown command', tostring(command):sub(1, 64)) },
+            args = { ('%s: /%s'):format(CUI.Text.unknownCommand or 'Unknown command', tostring(command):sub(1, 64)) },
             color = { 255, 90, 106 },
         })
     end

@@ -36,8 +36,40 @@
   /* main colour: the [E] prompt, the progress bar, menus and "primary" notifications */
   --cn-accent: 0, 85, 196; /* Concept blue #0055c4 */
   --cn-gap: calc(8px * var(--cn-scale));
+  /* "ink": the colour of faint lines and fills on panels; "strong": emphasised text on panels */
+  --cn-ink: 255, 255, 255;
+  --cn-strong: #fff;
+  --cn-blur: none;
   --cn-edge: calc(28px * var(--cn-scale));
 }
+
+/* Themes (Config.Theme / /editui). Custom panel colour and corners are set inline on top. */
+:root[data-theme="glass"] {
+  --cn-bg: rgba(14, 16, 22, 0.58);
+  --cn-bg-2: rgba(36, 40, 50, 0.66);
+  --cn-blur: blur(14px) saturate(1.35);
+}
+:root[data-theme="midnight"] {
+  --cn-bg: rgba(0, 0, 0, 0.9);
+  --cn-bg-2: rgba(20, 21, 24, 0.96);
+  --cn-radius: calc(2px * var(--cn-scale));
+}
+:root[data-theme="light"] {
+  --cn-bg: rgba(243, 244, 246, 0.97);
+  --cn-bg-2: rgba(255, 255, 255, 0.99);
+  --cn-line: rgba(17, 19, 27, 0.08);
+  --cn-text: #1b1e25;
+  --cn-dim: rgba(27, 30, 37, 0.64);
+  --cn-ink: 17, 19, 27;
+  --cn-strong: #11131b;
+}
+/* every panel gets the theme's blur (none outside "glass") */
+.cn-toast, .cn-label, .cn-a-card, .cn-x-opt, .cn-ch-input, .cn-ch-sugg, .cn-r-ring, .cn-ed-card {
+  backdrop-filter: var(--cn-blur);
+}
+
+/* Font Awesome icons sit where the built-in SVGs do */
+.cn-fa { display: inline-block; font-size: calc(17px * var(--cn-scale)); line-height: 1; }
 
 * {
   box-sizing: border-box;

@@ -13,11 +13,45 @@
     if (!tui.classList.contains("open")) tui.dataset.pos = cfg.layout.textui;
     byId("cn-progress").dataset.pos = cfg.layout.progress;
     byId("cn-context").dataset.side = cfg.layout.context;
+    const menu = byId("cn-menu");
+    if (menu && !menu.classList.contains("open")) menu.dataset.pos = cfg.layout.menu;
     byId("cn-skill").dataset.pos = cfg.layout.skill;
     byId("cn-chat").dataset.pos = cfg.layout.chat;
   }
 
   CUI.on("layout", (m) => applyLayout(m.layout));
+
+  // the panel colour of each preset, for "same colour, other opacity"
+  const PRESET_BG = { default: [16, 18, 22], glass: [14, 16, 22], midnight: [0, 0, 0], light: [243, 244, 246] };
+
+  /** Theme on top of the config look: preset, main colour, panel colour + opacity, corners, size. */
+  CUI.applyTheme = (t) => {
+    t = t || {};
+    cfg.theme = t;
+    const doc = document.documentElement;
+    const root = doc.style;
+    if (t.preset && t.preset !== "default") doc.dataset.theme = t.preset;
+    else delete doc.dataset.theme;
+    const accent = C.rgb(t.accent) || C.rgb(cfg.baseAccent);
+    if (accent) root.setProperty("--cn-accent", accent);
+    root.setProperty("--cn-scale", String(t.scale > 0 ? Math.min(2, Math.max(0.6, t.scale)) : cfg.baseScale || 1));
+    const bg = C.rgb(t.background);
+    if (bg || t.opacity > 0) {
+      // panel colour: the chosen one, or the preset's own with the chosen opacity
+      const op = t.opacity > 0 ? Math.min(1, Math.max(0.3, t.opacity)) : 0.95;
+      const [r, g, b] = bg ? bg.split(",").map(Number) : PRESET_BG[t.preset] || PRESET_BG.default;
+      const light = (r + g + b) / 3 > 150;
+      const lift = (v) => Math.round(light ? v + (255 - v) * 0.6 : v + (255 - v) * 0.07);
+      root.setProperty("--cn-bg", `rgba(${r}, ${g}, ${b}, ${op})`);
+      root.setProperty("--cn-bg-2", `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${Math.min(1, op + 0.03)})`);
+    } else {
+      root.removeProperty("--cn-bg");
+      root.removeProperty("--cn-bg-2");
+    }
+    if (Number.isFinite(t.radius)) root.setProperty("--cn-radius", `calc(${Math.min(20, t.radius)}px * var(--cn-scale))`);
+    else root.removeProperty("--cn-radius");
+  };
+  CUI.on("theme", (m) => CUI.applyTheme(m.theme));
 
   // Pause menu, cutscenes, SetHidden: hide the passive parts.
   CUI.on("hidden", (m) => document.body.classList.toggle("cn-hidden", !!m.hidden));
@@ -33,9 +67,10 @@
       if (m.chat.maxMessages > 0) cfg.chat.maxMessages = Math.min(500, m.chat.maxMessages);
     }
     const root = document.documentElement.style;
-    if (m.scale > 0) root.setProperty("--cn-scale", String(Math.min(2, Math.max(0.6, m.scale))));
-    const accent = C.rgb(m.accent);
-    if (accent) root.setProperty("--cn-accent", accent);
+    if (m.scale > 0) cfg.baseScale = Math.min(2, Math.max(0.6, m.scale));
+    if (C.rgb(m.accent)) cfg.baseAccent = m.accent;
+    if (m.fontAwesome !== undefined) CUI.loadFontAwesome(m.fontAwesome !== false);
+    CUI.applyTheme(m.theme || cfg.theme);
     if (m.colors) {
       for (const t of C.TYPES) {
         const rgb = C.rgb(m.colors[t]);
@@ -55,6 +90,7 @@
 
   // Browser preview (not loaded in game) -------------------------------------
   document.body.classList.add("cn-demo");
+  CUI.loadFontAwesome(true);
   const emit = (m) => CUI.emit(m);
   const menus = {
     garage: {
@@ -76,8 +112,22 @@
       ],
     },
   };
+  const demoRadial = [
+    { label: "Vehicle", icon: "car", menu: true }, { label: "Emotes", icon: "face-smile" }, { label: "Walk style", icon: "person-walking" },
+    { label: "Show ID", icon: "id-card" }, { label: "Phone", icon: "phone" }, { label: "Property", icon: "house" },
+  ];
+  const demoRadialSub = [{ label: "Engine", icon: "power-off" }, { label: "Doors", icon: "door-open" }, { label: "Trunk", icon: "box-open" }];
   let current = null;
   CUI.demoPost = (name, data) => {
+    if (name === "radialClick") {
+      if (data.index === 1 && !CUI.__radialSub) { CUI.__radialSub = true; emit({ action: "radial", show: true, sub: true, items: demoRadialSub }); }
+      else { CUI.__radialSub = false; emit({ action: "radial", show: false }); emit({ action: "notify", data: { message: "Picked item " + data.index, type: "info" } }); }
+      return;
+    }
+    if (name === "radialBack") { CUI.__radialSub = false; emit({ action: "radial", show: true, items: demoRadial }); return; }
+    if (name === "radialClose") { CUI.__radialSub = false; emit({ action: "radial", show: false }); return; }
+    if (name === "menuSelect" || name === "menuClose") { emit({ action: "menu", show: false }); }
+    if (name === "editorSave" || name === "editorClose") { if (name === "editorClose") CUI.applyTheme({}); return; }
     console.log("[demo] post", name, data);
     if (name === "contextSelect" && current === "garage" && data.index === 1) {
       current = "sultan";
@@ -127,6 +177,16 @@
     },
     Skill: () => emit({ action: "skill", show: true, difficulty: ["easy", "medium", "hard"], inputs: ["w", "a", "s", "d"] }),
     Chat: () => emit({ action: "chat", op: "open" }),
+    Keys: () => emit({ action: "textui", show: !document.getElementById("cn-textui").classList.contains("open"), key: "E", text: "Open", keys: [{ key: "G", label: "Lock" }, { key: "H", label: "Knock" }] }),
+    Menu: () => emit({ action: "menu", show: true, id: "demo", title: "Clothing", position: cfg.layout.menu, canClose: true, start: 1, options: [
+      { label: "Hat", icon: "hat-cowboy", values: [{ label: "None" }, { label: "Cap" }, { label: "Beanie" }, { label: "Cowboy" }], description: "Left / right to change" },
+      { label: "Glasses", icon: "glasses", values: [{ label: "None" }, { label: "Aviators", description: "Gold frame" }] },
+      { label: "Mask on", icon: "masks-theater", checked: false },
+      { label: "Armour", icon: "shield", progress: 60 },
+      { label: "Save outfit", icon: "floppy-disk" },
+    ] }),
+    Radial: () => emit({ action: "radial", show: true, items: demoRadial }),
+    Editor: () => emit({ action: "editor", show: true, theme: cfg.theme || {}, base: { preset: "default" }, presets: ["default", "glass", "midnight", "light"] }),
   };
   const bar = CUI.el("div");
   bar.id = "cn-demo";

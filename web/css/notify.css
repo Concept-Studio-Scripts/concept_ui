@@ -118,7 +118,7 @@ body.cn-ctx-left .cn-stack[data-pos$="left"] { left: calc(var(--cn-edge) + 2vw +
   right: 0;
   bottom: 0;
   height: calc(3px * var(--cn-scale));
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--cn-ink), 0.06);
 }
 .cn-timer i {
   display: block;
@@ -138,6 +138,8 @@ body.cn-ctx-left .cn-stack[data-pos$="left"] { left: calc(var(--cn-edge) + 2vw +
   z-index: 9;
 }
 #cn-textui.open { display: flex; }
+.cn-t-more { display: flex; margin-left: calc(10px * var(--cn-scale)); }
+#cn-textui[data-pos="right-center"] .cn-t-more { flex-direction: row-reverse; margin: 0 calc(10px * var(--cn-scale)) 0 0; }
 #cn-textui[data-pos="left-center"] { left: var(--cn-edge); top: 50%; translate: 0 -50%; }
 #cn-textui[data-pos="right-center"] { right: var(--cn-edge); top: 50%; translate: 0 -50%; flex-direction: row-reverse; }
 #cn-textui[data-pos="top"] { top: calc(var(--cn-edge) + 20px); left: 50%; translate: -50% 0; }

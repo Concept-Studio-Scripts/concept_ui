@@ -99,6 +99,50 @@ eq(CUI.InputOptions(nil).allowCancel, true, 'cancel allowed by default')
 eq(CUI.InputOptions({ allowCancel = false, size = 'huge' }).size, 'md', 'bad size falls back')
 eq(CUI.InputOptions({ allowCancel = false }).allowCancel, false, 'allowCancel false')
 
+-- list menu layout part
+eq(CUI.Place('menu', 'bottom-right'), 'bottom-right', 'menu place')
+eq(CUI.Place('menu', 'middle'), 'top-left', 'bad menu place falls back')
+
+-- theme
+local th = CUI.Theme({ preset = 'glass', accent = '#E11D48', background = 'red', opacity = 5, radius = -3, scale = '1.2' })
+eq(th.preset, 'glass', 'theme preset')
+eq(th.accent, '#e11d48', 'theme accent lower-cased')
+eq(th.background, nil, 'theme rejects non-hex colour')
+eq(th.opacity, 1, 'theme opacity clamped')
+eq(th.radius, 0, 'theme radius clamped')
+eq(th.scale, 1.2, 'theme scale from string')
+eq(CUI.Theme('nope').preset, 'default', 'unknown preset')
+eq(CUI.Theme('light').preset, 'light', 'preset by name')
+eq(CUI.Theme({ accent = '#abc' }).accent, '#abc', 'short hex')
+local merged = CUI.MergeTheme({ preset = 'glass', accent = '#111111', radius = 4 }, { accent = '#222222' })
+eq(merged.preset, 'glass', 'merge keeps preset when top has none')
+eq(merged.accent, '#222222', 'merge: top wins')
+eq(merged.radius, 4, 'merge keeps base values')
+eq(CUI.MergeTheme({ preset = 'glass' }, { preset = 'light' }).preset, 'light', 'merge: top preset wins')
+eq(CUI.MergeTheme({ preset = 'glass' }, nil).preset, 'glass', 'merge with nil')
+
+-- text: every language has every word of English, and overrides win
+for _, code in ipairs({ 'en', 'hu', 'de', 'fr', 'es', 'it', 'pl', 'pt' }) do dofile('locales/' .. code .. '.lua') end
+local function keys(t, prefix, out)
+    out = out or {}
+    for k, v in pairs(t) do
+        if type(v) == 'table' then keys(v, prefix .. k .. '.', out) else out[prefix .. k] = true end
+    end
+    return out
+end
+local enKeys = keys(CUI.Locales.en, '')
+for code, words in pairs(CUI.Locales) do
+    local have = keys(words, '')
+    for k in pairs(enKeys) do eq(have[k], true, code .. ' has ' .. k) end
+    for k in pairs(have) do eq(enKeys[k], true, code .. ' has no extra word ' .. k) end
+end
+local text = CUI.ResolveText(CUI.Locales, 'hu', { cancel = 'Nem', chatModes = { fade = 'X' } })
+eq(text.cancel, 'Nem', 'override wins')
+eq(text.confirm, CUI.Locales.hu.confirm, 'chosen language')
+eq(text.chatModes.fade, 'X', 'nested override')
+eq(text.chatModes.always, CUI.Locales.hu.chatModes.always, 'nested keeps the rest')
+eq(CUI.ResolveText(CUI.Locales, 'xx', nil).cancel, 'Cancel', 'unknown language falls back to English')
+
 if failed > 0 then
     print(failed .. ' failed')
     os.exit(1)

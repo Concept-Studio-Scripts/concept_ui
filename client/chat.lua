@@ -107,7 +107,7 @@ if Config.Chat.modeCommand then
             end
         end
         setMode(wanted, true)
-        local labels = Config.Text.chatModes or {}
+        local labels = CUI.Text.chatModes or {}
         CUI.Notify(labels[wanted] or wanted, 'info', 2500)
     end, false)
 end

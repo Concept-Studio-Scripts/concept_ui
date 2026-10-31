@@ -20,6 +20,7 @@ local LAYOUT_CHOICES = {
     context = { 'right', 'left' },
     skill = { 'bottom', 'middle' },
     chat = { 'top-left', 'middle-left', 'bottom-left' },
+    menu = { 'top-left', 'top-right', 'bottom-left', 'bottom-right' },
 }
 -- ox_lib / other UI libraries' names for the same places
 local LAYOUT_ALIASES = {
@@ -249,5 +250,79 @@ function CUI.InputOptions(o)
     o = type(o) == 'table' and o or {}
     return { allowCancel = o.allowCancel ~= false, size = INPUT_SIZES[o.size] and o.size or 'md' }
 end
+
+-- Text -------------------------------------------------------------------------
+
+local function deepMerge(base, top)
+    local out = {}
+    if type(base) == 'table' then for k, v in pairs(base) do out[k] = v end end
+    if type(top) == 'table' then
+        for k, v in pairs(top) do
+            if type(v) == 'table' and type(out[k]) == 'table' then out[k] = deepMerge(out[k], v)
+            elseif type(v) == 'string' or type(v) == 'table' then out[k] = v end
+        end
+    end
+    return out
+end
+
+--- English, then the chosen language, then Config.Text: every word always has a value.
+---@param locales table|nil CUI.Locales
+---@param lang string|nil Config.Locale
+---@param overrides table|nil Config.Text
+---@return table
+function CUI.ResolveText(locales, lang, overrides)
+    locales = type(locales) == 'table' and locales or {}
+    local out = deepMerge(locales.en, locales[lang])
+    return deepMerge(out, overrides)
+end
+
+-- Theme ------------------------------------------------------------------------
+
+CUI.THEME_PRESETS = { 'default', 'glass', 'midnight', 'light' }
+local PRESETS = {}
+for _, p in ipairs(CUI.THEME_PRESETS) do PRESETS[p] = true end
+
+local function hex(v)
+    if type(v) ~= 'string' then return nil end
+    v = v:match('^%s*(#%x%x%x%x%x%x)%s*$') or v:match('^%s*(#%x%x%x)%s*$')
+    return v and v:lower() or nil
+end
+
+local function clamp(v, lo, hi)
+    v = finite(v)
+    if not v then return nil end
+    return math.max(lo, math.min(hi, v))
+end
+
+--- Any theme input -> { preset, accent, background, opacity, radius, scale }. A string is a preset name.
+--- Missing or bad values are nil, so the preset's own look shows through.
+---@param t any
+---@return table
+function CUI.Theme(t)
+    if type(t) == 'string' then t = { preset = t } end
+    if type(t) ~= 'table' then t = {} end
+    return {
+        preset = PRESETS[t.preset] and t.preset or 'default',
+        accent = hex(t.accent),
+        background = hex(t.background),
+        opacity = clamp(t.opacity, 0.3, 1),
+        radius = clamp(t.radius, 0, 20),
+        scale = clamp(t.scale, 0.6, 2),
+    }
+end
+
+--- Two themes on top of each other: values set in `top` win.
+function CUI.MergeTheme(base, top)
+    local out = CUI.Theme(base)
+    if type(top) ~= 'table' then return out end
+    local t = CUI.Theme(top)
+    if top.preset ~= nil then out.preset = t.preset end
+    for _, k in ipairs({ 'accent', 'background', 'opacity', 'radius', 'scale' }) do
+        if t[k] ~= nil then out[k] = t[k] end
+    end
+    return out
+end
+
+if Config then CUI.Text = CUI.ResolveText(CUI.Locales, Config.Locale, Config.Text) end
 
 return CUI

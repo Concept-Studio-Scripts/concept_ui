@@ -34,6 +34,13 @@
     else tui.style.removeProperty("--c");
     tuiKey.textContent = msg.key || "";
     tuiLabel.textContent = msg.text || "";
+    // more keys in the same prompt: [E] Open  [G] Lock
+    tui.querySelectorAll(".cn-t-more").forEach((n) => n.remove());
+    for (const k of Array.isArray(msg.keys) ? msg.keys : []) {
+      const pair = CUI.el("span", "cn-t-more");
+      pair.append(CUI.el("span", "cn-key", k.key), CUI.el("span", "cn-label", k.label));
+      tui.appendChild(pair);
+    }
     tui.classList.add("open");
     if (wasOpen) {
       tuiLabel.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200 });
