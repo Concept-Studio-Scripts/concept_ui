@@ -9,7 +9,7 @@ local BLOCKED = { 24, 25, 37, 140, 141, 142, 143, 257, 263, 264, 172, 173, 174, 
 
 local function text(v, max)
     if v == nil then return nil end
-    return tostring(v):sub(1, max or 200)
+    return CUI.Cut(v, max or 200)
 end
 
 local function pageOption(o)

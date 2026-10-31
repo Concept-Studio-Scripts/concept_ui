@@ -114,7 +114,7 @@ local function run(opts, style)
         position = style == 'circle'
             and CUI.Place('circle', opts.position, CUI.GetLayout().circle)
             or CUI.Place('progress', opts.position, CUI.GetLayout().progress),
-        label = opts.label and tostring(opts.label):sub(1, 120) or '',
+        label = opts.label and CUI.Cut(opts.label, 120) or '',
         duration = duration,
         canCancel = opts.canCancel == true,
     })

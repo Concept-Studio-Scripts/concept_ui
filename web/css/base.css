@@ -86,3 +86,8 @@ body.cn-demo {
   font: 600 12px "CN Body", sans-serif;
   cursor: pointer;
 }
+
+/* Long words and URLs wrap instead of pushing boxes off screen. Arabic or Hebrew lines pick
+   their own direction, LTR text renders exactly as before. */
+body { overflow-wrap: anywhere; }
+body * { unicode-bidi: plaintext; }

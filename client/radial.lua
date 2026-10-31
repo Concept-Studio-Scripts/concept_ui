@@ -26,7 +26,7 @@ local function pageItems(list)
         local icon = it.icon
         if type(icon) == 'table' then icon = icon[2] end
         out[i] = {
-            label = tostring(it.label or ''):sub(1, 40),
+            label = CUI.Cut(it.label or '', 40),
             icon = type(icon) == 'string' and icon:sub(1, 64) or nil,
             iconColor = type(it.iconColor) == 'string' and it.iconColor or nil,
             menu = it.menu ~= nil,
@@ -142,7 +142,7 @@ if cfg.enabled ~= false then
         open()
     end, false)
     RegisterCommand('-cui_radial', function() end, false)
-    RegisterKeyMapping('+cui_radial', 'Radial menu', 'keyboard', cfg.key or 'z')
+    RegisterKeyMapping('+cui_radial', CUI.Text.radialKey or 'Radial menu', 'keyboard', cfg.key or 'z')
 end
 
 -- NUI callbacks

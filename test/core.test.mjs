@@ -122,3 +122,20 @@ test("alert markdown is escaped first", () => {
   assert.equal(C.miniMarkdown("<img src=x onerror=alert(1)> **x**"), "&lt;img src=x onerror=alert(1)&gt; <b>x</b>");
 });
 
+
+const MIXED = "Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี 👍 👨‍👩‍👧 e\u0301 " + "a".repeat(300);
+
+test("escaping keeps every non-ASCII character", () => {
+  assert.equal(C.escapeHtml(MIXED), MIXED);
+  assert.equal(C.escapeHtml(`<b>x</b> & "q" 's'`), "&lt;b&gt;x&lt;/b&gt; &amp; &quot;q&quot; &#39;s&#39;");
+  assert.equal(C.miniMarkdown("**ő** " + MIXED), "<b>ő</b> " + MIXED);
+});
+
+test("keydown handlers ignore IME composition", () => {
+  for (const f of ["alert", "context", "input", "menu", "radial", "editor"]) {
+    const src = readFileSync(new URL(`../web/js/${f}.js`, import.meta.url), "utf8");
+    const handlers = src.split('addEventListener("keydown"').length - 1;
+    const guards = src.split("e.isComposing || e.keyCode === 229").length - 1;
+    assert.equal(guards, handlers, f);
+  }
+});

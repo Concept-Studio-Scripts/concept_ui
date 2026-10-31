@@ -173,6 +173,9 @@ body.cn-ctx-left .cn-stack[data-pos$="left"] { left: calc(var(--cn-edge) + 2vw +
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px * var(--cn-scale)) 100%, 0 100%);
   box-shadow: inset calc(4px * var(--cn-scale)) 0 0 rgb(var(--c));
 }

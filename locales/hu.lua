@@ -11,6 +11,7 @@ CUI.Locales['hu'] = {
     more = 'Továbbiak',
     select = 'Válassz',
     search = 'Keresés',
+    radialKey = 'Körmenü',
     editor = {
         title = 'UI-szerkesztő',
         theme = 'Téma',

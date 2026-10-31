@@ -178,6 +178,7 @@
       search.addEventListener("input", fill);
       // Enter in the search box picks the first match instead of sending the form
       search.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key !== "Enter") return;
         e.preventDefault();
         items.querySelector(".cn-i-item")?.click();
@@ -355,6 +356,7 @@
   card.addEventListener("click", (e) => e.target.closest(".cn-i-row")?.classList.remove("bad"));
   btnCancel.addEventListener("click", () => close(null));
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!open || e.key !== "Escape") return;
     const dropOpen = list.querySelector(".cn-i-select.open");
     if (dropOpen) dropOpen.classList.remove("open");

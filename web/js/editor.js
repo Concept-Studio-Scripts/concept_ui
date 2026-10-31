@@ -161,6 +161,7 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (open && e.key === "Escape" && document.activeElement?.tagName !== "INPUT") close(null);
   });
 })();

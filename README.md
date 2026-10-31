@@ -252,7 +252,7 @@ With a gamepad, the d-pad, A and B work like the arrow keys, Enter and Esc in th
 
 ## Languages
 
-`Config.Locale`: `en`, `hu`, `de`, `fr`, `es`, `it`, `pl` or `pt` (files in `locales/`). Missing words fall back to English. Change single words with `Config.Text`, for example `Config.Text = { cancel = 'Nope' }`. To add a language, copy `locales/en.lua`, translate it and set `Config.Locale` to its code.
+`Config.Locale`: `en`, `hu`, `de`, `fr`, `es`, `it`, `pl` or `pt` (files in `locales/`). Missing words fall back to English. Change single words with `Config.Text`, for example `Config.Text = { cancel = 'Nope' }`. All eight files have the same words (the Lua test checks it). `en` and `hu` are checked by us; the other six are not yet reviewed by native speakers, corrections are welcome. To add a language, copy `locales/en.lua`, translate it and set `Config.Locale` to its code.
 
 ## Concept HUD
 

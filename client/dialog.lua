@@ -13,14 +13,14 @@ local function Alert(data, timeout)
     CUI.Send({
         action = 'alert',
         show = true,
-        header = data.header and tostring(data.header):sub(1, 120) or nil,
-        content = data.content and tostring(data.content):sub(1, 2000) or nil,
+        header = data.header and CUI.Cut(data.header, 120) or nil,
+        content = data.content and CUI.Cut(data.content, 2000) or nil,
         centered = data.centered ~= false,
         cancel = data.cancel ~= false,
         size = data.size,
         labels = type(data.labels) == 'table' and {
-            confirm = data.labels.confirm and tostring(data.labels.confirm):sub(1, 40) or nil,
-            cancel = data.labels.cancel and tostring(data.labels.cancel):sub(1, 40) or nil,
+            confirm = data.labels.confirm and CUI.Cut(data.labels.confirm, 40) or nil,
+            cancel = data.labels.cancel and CUI.Cut(data.labels.cancel, 40) or nil,
         } or nil,
     })
     timeout = tonumber(timeout)

@@ -20,6 +20,7 @@ The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning,
 | 10 | concept_ui + concept_chat: `/editui` change shows in the chat too; `stop concept_ui` puts the chat back on its own config | | | |
 | 11 | Startup line in the server console shows the right framework, chat, ox_lib and HUD; with `Config.Debug = false` no other concept_ui lines | | | |
 | 12 | `/cuidemo` as admin plays every part incl. the chat step; as a normal player it says no access | | | |
+| 13 | Unicode and long text: notify, prompt, progress, menu and input with `Árvíztűrő tükörfúrógép`, Cyrillic, Arabic, emoji and a 300 letter word. Nothing spills out of its box, no `�` at the cut, Arabic lines read right to left. Check at 1080p, 1440p, ultrawide and `Config.Scale` 0.8 / 1.2, with `Config.Locale = 'de'` | | | |
 
 ## Performance (`resmon`)
 

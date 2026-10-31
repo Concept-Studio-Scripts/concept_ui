@@ -11,6 +11,7 @@ CUI.Locales['pl'] = {
     more = 'Więcej',
     select = 'Wybierz',
     search = 'Szukaj',
+    radialKey = 'Menu kołowe',
     editor = {
         title = 'Edytor UI',
         theme = 'Motyw',

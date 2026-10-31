@@ -54,6 +54,7 @@
   btnOk.addEventListener("click", () => close("confirm"));
   btnCancel.addEventListener("click", () => close("cancel"));
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!open) return;
     if (e.key === "Enter") close("confirm");
     else if (e.key === "Escape" && allowCancel) close("cancel");

@@ -141,6 +141,7 @@
   backBtn.addEventListener("click", back);
   closeBtn.addEventListener("click", () => menu && CUI.post("contextClose", { id: menu.id }));
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!menu || document.getElementById("cn-alert").classList.contains("open")) return;
     if (e.key === "ArrowDown") move(1);
     else if (e.key === "ArrowUp") move(-1);

@@ -5,7 +5,7 @@ local openId = nil
 
 local function text(v, max)
     if v == nil then return nil end
-    return tostring(v):sub(1, max or 200)
+    return CUI.Cut(v, max or 200)
 end
 
 local function metadataList(md)

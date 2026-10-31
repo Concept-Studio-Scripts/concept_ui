@@ -160,6 +160,32 @@ eq(text.editor.title, 'X', 'nested override')
 eq(text.editor.theme, CUI.Locales.hu.editor.theme, 'nested keeps the rest')
 eq(CUI.ResolveText(CUI.Locales, 'xx', nil).cancel, 'Cancel', 'unknown language falls back to English')
 
+-- unicode: cuts land on character boundaries and the result is always valid UTF-8.
+-- utf8.len is used to check (Lua 5.3+). CUI.Cut itself needs no utf8 lib, so it also runs on 5.1.
+local MIXED = 'Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี '
+    .. '👍 👨‍👩‍👧 é e\204\129 <b>x</b> & "q" \'s\' ' .. ('a'):rep(300)
+local function valid(s)
+    if utf8 then return utf8.len(s) ~= nil end
+    return true
+end
+for max = 1, 140 do
+    local c = CUI.Cut(MIXED, max)
+    eq(valid(c), true, 'valid utf8 at ' .. max)
+    eq(CUI.Len(c) <= max, true, 'length at ' .. max)
+    eq(MIXED:sub(1, #c), c, 'prefix at ' .. max)
+    local e = CUI.Cut(MIXED, max, true)
+    eq(valid(e), true, 'valid utf8 with ellipsis at ' .. max)
+    eq(CUI.Len(e) <= max, true, 'ellipsis length at ' .. max)
+end
+eq(CUI.Cut('őőő', 2), 'őő', 'counts characters, not bytes')
+eq(CUI.Cut('ab', 5, true), 'ab', 'short text untouched')
+eq(CUI.Cut('abcdef', 4, true), 'abc\226\128\166', 'ellipsis')
+eq(CUI.Cut('a\255b', 5), 'a\239\191\189b', 'broken byte replaced')
+eq(CUI.Cut('\226\130', 5), '\239\191\189\239\191\189', 'cut-off sequence replaced')
+eq(#CUI.Cut(('ő'):rep(5000), 400), 800, 'byte cap keeps 400 chars')
+eq(CUI.Len(CUI.Build({ description = MIXED .. MIXED }).message), 400, 'notify text is 400 characters')
+if utf8 then eq(CUI.Len(MIXED), utf8.len(MIXED), 'Len matches utf8.len') end
+
 if failed > 0 then
     print(failed .. ' failed')
     os.exit(1)

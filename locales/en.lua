@@ -11,6 +11,7 @@ CUI.Locales['en'] = {
     more = 'More',
     select = 'Select',
     search = 'Search',
+    radialKey = 'Radial menu',
     editor = {
         title = 'UI editor',
         theme = 'Theme',

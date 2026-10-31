@@ -102,6 +102,7 @@
   }
 
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!menu) return;
     const n = menu.options.length;
     const o = menu.options[sel];

@@ -176,6 +176,7 @@
     if (open) back();
   });
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!open || e.repeat) return;
     if (e.key === "Escape" || e.key === "Backspace") back();
     else if (e.key === "Enter" && hover >= 0) pick(hover);

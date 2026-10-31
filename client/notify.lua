@@ -27,7 +27,7 @@ end)
 function CUI.ShowTextUI(text, opts)
     opts = type(opts) == 'table' and opts or {}
     local key, label = CUI.SplitKey(text)
-    key = opts.key and tostring(opts.key):sub(1, 12) or key
+    key = opts.key and CUI.Cut(opts.key, 12) or key
     local position = opts.position and CUI.Place('textui', opts.position) or nil
     local icon = opts.icon
     if type(icon) == 'table' then icon = icon[2] end
@@ -38,7 +38,7 @@ function CUI.ShowTextUI(text, opts)
         for i = 1, math.min(#opts.keys, 4) do
             local k = opts.keys[i]
             if type(k) == 'table' and k.key then
-                extra[#extra + 1] = { key = tostring(k.key):sub(1, 12), label = tostring(k.label or ''):sub(1, 60) }
+                extra[#extra + 1] = { key = CUI.Cut(k.key, 12), label = CUI.Cut(k.label or '', 60) }
                 sig = sig .. extra[#extra].key .. '\0' .. extra[#extra].label .. '\0'
             end
         end
