@@ -48,7 +48,7 @@ exports('GetLayout', function()
     return CUI.GetLayout()
 end)
 
--- Visibility -----------------------------------------------------------------
+-- visibility
 
 local function hudBlocked()
     if not Config.FollowHud or not hudRunning() then return false end

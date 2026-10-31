@@ -99,13 +99,21 @@ eq(CUI.InputOptions(nil).allowCancel, true, 'cancel allowed by default')
 eq(CUI.InputOptions({ allowCancel = false, size = 'huge' }).size, 'md', 'bad size falls back')
 eq(CUI.InputOptions({ allowCancel = false }).allowCancel, false, 'allowCancel false')
 
+-- ox_lib notify extras
+local ox = CUI.Build({ description = 'x', icon = { 'fas', 'car' }, iconAnimation = 'spin', showDuration = false })
+eq(ox.icon, 'car', 'notify icon table')
+eq(ox.anim, 'spin', 'iconAnimation kept')
+eq(ox.showDuration, false, 'showDuration false kept')
+eq(CUI.Build({ description = 'x', iconAnimation = 'explode' }).anim, nil, 'unknown animation dropped')
+eq(CUI.Build('x').showDuration, true, 'timer shown by default')
+
 -- list menu layout part
 eq(CUI.Place('menu', 'bottom-right'), 'bottom-right', 'menu place')
 eq(CUI.Place('menu', 'middle'), 'top-left', 'bad menu place falls back')
 
 -- theme
-local th = CUI.Theme({ preset = 'glass', accent = '#E11D48', background = 'red', opacity = 5, radius = -3, scale = '1.2' })
-eq(th.preset, 'glass', 'theme preset')
+local th = CUI.Theme({ preset = 'midnight', accent = '#E11D48', background = 'red', opacity = 5, radius = -3, scale = '1.2' })
+eq(th.preset, 'midnight', 'theme preset')
 eq(th.accent, '#e11d48', 'theme accent lower-cased')
 eq(th.background, nil, 'theme rejects non-hex colour')
 eq(th.opacity, 1, 'theme opacity clamped')
@@ -114,12 +122,20 @@ eq(th.scale, 1.2, 'theme scale from string')
 eq(CUI.Theme('nope').preset, 'default', 'unknown preset')
 eq(CUI.Theme('light').preset, 'light', 'preset by name')
 eq(CUI.Theme({ accent = '#abc' }).accent, '#abc', 'short hex')
-local merged = CUI.MergeTheme({ preset = 'glass', accent = '#111111', radius = 4 }, { accent = '#222222' })
-eq(merged.preset, 'glass', 'merge keeps preset when top has none')
+local merged = CUI.MergeTheme({ preset = 'midnight', accent = '#111111', radius = 4 }, { accent = '#222222' })
+eq(merged.preset, 'midnight', 'merge keeps preset when top has none')
 eq(merged.accent, '#222222', 'merge: top wins')
 eq(merged.radius, 4, 'merge keeps base values')
-eq(CUI.MergeTheme({ preset = 'glass' }, { preset = 'light' }).preset, 'light', 'merge: top preset wins')
-eq(CUI.MergeTheme({ preset = 'glass' }, nil).preset, 'glass', 'merge with nil')
+eq(CUI.MergeTheme({ preset = 'midnight' }, { preset = 'light' }).preset, 'light', 'merge: top preset wins')
+eq(CUI.MergeTheme({ preset = 'midnight' }, nil).preset, 'midnight', 'merge with nil')
+eq(CUI.Theme('glass').preset, 'default', 'an old saved glass theme falls back to default')
+local panel = CUI.ThemePanel(CUI.Theme({ preset = 'light', background = '#000', opacity = 0.5 }))
+eq(panel.bg, 'rgba(0, 0, 0, 0.5)', 'own panel colour and opacity')
+eq(panel.bg2, 'rgba(18, 18, 18, 0.53)', 'second panel colour lifted')
+eq(panel.radius, 6, 'light keeps its corners')
+eq(panel.light, false, 'black panel is dark')
+eq(CUI.ThemePanel(CUI.Theme('midnight')).radius, 2, 'midnight corners')
+eq(CUI.ThemePanel(CUI.Theme('light')).light, true, 'light preset is light')
 
 -- text: every language has every word of English, and overrides win
 for _, code in ipairs({ 'en', 'hu', 'de', 'fr', 'es', 'it', 'pl', 'pt' }) do dofile('locales/' .. code .. '.lua') end

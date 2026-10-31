@@ -87,6 +87,7 @@
   }
 
   function setHover(i) {
+    if (i !== hover && i >= 0) CUI.sfx("move");
     hover = i;
     wedges.forEach((w, k) => w.classList.toggle("on", k === i));
     nodes.forEach((n, k) => n.classList.toggle("on", k === i));
@@ -116,15 +117,30 @@
       draw();
       return;
     }
+    CUI.sfx("select");
     CUI.post("radialClick", { index: s.index + 1 });
   }
 
   const back = () => CUI.post(sub ? "radialBack" : "radialClose");
 
+  /** Left stick (-1..1): the wedge it points at, like the mouse direction. */
+  function aim(x, y) {
+    if (!slots.length) return;
+    if (Math.hypot(x, y) < 0.5) return setHover(-1);
+    const deg = ((Math.atan2(y, x) * 180) / Math.PI + 90 + 360) % 360;
+    const i = Math.round(deg / (360 / slots.length)) % slots.length;
+    if (i !== hover) setHover(i);
+  }
+
   function show(m) {
+    if (m.op === "aim") {
+      if (open) aim(Number(m.x) || 0, Number(m.y) || 0);
+      return;
+    }
     if (!m.show) {
       if (!open) return;
       open = false;
+      CUI.sfx("close");
       CUI.popOut(ring, () => !open && root.classList.remove("open"), "scale(.9)");
       return;
     }
@@ -137,6 +153,7 @@
     draw();
     if (!open) {
       open = true;
+      CUI.sfx("open");
       root.classList.add("open");
       ring.getAnimations().forEach((a) => a.cancel());
       CUI.popIn(ring, "scale(.86) rotate(-8deg)");
@@ -161,6 +178,7 @@
   window.addEventListener("keydown", (e) => {
     if (!open || e.repeat) return;
     if (e.key === "Escape" || e.key === "Backspace") back();
+    else if (e.key === "Enter" && hover >= 0) pick(hover);
     // the radial key again closes it (toggle mode)
     else if (!hold && e.key.toLowerCase() === key) CUI.post("radialClose");
   });

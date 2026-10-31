@@ -4,7 +4,7 @@
   const cfg = CUI.cfg;
   const { SPRING, EASE_IN } = CUI;
 
-  // Interaction prompt -----------------------------------------------------
+  // interaction prompt
   const tui = document.getElementById("cn-textui");
   const tuiKey = tui.querySelector(".cn-key");
   const tuiLabel = tui.querySelector(".cn-label");
@@ -33,6 +33,12 @@
     if (rgb) tui.style.setProperty("--c", rgb);
     else tui.style.removeProperty("--c");
     tuiKey.textContent = msg.key || "";
+    // ox_lib style: no key but an icon -> the icon sits in the keycap
+    tuiKey.classList.toggle("icon", !msg.key && !!msg.icon);
+    if (!msg.key && msg.icon) {
+      tuiKey.innerHTML = CUI.icon(msg.icon, msg.anim);
+      tuiKey.style.color = msg.iconColor || "";
+    } else tuiKey.style.color = "";
     tuiLabel.textContent = msg.text || "";
     // more keys in the same prompt: [E] Open  [G] Lock
     tui.querySelectorAll(".cn-t-more").forEach((n) => n.remove());

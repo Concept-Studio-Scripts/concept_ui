@@ -1,6 +1,6 @@
 Config = {}
 
--- Layout ---------------------------------------------------------------------
+-- layout
 -- Where each part appears. Scripts can still pass their own position per call.
 Config.Layout = {
     notify   = 'top-right',    -- top-right | top-left | top | bottom-right | bottom-left | bottom | center-right | center-left
@@ -30,7 +30,7 @@ Config.HideOnPause = true
 -- whatever calls exports.concept_hud:SetBlocked).
 Config.FollowHud = true
 
--- Look -------------------------------------------------------------------------
+-- look
 
 -- UI size (1.0 = default). Players on 4K screens may want 1.15 or more.
 Config.Scale = 1.0
@@ -41,7 +41,7 @@ Config.Accent = '#0055c4'
 
 -- Theme: the starting look. Admins change it in game with /editui (saved to theme.json, which
 -- then wins over this; delete theme.json to go back).
---   preset:     'default' (flat dark) | 'glass' (see-through, blurred) | 'midnight' (black, sharp) | 'light'
+--   preset:     'default' (flat dark) | 'midnight' (black, sharp corners) | 'light'
 --   background: panel colour, hex (optional)   opacity: 0.3 - 1 (optional)   radius: corners in px, 0 - 20 (optional)
 Config.Theme = { preset = 'default' }
 
@@ -65,7 +65,7 @@ Config.Colors = {
     -- primary = '#a78bfa',
 }
 
--- Notifications --------------------------------------------------------------------
+-- notifications
 
 -- How long a notification stays on screen (ms) when the call gives no duration.
 Config.Duration = 5000
@@ -77,14 +77,20 @@ Config.MaxVisible = 5
 -- and restarts its timer instead of stacking a copy.
 Config.Stack = true
 
--- Short GTA frontend sound when a notification appears. Set enabled = false to mute.
+-- Short, quiet UI sounds. volume is 0 - 1 for all of them; each event is true, false or its own
+-- volume (0 - 1, multiplied by volume). Set enabled = false to mute everything.
 Config.Sound = {
     enabled = true,
-    default = { name = 'SELECT', set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
-    error   = { name = 'ERROR',  set = 'HUD_FRONTEND_DEFAULT_SOUNDSET' },
+    volume = 0.35,
+    notify = true,    -- a notification
+    error = true,     -- an error notification, a failed skill check, a form with missing fields
+    open = true,      -- a menu or dialog opens
+    close = true,     -- it closes
+    move = 0.6,       -- moving between options
+    select = true,    -- picking an option, confirming
 }
 
--- Progress -------------------------------------------------------------------------
+-- progress
 
 Config.Progress = {
     -- Key that cancels a cancellable progress bar (control 73 = X).
@@ -92,7 +98,7 @@ Config.Progress = {
     cancelKeyLabel = 'X',
 }
 
--- Radial menu --------------------------------------------------------------------------
+-- radial menu
 -- The ring menu scripts fill with AddRadialItem (ox_lib's addRadialItem goes here too).
 Config.Radial = {
     enabled = true,
@@ -100,7 +106,7 @@ Config.Radial = {
     hold = false,                    -- true: open while the key is held, pick on release
 }
 
--- Chat -------------------------------------------------------------------------------
+-- chat
 -- Replaces FiveM's default chat and uses the same events, so other scripts keep working.
 -- It stays off while the default "chat" resource runs: remove "ensure chat" from
 -- server.cfg to use this one. Set enabled = false if you use another chat script.

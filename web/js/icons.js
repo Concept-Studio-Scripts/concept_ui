@@ -114,14 +114,20 @@
     return icon ? `${style} ${icon}` : null;
   }
 
-  /** Icon HTML for a name, or "" when nothing matches. */
-  CUI.icon = (name) => {
+  // ox_lib's iconAnimation names -> Font Awesome classes
+  const ANIM = {
+    spin: "fa-spin", spinPulse: "fa-spin-pulse", spinReverse: "fa-spin fa-spin-reverse", pulse: "fa-spin-pulse",
+    beat: "fa-beat", fade: "fa-fade", beatFade: "fa-beat-fade", bounce: "fa-bounce", shake: "fa-shake",
+  };
+
+  /** Icon HTML for a name, or "" when nothing matches. anim: an ox_lib iconAnimation (Font Awesome only). */
+  CUI.icon = (name, anim) => {
     if (!name || typeof name !== "string") return "";
     const n = name.toLowerCase().trim();
     if (ICONS[n]) return ICONS[n];
     if (CUI.faReady) {
       const cls = faClass(n);
-      if (cls) return `<i class="cn-fa ${cls}"></i>`;
+      if (cls) return `<i class="cn-fa ${cls}${ANIM[anim] ? " " + ANIM[anim] : ""}"></i>`;
     }
     for (const [key, words] of Object.entries(WORDS)) {
       if (words.some((w) => n.includes(w))) return ICONS[key];

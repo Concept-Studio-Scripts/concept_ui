@@ -78,6 +78,7 @@
     if (!m.show) {
       if (!menu) return;
       menu = null;
+      CUI.sfx("close");
       CUI.popOut(root, () => !menu && root.classList.remove("open"));
       return;
     }
@@ -94,6 +95,7 @@
     if (!reopen || !root.classList.contains("open")) {
       root.getAnimations().forEach((a) => a.cancel());
       root.classList.add("open");
+      CUI.sfx("open");
       CUI.popIn(root, root.dataset.pos.endsWith("right") ? "translateX(24px)" : "translateX(-24px)");
     }
     moved();
@@ -107,6 +109,7 @@
       case "ArrowUp":
       case "ArrowDown":
         sel = wrap(sel + (e.key === "ArrowUp" ? -1 : 1), n);
+        CUI.sfx("move");
         render();
         moved();
         break;
@@ -114,6 +117,7 @@
       case "ArrowRight": {
         if (!o.values || !o.values.length) return;
         scroll[sel] = wrap(scroll[sel] + (e.key === "ArrowLeft" ? -1 : 1), o.values.length);
+        CUI.sfx("move");
         render();
         post("menuScroll", { index: sel + 1, scroll: scroll[sel] + 1 });
         break;
@@ -121,10 +125,12 @@
       case "Enter": {
         if (checked[sel] !== undefined && !o.values) {
           checked[sel] = !checked[sel];
+          CUI.sfx("select");
           render();
           post("menuCheck", { index: sel + 1, checked: checked[sel] });
           return;
         }
+        CUI.sfx("select");
         post("menuSelect", { index: sel + 1, scroll: o.values ? scroll[sel] + 1 : undefined, checked: checked[sel] });
         break;
       }

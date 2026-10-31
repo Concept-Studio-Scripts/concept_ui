@@ -117,3 +117,27 @@ test("every file the manifest lists exists", () => {
   const html = readFileSync(new URL("web/index.html", root), "utf8");
   for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(existsSync(new URL("web/" + m[1], root)), m[1] + " is missing");
 });
+
+test("theme table matches the Lua one, and panels come out the same", () => {
+  const lua = readFileSync(new URL("../shared/sanitize.lua", import.meta.url), "utf8");
+  const block = lua.match(/CUI\.THEME_LOOK = \{([\s\S]*?)\n\}/)[1];
+  const fromLua = {};
+  for (const m of block.matchAll(/(\w+) = \{ bg = \{ (\d+), (\d+), (\d+) \}, opacity = ([\d.]+), radius = (\d+) \}/g)) {
+    fromLua[m[1]] = { bg: [+m[2], +m[3], +m[4]], opacity: +m[5], radius: +m[6] };
+  }
+  assert.deepEqual(fromLua, C.THEMES);
+  // the same cases as test/sanitize_spec.lua
+  const p = C.themePanel({ preset: "light", background: "#000", opacity: 0.5 });
+  assert.equal(p.bg, "rgba(0, 0, 0, 0.5)");
+  assert.equal(p.bg2, "rgba(18, 18, 18, 0.53)");
+  assert.equal(p.radius, 6);
+  assert.equal(p.light, false);
+  assert.equal(C.themePanel({ preset: "midnight" }).radius, 2);
+  assert.equal(C.themePanel({ preset: "light" }).light, true);
+  assert.equal(C.themePanel({ preset: "glass" }).bg, C.themePanel({}).bg);
+});
+
+test("alert markdown is escaped first", () => {
+  assert.equal(C.miniMarkdown("**Sell** the *car*?\n`$500`"), "<b>Sell</b> the <i>car</i>?<br><code>$500</code>");
+  assert.equal(C.miniMarkdown("<img src=x onerror=alert(1)> **x**"), "&lt;img src=x onerror=alert(1)&gt; <b>x</b>");
+});

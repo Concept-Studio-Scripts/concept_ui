@@ -26,7 +26,6 @@ body {
 }
 p { margin: 0; }
 
-/* the eye: a small ring that fills with the main colour on a target */
 #eye {
   position: absolute;
   top: 50%;
@@ -72,7 +71,6 @@ p { margin: 0; }
   animation-delay: calc(var(--i) * 35ms);
   transition: transform 0.12s, box-shadow 0.12s;
 }
-:root[data-theme="glass"] .option { backdrop-filter: blur(14px) saturate(1.35); }
 .option:hover {
   transform: translateX(calc(5px * var(--scale)));
   box-shadow: inset calc(4px * var(--scale)) 0 0 rgb(var(--accent)), 0 calc(3px * var(--scale)) 0 rgba(0, 0, 0, 0.3);

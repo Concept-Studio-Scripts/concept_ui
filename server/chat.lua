@@ -47,7 +47,7 @@ AddEventHandler('__cfx_internal:commandFallback', function(command)
     CancelEvent()
 end)
 
--- Command suggestions ----------------------------------------------------------
+-- command suggestions
 
 local function commandsFor(src)
     local list = {}

@@ -1,4 +1,4 @@
-/* Skill check ------------------------------------------------------------- */
+/* skill check */
 
 #cn-skill {
   --c: var(--cn-accent);
@@ -71,7 +71,7 @@
 .cn-s-pips i.now { background: #fff; }
 .cn-s-pips i.ok { background: rgb(var(--cn-success)); }
 
-/* Circular progress ------------------------------------------------------- */
+/* circular progress */
 
 #cn-circle {
   --c: var(--cn-accent);

@@ -24,7 +24,7 @@
   let open = false;
   let pick = 0;
 
-  // Messages ---------------------------------------------------------------
+  // messages
 
   function addMessage(msg) {
     if (typeof msg === "string") msg = { args: [msg] };
@@ -66,7 +66,7 @@
     row._fade = setTimeout(() => row.classList.add("old"), cfg.chat.fadeMs);
   }
 
-  // Suggestions ------------------------------------------------------------
+  // suggestions
 
   function addSuggestion(s) {
     if (!s || typeof s.name !== "string") return;
@@ -115,7 +115,7 @@
     renderSuggestions();
   }
 
-  // Open / close -----------------------------------------------------------
+  // open / close
 
   function setOpen(v) {
     if (v === open) return;

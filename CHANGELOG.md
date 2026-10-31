@@ -2,24 +2,16 @@
 
 ## 1.0.0 (unreleased)
 
-First release.
+### Added
 
-### Parts
-
-- Notifications (with `x2` stacking), the `[E]` interaction prompt (several keys in one prompt), progress bar and circle, alert dialog, input dialog (every ox_lib row type), context menu, list menu, radial menu, skill check and a chat that replaces FiveM's default one.
-- The same options and return values as ox_lib, plus the ESX / QBCore notify shape.
-
-### Look
-
-- Flat, game-style design in the Concept Studio look.
-- Four themes (default, glass, midnight, light), any main colour, panel colour and opacity, corners and size.
-- `/editui`: an in-game editor with a live preview that saves the theme for every player (ACE `concept_ui.edit`).
-- Font Awesome icons (optional, loaded from jsDelivr), with a built-in icon set as fallback.
-- Eight languages: English, Hungarian, German, French, Spanish, Italian, Polish, Portuguese.
-
-### Works with
-
-- Concept HUD: its own layout while the HUD runs, and hides with it.
-- Concept Bridge: picked for notify, help text, progress bar, menu and input.
-- ox_lib: `cui_oxlib install` hands ox_lib's UI to concept_ui on any ox_lib version (`Config.OxLibAutoPatch` redoes it after updates).
-- ox_target: a matching eye in `extras/ox_target` that follows the theme.
+- Notifications with `x2` stacking, the `[E]` prompt with one or several keys, progress bar and circle, alert and input dialogs, context, list and radial menus, skill check, and a chat that replaces FiveM's default one.
+- The same options and return values as ox_lib, plus the ESX and QBCore notify shape.
+- Three themes (default, midnight, light) with any main colour, panel colour and opacity, corner size and UI size.
+- `/editui`, an in-game editor with a live preview. Players save a look for themselves; admins save one for everyone.
+- Short UI sounds made in the page, each one switchable with its own volume.
+- Controller support for the list, context and radial menus and the alert.
+- Eight languages: English, Hungarian, German, French, Spanish, Italian, Polish and Portuguese.
+- `cui_oxlib install`, which hands ox_lib's UI to concept_ui on any ox_lib version, with an optional automatic patch after ox_lib updates.
+- A matching ox_target eye in `extras/ox_target` that follows the theme.
+- Concept HUD and Concept Bridge support. Neither is required.
+- `/cuidemo`, which plays every part once.

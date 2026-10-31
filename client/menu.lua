@@ -113,7 +113,7 @@ exports('SetMenuOptions', function(id, options, index)
     if index then menu.options[index] = options else menu.options = options end
 end)
 
--- The page talks back --------------------------------------------------------------
+-- NUI callbacks
 
 local function current(data)
     if not open or data.id ~= open.id then return nil end

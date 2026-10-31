@@ -31,7 +31,7 @@ local function push()
     CUI.Send({ action = 'theme', theme = CUI.GetTheme() })
 end
 
---- SetTheme('glass') or SetTheme({ preset, accent, background, opacity, radius, scale }) for this player,
+--- SetTheme('midnight') or SetTheme({ preset, accent, background, opacity, radius, scale }) for this player,
 --- until they rejoin. SetTheme(nil) drops it.
 exports('SetTheme', function(t)
     localTheme = t ~= nil and CUI.Theme(t) or nil
@@ -53,17 +53,17 @@ end)
 -- ox_target's page (extras/ox_target) asks for the look when the eye opens.
 RegisterNUICallback('targetTheme', function(_, cb)
     local t = CUI.GetTheme()
+    local panel = CUI.ThemePanel(t)
     cb({
-        preset = t.preset,
         accent = t.accent or Config.Accent,
-        background = t.background,
-        opacity = t.opacity,
-        radius = t.radius,
+        panel = panel.bg,
+        radius = panel.radius,
+        light = panel.light,
         scale = t.scale or Config.Scale,
     })
 end)
 
--- Editor (/editui) ---------------------------------------------------------------
+-- editor (/editui)
 
 local editorAdmin = false
 

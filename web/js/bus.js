@@ -19,7 +19,7 @@ window.CUI = (() => {
       editor: {
         title: "UI editor", theme: "Theme", accent: "Main colour", panel: "Panel colour", opacity: "Panel opacity", radius: "Corners",
         scale: "Size", preview: "Preview", reset: "Reset", save: "Save for everyone", saveMine: "Save for me", previewText: "This is how notifications look.",
-        presets: { default: "Default", glass: "Glass", midnight: "Midnight", light: "Light" },
+        presets: { default: "Default", midnight: "Midnight", light: "Light" },
       },
       more: "More",
       select: "Select",

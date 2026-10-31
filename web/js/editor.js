@@ -3,7 +3,6 @@
 (() => {
   const C = CNCore;
   const ACCENTS = ["#0055c4", "#2f7be6", "#7c3aed", "#e11d48", "#ea580c", "#eab308", "#16a34a", "#0d9488"];
-  const PRESET_OPACITY = { default: 0.95, glass: 0.58, midnight: 0.9, light: 0.97 };
   const PANELS = ["#101216", "#0b0d12", "#1a1d24", "#16121f", "#0f1a17", "#f3f4f6"];
 
   const back = CUI.el("div");
@@ -101,8 +100,8 @@
     const preset = chips(presets, () => theme.preset || "default", (v) => { theme.preset = v; theme.opacity = null; theme.radius = null; opacity.paint(); radius.paint(); }, (v) => tx.presets[v] || v);
     const accent = colours(ACCENTS, "accent", false);
     const panel = colours(PANELS, "background", true);
-    const opacity = slider(30, 100, 1, () => Math.round((theme.opacity || PRESET_OPACITY[theme.preset] || 0.95) * 100), (v) => { theme.opacity = v / 100; }, (v) => `${v}%`);
-    const radius = slider(0, 20, 1, () => (Number.isFinite(theme.radius) ? theme.radius : theme.preset === "midnight" ? 2 : 6), (v) => { theme.radius = v; }, (v) => `${v}px`);
+    const opacity = slider(30, 100, 1, () => Math.round((theme.opacity || (C.THEMES[theme.preset] || C.THEMES.default).opacity) * 100), (v) => { theme.opacity = v / 100; }, (v) => `${v}%`);
+    const radius = slider(0, 20, 1, () => (Number.isFinite(theme.radius) ? theme.radius : (C.THEMES[theme.preset] || C.THEMES.default).radius), (v) => { theme.radius = v; }, (v) => `${v}px`);
     const scale = slider(60, 200, 5, () => Math.round((theme.scale || 1) * 100), (v) => { theme.scale = v / 100; }, (v) => `${v}%`);
     body.append(
       section(tx.theme, preset),
@@ -148,7 +147,7 @@
     base = { accent: CUI.cfg.baseAccent, ...(m.base || {}) };
     theme = { ...base, ...(m.theme || {}) };
     if (!theme.accent) theme.accent = CUI.cfg.baseAccent || "#0055c4";
-    const card = build(Array.isArray(m.presets) ? m.presets : ["default", "glass", "midnight", "light"]);
+    const card = build(Array.isArray(m.presets) ? m.presets : ["default", "midnight", "light"]);
     back.classList.add("open");
     CUI.popIn(card, "translateX(30px)");
     sampleNotify();

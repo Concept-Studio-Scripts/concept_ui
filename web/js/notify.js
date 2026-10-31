@@ -4,7 +4,7 @@
   const cfg = CUI.cfg;
   const { SPRING, EASE_IN } = CUI;
 
-  // Notifications ----------------------------------------------------------
+  // notifications
   const stacks = new Map();
   const live = new Map(); // stackKey -> entry
 
@@ -39,9 +39,12 @@
       duration: C.duration(raw.duration),
       position: C.place("notify", raw.position, cfg.layout.notify),
       icon: raw.icon ? String(raw.icon) : null,
+      anim: raw.anim,
       color: raw.color,
+      showDuration: raw.showDuration !== false,
     };
     if (!n.title && !n.message) return;
+    CUI.sfx(n.type === "error" ? "error" : "notify");
 
     const key = n.position + "#" + C.stackKey(n);
     const existing = live.get(key);
@@ -88,12 +91,13 @@
     const off = C.enterOffset(n.position);
     card.animate(
       [
-        { opacity: 0, transform: `translate(${off.x}px, ${off.y}px) scale(.94)`, filter: "blur(4px)" },
-        { opacity: 1, transform: "none", filter: "blur(0)" },
+        { opacity: 0, transform: `translate(${off.x}px, ${off.y}px) scale(.94)` },
+        { opacity: 1, transform: "none" },
       ],
       { duration: 460, easing: SPRING },
     );
-    card.querySelector(".cn-icon svg").animate(
+    // the icon is an SVG or a Font Awesome <i>
+    card.querySelector(".cn-icon > *")?.animate(
       [{ transform: "scale(.4) rotate(-20deg)", opacity: 0 }, { transform: "none", opacity: 1 }],
       { duration: 520, delay: 90, easing: SPRING, fill: "backwards" },
     );
@@ -113,7 +117,8 @@
     const rgb = C.rgb(n.color);
     if (rgb) card.style.setProperty("--c", rgb);
     else card.style.removeProperty("--c");
-    card.querySelector(".cn-icon").innerHTML = CUI.icon(n.icon) || CUI.icon(n.type);
+    card.querySelector(".cn-icon").innerHTML = CUI.icon(n.icon, n.anim) || CUI.icon(n.type);
+    card.querySelector(".cn-timer").hidden = !n.showDuration;
     card.querySelector(".cn-t").textContent = n.title || "";
     card.querySelector(".cn-msg").textContent = n.message || "";
     card.querySelector(".cn-msg").hidden = !n.message;

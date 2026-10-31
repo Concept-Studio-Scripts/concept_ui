@@ -83,6 +83,7 @@ local function display(id)
             arrow = o.arrow == true or o.menu ~= nil,
             progress = tonumber(o.progress),
             colorScheme = type(o.colorScheme) == 'string' and o.colorScheme or nil,
+            image = type(o.image) == 'string' and (o.image:match('^https?://') or o.image:match('^nui://')) and o.image:sub(1, 300) or nil,
             metadata = metadataList(o.metadata),
         }
     end

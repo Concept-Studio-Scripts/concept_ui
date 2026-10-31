@@ -5,26 +5,21 @@
 @font-face { font-family: "CN Body"; font-weight: 600; src: url("../fonts/barlow-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "CN Body"; font-weight: 700; src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Body"; font-weight: 700; src: url("../fonts/barlow-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* semi-bold italic display: titles, keys, buttons */
 @font-face { font-family: "CN Head"; src: url("../fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Head"; src: url("../fonts/barlow-condensed-latin-ext-600-italic.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /* Syne, the Concept Studio display face (SIL OFL 1.1, variable 400-800): titles and labels */
 @font-face { font-family: "CN Brand"; font-weight: 400 800; src: url("../fonts/syne-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Brand"; font-weight: 400 800; src: url("../fonts/syne-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* upright condensed: small labels, tags, chips */
 @font-face { font-family: "CN Label"; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Label"; src: url("../fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
   --cn-scale: 1;
-  /* flat, near-solid panels */
-  /* Concept Studio surfaces (#101216 / #171a1f) */
   --cn-bg: rgba(16, 18, 22, 0.95);
   --cn-bg-2: rgba(29, 33, 40, 0.97);
   --cn-line: rgba(255, 255, 255, 0.07);
   --cn-text: #eceef1;
   --cn-dim: rgba(236, 238, 241, 0.66);
-  /* hard drop shadow instead of glow */
   --cn-shadow: 0 calc(4px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.35), 0 calc(10px * var(--cn-scale)) calc(22px * var(--cn-scale)) rgba(0, 0, 0, 0.28);
   /* hard drop plus a soft halo, so labels over bright scenery stay readable */
   --cn-text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
@@ -39,33 +34,16 @@
   /* "ink": the colour of faint lines and fills on panels; "strong": emphasised text on panels */
   --cn-ink: 255, 255, 255;
   --cn-strong: #fff;
-  --cn-blur: none;
   --cn-edge: calc(28px * var(--cn-scale));
 }
 
-/* Themes (Config.Theme / /editui). Custom panel colour and corners are set inline on top. */
-:root[data-theme="glass"] {
-  --cn-bg: rgba(14, 16, 22, 0.58);
-  --cn-bg-2: rgba(36, 40, 50, 0.66);
-  --cn-blur: blur(14px) saturate(1.35);
-}
-:root[data-theme="midnight"] {
-  --cn-bg: rgba(0, 0, 0, 0.9);
-  --cn-bg-2: rgba(20, 21, 24, 0.96);
-  --cn-radius: calc(2px * var(--cn-scale));
-}
+/* Panel colour, opacity and corners come from CNCore.themePanel (web/js/app.js); the light theme also swaps the text colours. */
 :root[data-theme="light"] {
-  --cn-bg: rgba(243, 244, 246, 0.97);
-  --cn-bg-2: rgba(255, 255, 255, 0.99);
   --cn-line: rgba(17, 19, 27, 0.08);
   --cn-text: #1b1e25;
   --cn-dim: rgba(27, 30, 37, 0.64);
   --cn-ink: 17, 19, 27;
   --cn-strong: #11131b;
-}
-/* every panel gets the theme's blur (none outside "glass") */
-.cn-toast, .cn-label, .cn-a-card, .cn-x-opt, .cn-ch-input, .cn-ch-sugg, .cn-r-ring, .cn-ed-card {
-  backdrop-filter: var(--cn-blur);
 }
 
 /* Font Awesome icons sit where the built-in SVGs do */
@@ -90,10 +68,10 @@ body {
   user-select: none;
 }
 
-/* Browser preview only ---------------------------------------------------- */
+/* browser preview only */
 
 body.cn-demo {
-  background-image: radial-gradient(ellipse at 30% 20%, #4b5d73 0%, #1e2530 55%, #0f1319 100%);
+  background: #1b2029;
 }
 #cn-demo {
   position: fixed;

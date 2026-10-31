@@ -28,6 +28,7 @@ function CUI.PushConfig()
         text = CUI.Text,
         theme = CUI.GetTheme(),
         fontAwesome = Config.FontAwesome ~= false,
+        sound = Config.Sound,
         cancelKey = Config.Progress and Config.Progress.cancelKeyLabel or 'X',
         chat = {
             fadeMs = (chat.fadeSeconds or 9) * 1000,
@@ -45,7 +46,7 @@ RegisterNUICallback('ready', function(_, cb)
     pending = {}
 end)
 
--- Focus ----------------------------------------------------------------------
+-- focus
 -- Several parts (chat, alert, menus, skill check) need NUI focus. Each one takes it
 -- under its own name; the cursor goes away only when the last one lets go. The game
 -- keeps its input (walking while a list menu is open) only while every owner allows it.
@@ -69,6 +70,7 @@ end
 function CUI.Focus(owner, wantsCursor, keepInput)
     focusOwners[owner] = { cursor = wantsCursor == true, keepInput = keepInput == true }
     applyFocus()
+    if CUI.GamepadWake then CUI.GamepadWake() end
 end
 
 ---@param owner string

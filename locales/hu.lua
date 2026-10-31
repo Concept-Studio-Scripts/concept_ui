@@ -38,7 +38,6 @@ CUI.Locales['hu'] = {
         previewText = 'Így néznek ki az értesítések.',
         presets = {
             default = 'Alap',
-            glass = 'Üveg',
             midnight = 'Éjfél',
             light = 'Világos',
         },

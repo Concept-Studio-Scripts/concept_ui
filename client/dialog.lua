@@ -2,9 +2,9 @@
 
 local current = nil -- promise of the open alert
 
---- Alert({ header, content, centered, cancel, size, labels = { confirm, cancel } })
---- Blocks. Returns 'confirm' or 'cancel'.
-local function Alert(data)
+--- Alert({ header, content, centered, cancel, size, labels = { confirm, cancel } }, timeout)
+--- Blocks. Returns 'confirm' or 'cancel', or nil when the timeout (ms) runs out first.
+local function Alert(data, timeout)
     data = type(data) == 'table' and data or {}
     if current then current:resolve('cancel') end
     local p = promise.new()
@@ -23,7 +23,18 @@ local function Alert(data)
             cancel = data.labels.cancel and tostring(data.labels.cancel):sub(1, 40) or nil,
         } or nil,
     })
+    timeout = tonumber(timeout)
+    if timeout and timeout > 0 then
+        SetTimeout(timeout, function()
+            if current ~= p then return end
+            current = nil
+            CUI.Unfocus('alert')
+            CUI.Send({ action = 'alert', show = false })
+            p:resolve(false)
+        end)
+    end
     local result = Citizen.Await(p)
+    if result == false then return nil end
     if current == p then
         current = nil
         CUI.Unfocus('alert')

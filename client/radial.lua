@@ -145,7 +145,7 @@ if cfg.enabled ~= false then
     RegisterKeyMapping('+cui_radial', 'Radial menu', 'keyboard', cfg.key or 'z')
 end
 
--- The page talks back --------------------------------------------------------------
+-- NUI callbacks
 
 RegisterNUICallback('radialClick', function(data, cb)
     cb({})

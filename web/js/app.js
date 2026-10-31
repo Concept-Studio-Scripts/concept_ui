@@ -21,8 +21,12 @@
 
   CUI.on("layout", (m) => applyLayout(m.layout));
 
-  // the panel colour of each preset, for "same colour, other opacity"
-  const PRESET_BG = { default: [16, 18, 22], glass: [14, 16, 22], midnight: [0, 0, 0], light: [243, 244, 246] };
+  // controller: client/gamepad.lua sends the d-pad, A and B as keys
+  CUI.on("nav", (m) => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(m.key)) {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: m.key }));
+    }
+  });
 
   /** Theme on top of the config look: preset, main colour, panel colour + opacity, corners, size. */
   CUI.applyTheme = (t) => {
@@ -35,21 +39,10 @@
     const accent = C.rgb(t.accent) || C.rgb(cfg.baseAccent);
     if (accent) root.setProperty("--cn-accent", accent);
     root.setProperty("--cn-scale", String(t.scale > 0 ? Math.min(2, Math.max(0.6, t.scale)) : cfg.baseScale || 1));
-    const bg = C.rgb(t.background);
-    if (bg || t.opacity > 0) {
-      // panel colour: the chosen one, or the preset's own with the chosen opacity
-      const op = t.opacity > 0 ? Math.min(1, Math.max(0.3, t.opacity)) : 0.95;
-      const [r, g, b] = bg ? bg.split(",").map(Number) : PRESET_BG[t.preset] || PRESET_BG.default;
-      const light = (r + g + b) / 3 > 150;
-      const lift = (v) => Math.round(light ? v + (255 - v) * 0.6 : v + (255 - v) * 0.07);
-      root.setProperty("--cn-bg", `rgba(${r}, ${g}, ${b}, ${op})`);
-      root.setProperty("--cn-bg-2", `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${Math.min(1, op + 0.03)})`);
-    } else {
-      root.removeProperty("--cn-bg");
-      root.removeProperty("--cn-bg-2");
-    }
-    if (Number.isFinite(t.radius)) root.setProperty("--cn-radius", `calc(${Math.min(20, t.radius)}px * var(--cn-scale))`);
-    else root.removeProperty("--cn-radius");
+    const panel = C.themePanel(t);
+    root.setProperty("--cn-bg", panel.bg);
+    root.setProperty("--cn-bg-2", panel.bg2);
+    root.setProperty("--cn-radius", `calc(${panel.radius}px * var(--cn-scale))`);
   };
   CUI.on("theme", (m) => CUI.applyTheme(m.theme));
 
@@ -88,7 +81,7 @@
     return;
   }
 
-  // Browser preview (not loaded in game) -------------------------------------
+  // browser preview (not loaded in game)
   document.body.classList.add("cn-demo");
   CUI.loadFontAwesome(true);
   const emit = (m) => CUI.emit(m);
@@ -186,7 +179,7 @@
       { label: "Save outfit", icon: "floppy-disk" },
     ] }),
     Radial: () => emit({ action: "radial", show: true, items: demoRadial }),
-    Editor: () => emit({ action: "editor", show: true, theme: cfg.theme || {}, base: { preset: "default" }, presets: ["default", "glass", "midnight", "light"] }),
+    Editor: () => emit({ action: "editor", show: true, theme: cfg.theme || {}, base: { preset: "default" }, presets: ["default", "midnight", "light"] }),
   };
   const bar = CUI.el("div");
   bar.id = "cn-demo";

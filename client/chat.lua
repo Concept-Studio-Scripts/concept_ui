@@ -42,7 +42,7 @@ local function setOpen(v)
     end
 end
 
--- Events used by FiveM's default chat --------------------------------------
+-- events used by FiveM's default chat
 
 RegisterNetEvent('chat:addMessage', addMessage)
 
@@ -72,7 +72,7 @@ RegisterNetEvent('chat:clear', function()
     send('clear')
 end)
 
--- Mode: fade / always / hidden, saved per player -------------------------------
+-- mode: fade / always / hidden, saved per player
 
 local MODE_KVP = 'concept_ui:chatMode'
 local mode = nil
@@ -112,7 +112,7 @@ if Config.Chat.modeCommand then
     end, false)
 end
 
--- Exports ---------------------------------------------------------------------
+-- exports
 
 exports('AddChatMessage', addMessage)
 exports('ClearChat', function() send('clear') end)

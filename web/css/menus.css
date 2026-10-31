@@ -1,4 +1,4 @@
-/* List menu ----------------------------------------------------------------- */
+/* list menu */
 
 #cn-menu {
   --c: var(--cn-accent);
@@ -55,7 +55,6 @@
   border-radius: var(--cn-radius);
   background: var(--cn-bg);
   box-shadow: 0 calc(3px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.3);
-  backdrop-filter: var(--cn-blur);
   transition: background 0.1s, transform 0.12s, box-shadow 0.1s;
 }
 .cn-m-opt.focus {
@@ -133,7 +132,6 @@
   padding: calc(9px * var(--cn-scale)) calc(14px * var(--cn-scale));
   border-radius: var(--cn-radius);
   background: var(--cn-bg);
-  backdrop-filter: var(--cn-blur);
   font-size: calc(14px * var(--cn-scale));
   line-height: 1.4;
   color: var(--cn-dim);
@@ -141,7 +139,7 @@
 }
 .cn-m-desc[hidden] { display: none; }
 
-/* Radial menu --------------------------------------------------------------- */
+/* radial menu */
 
 #cn-radial {
   position: fixed;

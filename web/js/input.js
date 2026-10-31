@@ -296,6 +296,7 @@
   function close(values) {
     if (!open) return;
     open = false;
+    CUI.sfx(values ? "select" : "close");
     CUI.post("inputResult", { id, values });
     back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = (e) => {
       if (!open) back.classList.remove("open");
@@ -312,6 +313,7 @@
       if (!ok) good = false;
     }
     if (!good) {
+      CUI.sfx("error");
       card.animate(
         [{ translate: "0" }, { translate: "-8px" }, { translate: "8px" }, { translate: "-4px" }, { translate: "0" }],
         { duration: 280 });
@@ -342,6 +344,7 @@
     back.classList.add("open");
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     CUI.popIn(card, "translateY(20px) scale(.95)");
+    CUI.sfx("open");
     const first = list.querySelector("input:not([disabled]), textarea:not([disabled])");
     list.scrollTop = 0;
     (first || btnOk).focus({ preventScroll: true });

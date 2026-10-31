@@ -1,6 +1,6 @@
 # Concept UI (`concept_ui`)
 
-A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus, skill checks and a chat, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with four themes, any main colour and an in-game editor (`/editui`). Eight languages.
+A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus, skill checks and a chat, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with three themes, any main colour and an in-game editor (`/editui`). Eight languages.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
@@ -12,11 +12,11 @@ None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected
 
 1. Put the `concept_ui` folder in `resources`.
 2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
-3. **Chat:** remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
-4. **ox_lib servers:** run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
-5. **ox_target:** optionally copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
-6. **Theme editor:** `/editui` in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
-7. Optional: set `Config.Debug = true` and try `/uitest notify|prompt|keys|progress|circle|alert|input|context|menu|radial|skill` in game.
+3. Remove `ensure chat` (FiveM's default chat) from `server.cfg`. While the default chat runs, the Concept UI chat stays off on its own, so you never get two. If you use another chat script, set `Config.Chat.enabled = false`.
+4. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
+5. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
+6. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
+7. To see everything once, run `/cuidemo` in game (with `Config.Debug = true` or the edit permission).
 
 ## Notifications
 
@@ -229,13 +229,13 @@ They also hide while the pause menu is open (`Config.HideOnPause`).
 
 ## Themes and the UI editor
 
-Four looks: `default` (flat dark), `glass` (see-through, blurred), `midnight` (black, sharp corners) and `light`. On top of a theme you can set the main colour, the panel colour and opacity, the corner size and the UI size.
+Three looks: `default` (flat dark panels, Concept blue), `midnight` (black, sharp corners) and `light`. On top of a theme you can set the main colour, the panel colour and opacity, the corner size and the UI size.
 
-- **In game:** `/editui` opens the editor with a live preview.
-  - **Save for me** keeps the look on the player's own PC (KVP, no database). Reset + Save for me goes back to the server's look. `Config.PlayerThemes = false` turns this off.
-  - **Save for everyone** (players with the ACE in `Config.EditPermission`, for example `add_ace group.admin concept_ui.edit allow`) stores it in `theme.json` and sends it to every player at once. `editui reset` in the server console goes back to `config.lua`.
-- **In config.lua:** `Config.Theme = { preset = 'glass', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
-- **From a script, for one player:**
+In game, `/editui` opens the editor with a live preview. Save for me keeps the look on the player's own PC (KVP, no database); Reset and then Save for me goes back to the server's look, and `Config.PlayerThemes = false` turns this off. Save for everyone is for players with the ACE in `Config.EditPermission` (for example `add_ace group.admin concept_ui.edit allow`): it stores the look in `theme.json` and sends it to every player at once. `editui reset` in the server console goes back to `config.lua`.
+
+In `config.lua`: `Config.Theme = { preset = 'midnight', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
+
+From a script, for one player:
 
 ```lua
 exports.concept_ui:SetTheme('light')                       -- or { preset, accent, background, opacity, radius, scale }
@@ -244,6 +244,14 @@ exports.concept_ui:GetTheme()
 ```
 
 Icons: with `Config.FontAwesome = true` (default) any Font Awesome name works (`'car'`, `'fa-solid fa-house'`), loaded from jsDelivr. Without it, or offline, names are matched to the built-in icon set.
+
+## Sounds
+
+Short UI sounds are made in the page (no sound files): a notification, an error, a menu opening and closing, moving between options and picking one. `Config.Sound.volume` sets the volume for all of them, and each event is `true`, `false` or its own volume. Nothing plays while the UI is hidden.
+
+## Controllers
+
+With a gamepad, the d-pad, A and B work like the arrow keys, Enter and Esc in the list menu, the context menu and the alert, and the radial menu follows the left stick. The input dialog needs a keyboard for text. The loop that reads the controller only runs while one of these is open.
 
 ## Languages
 
@@ -319,6 +327,13 @@ Client helpers live on one global table, `CUI`; nothing else is global.
 ## Performance
 
 The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
+
+## Reference
+
+- [`docs/API.md`](docs/API.md): every export, event and command.
+- [`docs/OX_LIB_COVERAGE.md`](docs/OX_LIB_COVERAGE.md): what each ox_lib function and option does here, and what is not covered.
+- [`types/concept_ui.lua`](types/concept_ui.lua): type definitions for lua-language-server. Add the folder to `Lua.workspace.library`, then `---@type ConceptUI` on `local ui = exports.concept_ui`.
+- `/cuidemo` plays every part once; with `Config.Debug`, `/uitest <part>` shows one.
 
 ## Tests
 

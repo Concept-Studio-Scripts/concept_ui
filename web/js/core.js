@@ -69,12 +69,46 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", ");
   }
 
+  // Panel colour, opacity and corners of each theme. Same table as CUI.THEME_LOOK in shared/sanitize.lua.
+  const THEMES = {
+    default: { bg: [16, 18, 22], opacity: 0.95, radius: 6 },
+    midnight: { bg: [0, 0, 0], opacity: 0.9, radius: 2 },
+    light: { bg: [243, 244, 246], opacity: 0.97, radius: 6 },
+  };
+  const round2 = (v) => Math.round(v * 100) / 100;
+
+  /** A theme's panel colours and corners as CSS values: { bg, bg2, radius, light }. Same as CUI.ThemePanel. */
+  function themePanel(t) {
+    t = t || {};
+    const look = THEMES[t.preset] || THEMES.default;
+    const own = rgb(t.background);
+    const [r, g, b] = own ? own.split(",").map(Number) : look.bg;
+    const op = t.opacity > 0 ? Math.max(0.3, Math.min(1, t.opacity)) : look.opacity;
+    const light = (r + g + b) / 3 > 150;
+    const lift = (v) => Math.round(light ? v + (255 - v) * 0.6 : v + (255 - v) * 0.07);
+    return {
+      bg: `rgba(${r}, ${g}, ${b}, ${round2(op)})`,
+      bg2: `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${round2(Math.min(1, op + 0.03))})`,
+      radius: Number.isFinite(t.radius) ? Math.max(0, Math.min(20, t.radius)) : look.radius,
+      light,
+    };
+  }
+
+  /** Escaped text with **bold**, *italic*, `code` and line breaks (alert texts from ox_lib use these). */
+  function miniMarkdown(s) {
+    return escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/\*(.+?)\*/g, "<i>$1</i>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br>");
+  }
+
   function percent(elapsed, total) {
     if (!(total > 0)) return 100;
     return Math.max(0, Math.min(100, Math.floor((elapsed / total) * 100)));
   }
 
-  // Chat -------------------------------------------------------------------
+  // chat
 
   function escapeHtml(s) {
     return String(s ?? "")
@@ -148,7 +182,7 @@
     return { list: list.slice(0, max), param: -1 };
   }
 
-  // Skill check ------------------------------------------------------------
+  // skill check
 
   const SKILL_PRESETS = {
     easy: { areaSize: 50, speedMultiplier: 1 },
@@ -183,8 +217,8 @@
   }
 
   return {
-    TYPES, LAYOUT, type, place, duration, stackKey, enterOffset, rgb, percent,
-    escapeHtml, colorSegments, colorHtml, formatTemplate, matchSuggestions,
+    TYPES, LAYOUT, THEMES, themePanel, type, place, duration, stackKey, enterOffset, rgb, percent,
+    escapeHtml, miniMarkdown, colorSegments, colorHtml, formatTemplate, matchSuggestions,
     skillDifficulty, skillHit, skillZoneStart,
   };
 });

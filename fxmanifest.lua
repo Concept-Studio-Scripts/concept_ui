@@ -17,6 +17,7 @@ shared_scripts {
 
 client_scripts {
     'client/nui.lua',
+    'client/gamepad.lua',
     'client/layout.lua',
     'client/theme.lua',
     'client/notify.lua',
@@ -37,6 +38,7 @@ server_scripts {
     'shared/oxlib_patch.lua',
     'server/oxlib.lua',
     'server/theme.lua',
+    'server/demo.lua',
 }
 
 files {

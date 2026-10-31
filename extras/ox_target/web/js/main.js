@@ -6,9 +6,6 @@ const body = document.body;
 const eye = document.getElementById("eye");
 const root = document.documentElement;
 
-const PRESET_BG = { default: [16, 18, 22], glass: [14, 16, 22], midnight: [0, 0, 0], light: [243, 244, 246] };
-const PRESET_OPACITY = { default: 0.95, glass: 0.6, midnight: 0.9, light: 0.97 };
-
 function rgb(hex) {
   const m = typeof hex === "string" && hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (!m) return null;
@@ -24,11 +21,10 @@ async function applyTheme() {
   if (!t) return; // concept_ui is not running: the built-in Concept blue look stays
   const accent = rgb(t.accent);
   if (accent) root.style.setProperty("--accent", accent.join(", "));
-  const preset = PRESET_BG[t.preset] ? t.preset : "default";
-  const [r, g, b] = rgb(t.background) || PRESET_BG[preset];
-  const op = t.opacity > 0 ? t.opacity : PRESET_OPACITY[preset];
-  root.style.setProperty("--bg", `rgba(${r}, ${g}, ${b}, ${op})`);
-  root.dataset.theme = preset;
+  // concept_ui sends the panel colour ready to use (CUI.ThemePanel)
+  if (typeof t.panel === "string" && /^rgba\([\d\s.,]+\)$/.test(t.panel)) root.style.setProperty("--bg", t.panel);
+  if (t.light) root.dataset.theme = "light";
+  else delete root.dataset.theme;
   if (Number.isFinite(t.radius)) root.style.setProperty("--radius", `${t.radius}px`);
   if (t.scale > 0) root.style.setProperty("--scale", String(Math.min(2, Math.max(0.6, t.scale))));
 }

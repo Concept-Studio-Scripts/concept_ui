@@ -1,4 +1,4 @@
-/* Alert dialog ------------------------------------------------------------ */
+/* alert dialog */
 
 #cn-alert {
   position: fixed;
@@ -40,6 +40,8 @@
   text-shadow: var(--cn-text-shadow);
 }
 .cn-a-head[hidden] { display: none; }
+.cn-a-body b { color: var(--cn-strong); }
+.cn-a-body code { padding: 0 4px; border-radius: 3px; background: rgba(var(--cn-ink), 0.1); font-size: 0.92em; }
 .cn-a-body {
   padding: calc(18px * var(--cn-scale)) calc(22px * var(--cn-scale)) 0;
   font-size: calc(16px * var(--cn-scale));
@@ -91,7 +93,7 @@
 .cn-btn.solid:focus { filter: brightness(1.12); }
 .cn-btn[hidden] { display: none; }
 
-/* Context menu ------------------------------------------------------------ */
+/* context menu */
 
 #cn-context {
   --c: var(--cn-accent);
@@ -243,6 +245,7 @@
 }
 .cn-x-meta > div { display: flex; justify-content: space-between; gap: 10px; }
 .cn-x-meta b { color: var(--cn-strong); font-weight: 700; }
+.cn-x-img { display: block; max-width: 100%; max-height: calc(160px * var(--cn-scale)); margin-bottom: 6px; border-radius: 4px; object-fit: contain; }
 .cn-x-opt.focus .cn-x-meta { max-height: 200px; opacity: 1; margin-top: calc(6px * var(--cn-scale)); }
 
 .cn-x-arrow {

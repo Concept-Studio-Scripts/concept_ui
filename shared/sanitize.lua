@@ -114,6 +114,8 @@ function CUI.Build(a, b, c, d, defaults)
     end
 
     local color = data.iconColor or data.color
+    local icon = data.icon
+    if type(icon) == 'table' then icon = icon[2] end -- ox_lib's { prefix, name }
     local n = {
         id = text(data.id),
         title = text(data.title),
@@ -121,11 +123,23 @@ function CUI.Build(a, b, c, d, defaults)
         type = CUI.Type(data.type),
         duration = CUI.Duration(data.duration or data.length or data.time, defaults.duration),
         position = CUI.Place('notify', data.position, defaults.position),
-        icon = type(data.icon) == 'string' and data.icon:sub(1, 48) or nil,
+        icon = type(icon) == 'string' and icon:sub(1, 48) or nil,
         color = type(color) == 'string' and color:sub(1, 32) or nil,
+        anim = CUI.IconAnimation(data.iconAnimation),
+        showDuration = data.showDuration ~= false,
     }
     if not n.title and not n.message then return nil end
     return n
+end
+
+local ICON_ANIMATIONS = {
+    spin = true, spinPulse = true, spinReverse = true, pulse = true, beat = true,
+    fade = true, beatFade = true, bounce = true, shake = true,
+}
+
+--- ox_lib's iconAnimation names, or nil.
+function CUI.IconAnimation(a)
+    return ICON_ANIMATIONS[a] and a or nil
 end
 
 --- "[E] - Open door" -> key "E", text "Open door". Plain text keeps key = nil.
@@ -145,7 +159,7 @@ end
 
 CUI.CHAT_MODES = { fade = true, always = true, hidden = true }
 
--- Input dialog -----------------------------------------------------------------
+-- input dialog
 
 local INPUT_TYPES = {
     input = true, number = true, checkbox = true, select = true, slider = true, ['multi-select'] = true,
@@ -251,7 +265,7 @@ function CUI.InputOptions(o)
     return { allowCancel = o.allowCancel ~= false, size = INPUT_SIZES[o.size] and o.size or 'md' }
 end
 
--- Text -------------------------------------------------------------------------
+-- text
 
 local function deepMerge(base, top)
     local out = {}
@@ -276,9 +290,16 @@ function CUI.ResolveText(locales, lang, overrides)
     return deepMerge(out, overrides)
 end
 
--- Theme ------------------------------------------------------------------------
+-- theme
 
-CUI.THEME_PRESETS = { 'default', 'glass', 'midnight', 'light' }
+-- Panel colour, opacity and corners of each theme. Same table as THEMES in web/js/core.js
+-- (test/core.test.mjs checks they match).
+CUI.THEME_LOOK = {
+    default = { bg = { 16, 18, 22 }, opacity = 0.95, radius = 6 },
+    midnight = { bg = { 0, 0, 0 }, opacity = 0.9, radius = 2 },
+    light = { bg = { 243, 244, 246 }, opacity = 0.97, radius = 6 },
+}
+CUI.THEME_PRESETS = { 'default', 'midnight', 'light' }
 local PRESETS = {}
 for _, p in ipairs(CUI.THEME_PRESETS) do PRESETS[p] = true end
 
@@ -308,6 +329,30 @@ function CUI.Theme(t)
         opacity = clamp(t.opacity, 0.3, 1),
         radius = clamp(t.radius, 0, 20),
         scale = clamp(t.scale, 0.6, 2),
+    }
+end
+
+local function round2(v) return math.floor(v * 100 + 0.5) / 100 end
+
+--- A theme's panel colours and corners as CSS values: { bg, bg2, radius, light }.
+--- Same result as CNCore.themePanel in web/js/core.js.
+---@param t table|nil a theme from CUI.Theme
+---@return table
+function CUI.ThemePanel(t)
+    t = t or {}
+    local look = CUI.THEME_LOOK[t.preset] or CUI.THEME_LOOK.default
+    local r, g, b = look.bg[1], look.bg[2], look.bg[3]
+    local h = type(t.background) == 'string' and t.background:match('^#(%x+)$')
+    if h and #h == 3 then h = h:gsub('.', '%0%0') end
+    if h and #h == 6 then r, g, b = tonumber(h:sub(1, 2), 16), tonumber(h:sub(3, 4), 16), tonumber(h:sub(5, 6), 16) end
+    local op = (t.opacity and t.opacity > 0) and math.max(0.3, math.min(1, t.opacity)) or look.opacity
+    local light = (r + g + b) / 3 > 150
+    local function lift(v) return math.floor((light and v + (255 - v) * 0.6 or v + (255 - v) * 0.07) + 0.5) end
+    return {
+        bg = ('rgba(%d, %d, %d, %g)'):format(r, g, b, round2(op)),
+        bg2 = ('rgba(%d, %d, %d, %g)'):format(lift(r), lift(g), lift(b), round2(math.min(1, op + 0.03))),
+        radius = t.radius and math.max(0, math.min(20, t.radius)) or look.radius,
+        light = light,
     }
 end
 

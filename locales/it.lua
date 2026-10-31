@@ -38,7 +38,6 @@ CUI.Locales['it'] = {
         previewText = 'Ecco come appaiono le notifiche.',
         presets = {
             default = 'Predefinito',
-            glass = 'Vetro',
             midnight = 'Mezzanotte',
             light = 'Chiaro',
         },
