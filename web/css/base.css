@@ -26,7 +26,8 @@
   --cn-dim: rgba(236, 238, 241, 0.66);
   /* hard drop shadow instead of glow */
   --cn-shadow: 0 calc(4px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.35), 0 calc(10px * var(--cn-scale)) calc(22px * var(--cn-scale)) rgba(0, 0, 0, 0.28);
-  --cn-text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  /* hard drop plus a soft halo, so labels over bright scenery stay readable */
+  --cn-text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
   --cn-radius: calc(6px * var(--cn-scale));
   --cn-success: 46, 204, 113;
   --cn-error: 235, 64, 82;
