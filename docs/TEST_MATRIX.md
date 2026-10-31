@@ -17,6 +17,9 @@ The automated tests (`test/`) cover the pure Lua and JavaScript: input cleaning,
 | 7 | Another HUD running (nothing overlaps in the default layout) | | | |
 | 8 | concept_chat, FiveM's default chat, or another chat next to concept_ui (no clash) | | | |
 | 9 | ox_target with `extras/ox_target/web` | | | |
+| 10 | concept_ui + concept_chat: `/editui` change shows in the chat too; `stop concept_ui` puts the chat back on its own config | | | |
+| 11 | Startup line in the server console shows the right framework, chat, ox_lib and HUD; with `Config.Debug = false` no other concept_ui lines | | | |
+| 12 | `/cuidemo` as admin plays every part incl. the chat step; as a normal player it says no access | | | |
 
 ## Performance (`resmon`)
 

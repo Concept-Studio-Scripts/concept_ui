@@ -6,6 +6,20 @@ The chat is a separate resource now, [concept_chat](https://github.com/Concept-S
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
+## Quick start
+
+1. Put the `concept_ui` folder in `resources`.
+2. Add it to `server.cfg` before the scripts that use it:
+
+   ```cfg
+   ensure concept_ui
+   add_ace group.admin concept_ui.edit allow
+   ```
+
+3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart the server.
+4. Join and type `/cuidemo` to see every part once.
+5. Chat: concept_ui has none of its own and works next to any chat. For the matching one, use [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) in place of `ensure chat`; it takes the same theme on its own.
+
 ## Requirements
 
 None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected on their own: ox_lib, ox_target, concept_hud, concept_bridge. Font Awesome icons load from jsDelivr (`Config.FontAwesome`).
@@ -17,7 +31,7 @@ None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected
 3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
 4. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
 5. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
-6. To see everything once, run `/cuidemo` in game (with `Config.Debug = true` or the edit permission).
+6. To see everything once, run `/cuidemo` in game. It needs the ACE in `Config.Demo.permission` (`concept_ui.edit` by default), or `Config.Debug = true`.
 
 ## Notifications
 
@@ -215,12 +229,15 @@ In game, `/editui` opens the editor with a live preview. Save for me keeps the l
 
 In `config.lua`: `Config.Theme = { preset = 'midnight', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
 
+concept_chat uses the same presets and values and follows this look while concept_ui runs, so one setting themes both. The shared list is in [docs/THEMES.md](docs/THEMES.md).
+
 From a script, for one player:
 
 ```lua
 exports.concept_ui:SetTheme('light')                       -- or { preset, accent, background, opacity, radius, scale }
 exports.concept_ui:SetTheme(nil)                            -- back to the server's theme
 exports.concept_ui:GetTheme()
+exports.concept_ui:GetSharedTheme()                         -- the look as CSS-ready values, see docs/THEMES.md
 ```
 
 Icons: with `Config.FontAwesome = true` (default) any Font Awesome name works (`'car'`, `'fa-solid fa-house'`), loaded from jsDelivr. Without it, or offline, names are matched to the built-in icon set.
@@ -282,7 +299,26 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 
 ## Config
 
-`config.lua`, top to bottom: the layout and HUD layout, hiding on pause / with the HUD, UI scale, the main colour (`Config.Accent`, Concept blue by default), the theme and who may edit it, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, the language (`Config.Locale`, `Config.Text`), `Config.Debug` and the ox_lib patch options.
+`config.lua` starts with the settings most servers change: language, main colour, theme, size and `Config.Debug`. Below that: layout and HUD layout, hiding on pause and with the HUD, the editor permission and player themes, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, single-word text changes, the demo command and the ox_lib patch options.
+
+## Console and debug
+
+At start the server console gets one line with the version and what concept_ui found:
+
+```
+[concept_ui] 1.0.0 | framework: qbx_core | chat: concept_chat | ox_lib: 3.39.0 (patched) | concept_hud: yes
+```
+
+Real problems (a menu id that does not exist, a callback that errors) always print as a yellow or red line. `Config.Debug = true` adds a few notes about missing optional resources and the `/uitest` command. With it off, nothing else is printed.
+
+## Troubleshooting
+
+- ox scripts still show ox_lib's look: run `cui_oxlib install` in the server console and restart. After an ox_lib update run it again, or set `Config.OxLibAutoPatch = true`.
+- `/cuidemo` says no access: add `add_ace group.admin concept_ui.edit allow` to `server.cfg` and make sure you are in that group, or set `Config.Demo.permission = false`.
+- Notifications sit under the HUD: set `Config.Layout.notify` to another corner. With concept_hud the `Config.HudLayout` entries win.
+- Icons are squares or missing: Font Awesome loads from jsDelivr. If the server or players block it, set `Config.FontAwesome = false` and the built-in icons are used.
+- The look did not change after editing `config.lua`: a saved `theme.json` wins. Run `editui reset` in the server console.
+- A script errors with "No such export" on concept_ui: it starts before concept_ui. Move `ensure concept_ui` higher in `server.cfg`.
 
 ## Project layout
 

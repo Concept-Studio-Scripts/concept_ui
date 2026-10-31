@@ -1,4 +1,28 @@
+-- concept_ui settings. Most servers only touch the first block. Everything else works as it is.
+
 Config = {}
+
+-- the basics
+
+-- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). Add your own file there to translate.
+Config.Locale = 'en'
+
+-- Main colour: the [E] prompt, the progress bar, menus, dialogs and "primary" notifications.
+-- Hex only. Default is Concept blue; try '#e11d48' or '#22c55e'. concept_chat uses it too.
+Config.Accent = '#0055c4'
+
+-- Theme: the starting look, shared with concept_chat when both run (see docs/THEMES.md).
+-- Admins change it in game with /editui (saved to theme.json, which then wins over this;
+-- delete theme.json to go back).
+--   preset:     'default' (flat dark) | 'midnight' (black, sharp corners) | 'light'
+--   background: panel colour, hex (optional)   opacity: 0.3 - 1 (optional)   radius: corners in px, 0 - 20 (optional)
+Config.Theme = { preset = 'default' }
+
+-- UI size (1.0 = default). Players on 4K screens may want 1.15 or more.
+Config.Scale = 1.0
+
+-- Extra console lines and the /uitest command. Leave off on a live server.
+Config.Debug = false
 
 -- layout
 -- Where each part appears. Scripts can still pass their own position per call.
@@ -28,20 +52,7 @@ Config.HideOnPause = true
 -- whatever calls exports.concept_hud:SetBlocked).
 Config.FollowHud = true
 
--- look
-
--- UI size (1.0 = default). Players on 4K screens may want 1.15 or more.
-Config.Scale = 1.0
-
--- Main colour: the [E] prompt, the progress bar, menus, dialogs and "primary" notifications.
--- Hex only. Default is Concept blue; try '#e11d48' or '#22c55e'.
-Config.Accent = '#0055c4'
-
--- Theme: the starting look. Admins change it in game with /editui (saved to theme.json, which
--- then wins over this; delete theme.json to go back).
---   preset:     'default' (flat dark) | 'midnight' (black, sharp corners) | 'light'
---   background: panel colour, hex (optional)   opacity: 0.3 - 1 (optional)   radius: corners in px, 0 - 20 (optional)
-Config.Theme = { preset = 'default' }
+-- look and the editor
 
 -- /editui: players with this ACE can save a look for everyone (add_ace group.admin concept_ui.edit allow).
 Config.EditPermission = 'concept_ui.edit'
@@ -104,16 +115,23 @@ Config.Radial = {
     hold = false,                    -- true: open while the key is held, pick on release
 }
 
--- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). Add your own file there to translate.
-Config.Locale = 'en'
+-- text
 
 -- Change single words without editing the language file, for example:
 -- Config.Text = { cancel = 'Nope', editor = { title = 'Theme' } }
 Config.Text = {}
 
--- /uitest notify | prompt | progress | circle | alert | input | context | skill shows each part.
--- Turn off on a live server.
-Config.Debug = false
+-- demo
+
+-- /cuidemo shows every part once (and the chat demo when concept_chat runs).
+-- permission: the ACE needed (add_ace group.admin concept_ui.edit allow), false = everyone.
+-- command = false removes it. With Config.Debug on, everyone may run it.
+-- Config.Debug also adds /uitest <part>: notify, prompt, keys, progress, circle, alert, input,
+-- context, menu, radial, skill, chat.
+Config.Demo = {
+    command = 'cuidemo',
+    permission = 'concept_ui.edit',
+}
 
 -- ox_lib: ox scripts call ox_lib, which draws its own UI. "cui_oxlib install" in the server console adds
 -- one line to each of its UI functions so they come here instead (any ox_lib version; "cui_oxlib remove"

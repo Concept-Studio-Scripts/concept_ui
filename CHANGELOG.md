@@ -6,6 +6,10 @@
 
 ### Added
 
+- One theme for concept_ui and concept_chat: the same presets and values, the `concept_ui:themeChanged` event and `GetSharedTheme` export, listed in docs/THEMES.md.
+- `/cuidemo` now also shows the prompt and a chat step (any chat; concept_chat plays its own demo). Command name and ACE in `Config.Demo`.
+- A startup line in the server console (version, framework, chat, ox_lib, concept_hud), a small logger, and debug notes with `Config.Debug`.
+- Quick start and Troubleshooting in the README. config.lua starts with the settings most servers change.
 - No chat in this package. The chat is its own resource, concept_chat, so concept_ui runs next to any chat.
 
 - Notifications with `x2` stacking, the `[E]` prompt with one or several keys, progress bar and circle, alert and input dialogs, context, list and radial menus, and skill check.

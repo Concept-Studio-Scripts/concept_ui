@@ -61,7 +61,7 @@ end
 local function AddRadialItem(list, parentMenuId, resource)
     local target = listOf(parentMenuId)
     if not target then
-        print(('^3[concept_ui] no radial submenu with id "%s"^0'):format(tostring(parentMenuId)))
+        CUI.Log.warn('no radial submenu with id "%s"', tostring(parentMenuId))
         return
     end
     if type(list) ~= 'table' then return end
@@ -170,7 +170,7 @@ RegisterNUICallback('radialClick', function(data, cb)
         -- ox_lib style: the name of an export in the resource that added the item
         CreateThread(function()
             local ok, err = pcall(function() exports[res][onSelect](0, fromMenu, index) end)
-            if not ok then print(('^1[concept_ui] radial export %s:%s failed: %s^0'):format(res, onSelect, err)) end
+            if not ok then CUI.Log.error('radial export %s:%s failed: %s', res, onSelect, err) end
         end)
     elseif onSelect then
         CUI.SafeCall(onSelect, fromMenu, index)

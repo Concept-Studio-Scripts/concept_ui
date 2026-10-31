@@ -96,6 +96,6 @@ function CUI.SafeCall(fn, ...)
     local args = table.pack(...)
     CreateThread(function()
         local ok, err = pcall(fn, table.unpack(args, 1, args.n))
-        if not ok then print(('^1[concept_ui] callback error: %s^0'):format(err)) end
+        if not ok then CUI.Log.error('callback error: %s', err) end
     end)
 end

@@ -13,6 +13,7 @@ shared_scripts {
     'config.lua',
     'locales/*.lua',
     'shared/sanitize.lua',
+    'shared/log.lua',
 }
 
 client_scripts {
@@ -37,6 +38,7 @@ server_scripts {
     'server/oxlib.lua',
     'server/theme.lua',
     'server/demo.lua',
+    'server/startup.lua',
 }
 
 files {

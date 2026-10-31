@@ -65,7 +65,7 @@ end
 local function ShowMenu(id, startIndex)
     local menu = menus[id]
     if not menu then
-        print(('^3[concept_ui] no list menu with id "%s"^0'):format(tostring(id)))
+        CUI.Log.warn('no list menu with id "%s"', tostring(id))
         return
     end
     if #menu.options == 0 then return end

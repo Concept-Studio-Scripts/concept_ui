@@ -27,9 +27,28 @@ function CUI.GetTheme()
     return CUI.MergeTheme(t, localTheme)
 end
 
-local function push()
-    CUI.Send({ action = 'theme', theme = CUI.GetTheme() })
+--- The look in the shape concept_chat (and any other script) can use. See docs/THEMES.md.
+local function shared(t)
+    t = t or CUI.GetTheme()
+    local panel = CUI.ThemePanel(t)
+    return {
+        preset = t.preset,
+        accent = t.accent or Config.Accent,
+        background = panel.bg,
+        background2 = panel.bg2,
+        radius = panel.radius,
+        light = panel.light,
+        scale = t.scale or Config.Scale or 1.0,
+    }
 end
+
+local function push()
+    local t = CUI.GetTheme()
+    CUI.Send({ action = 'theme', theme = t })
+    TriggerEvent('concept_ui:themeChanged', shared(t))
+end
+
+exports('GetSharedTheme', function() return shared() end)
 
 --- SetTheme('midnight') or SetTheme({ preset, accent, background, opacity, radius, scale }) for this player,
 --- until they rejoin. SetTheme(nil) drops it.
@@ -48,6 +67,8 @@ end)
 
 CreateThread(function()
     TriggerServerEvent('concept_ui:themeRequest')
+    -- tell a chat that started before us
+    push()
 end)
 
 -- ox_target's page (extras/ox_target) asks for the look when the eye opens.

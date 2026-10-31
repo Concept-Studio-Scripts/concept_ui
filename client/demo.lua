@@ -1,6 +1,6 @@
 -- Examples of every part. /cuidemo (server/demo.lua decides who may) plays them one after another;
 -- with Config.Debug, /uitest <part> shows one: notify, prompt, keys, progress, circle, alert, input,
--- context, menu, radial, skill.
+-- context, menu, radial, skill, chat.
 
 local PARTS = {}
 
@@ -114,7 +114,27 @@ function PARTS.radial()
     CUI.Notify('Radial items added. Press ' .. ((Config.Radial or {}).key or 'Z'):upper() .. ' to open.', 'info')
 end
 
-local TOUR = { 'notify', 'keys', 'progress', 'circle', 'alert', 'input', 'context', 'menu', 'skill', 'radial' }
+-- Any chat that understands chat:addMessage shows the first line. With concept_chat it also plays
+-- its own short demo (colours, templates, names).
+local function conceptChat()
+    if GetResourceState('concept_chat') == 'started' then return true end
+    return GetResourceState('chat') == 'started' and GetResourceMetadata('chat', 'concept_chat', 0) == 'yes'
+end
+
+function PARTS.chat()
+    if GetResourceState('chat') ~= 'started' and not conceptChat() then
+        CUI.Notify('No chat running, skipping the chat step.', 'info')
+        return
+    end
+    TriggerEvent('chat:addMessage', { args = { 'concept_ui', 'This line came in through chat:addMessage.' } })
+    if conceptChat() then
+        Wait(600)
+        TriggerEvent('concept_chat:demo')
+        Wait(4000)
+    end
+end
+
+local TOUR = { 'notify', 'prompt', 'keys', 'progress', 'circle', 'alert', 'input', 'context', 'menu', 'skill', 'chat', 'radial' }
 local touring = false
 
 -- Only the server sends this, after its permission check (server/demo.lua).
@@ -133,6 +153,6 @@ end)
 if Config.Debug then
     RegisterCommand('uitest', function(_, args)
         local part = PARTS[args[1] or 'notify']
-        if part then part() else CUI.Notify('Parts: notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill', 'info') end
+        if part then part() else CUI.Notify('Parts: notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill, chat', 'info') end
     end, false)
 end
