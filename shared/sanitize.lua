@@ -2,7 +2,7 @@
 -- Accepts the ox_lib shape ({ title, description, type, duration, position, icon, id })
 -- and the ESX / QB shape (message, type, duration).
 
-CNotify = CNotify or {}
+CUI = CUI or {}
 
 local TYPES = { success = true, error = true, warning = true, info = true, primary = true }
 local ALIASES = {
@@ -29,20 +29,20 @@ local function text(v)
     return v
 end
 
-function CNotify.Type(t)
+function CUI.Type(t)
     t = type(t) == 'string' and t:lower() or nil
     t = ALIASES[t] or t
     return TYPES[t] and t or 'info'
 end
 
-function CNotify.Position(p, fallback)
+function CUI.Position(p, fallback)
     p = type(p) == 'string' and p:lower() or nil
     p = POSITION_ALIASES[p] or p
     if POSITIONS[p] then return p end
     return fallback or 'top-right'
 end
 
-function CNotify.Duration(d, fallback)
+function CUI.Duration(d, fallback)
     d = tonumber(d) or fallback or 5000
     if d < 1000 then d = 1000 end
     if d > 60000 then d = 60000 end
@@ -50,7 +50,7 @@ function CNotify.Duration(d, fallback)
 end
 
 --- Normalise a notify call. Returns the table the NUI receives.
-function CNotify.Build(a, b, c, d, defaults)
+function CUI.Build(a, b, c, d, defaults)
     defaults = defaults or {}
     local data
     if type(a) == 'table' then
@@ -68,9 +68,9 @@ function CNotify.Build(a, b, c, d, defaults)
         id = text(data.id),
         title = text(data.title),
         message = text(data.description or data.message or data.text),
-        type = CNotify.Type(data.type),
-        duration = CNotify.Duration(data.duration or data.length or data.time, defaults.duration),
-        position = CNotify.Position(data.position, defaults.position),
+        type = CUI.Type(data.type),
+        duration = CUI.Duration(data.duration or data.length or data.time, defaults.duration),
+        position = CUI.Position(data.position, defaults.position),
         icon = type(data.icon) == 'string' and data.icon:sub(1, 32) or nil,
         color = type(data.iconColor or data.color) == 'string' and (data.iconColor or data.color):sub(1, 32) or nil,
     }
@@ -79,7 +79,7 @@ function CNotify.Build(a, b, c, d, defaults)
 end
 
 --- "[E] - Open door" -> key "E", text "Open door". Plain text keeps key = nil.
-function CNotify.SplitKey(s)
+function CUI.SplitKey(s)
     s = text(s) or ''
     local key, rest = s:match('^%s*%[([^%]]+)%]%s*(.*)$')
     if key and #key <= 12 then
@@ -90,4 +90,4 @@ function CNotify.SplitKey(s)
     return nil, s
 end
 
-return CNotify
+return CUI

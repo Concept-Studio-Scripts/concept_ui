@@ -1,0 +1,180 @@
+// Pure helpers shared by the components and the tests (no DOM here).
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.CNCore = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  const TYPES = ["success", "error", "warning", "info", "primary"];
+  const ALIASES = { inform: "info", information: "info", danger: "error", fail: "error", warn: "warning" };
+  const POSITIONS = [
+    "top-right", "top-left", "top", "bottom-right", "bottom-left", "bottom", "center-right", "center-left",
+  ];
+  const TEXTUI_POSITIONS = ["left-center", "right-center", "top", "bottom"];
+
+  function type(t) {
+    t = typeof t === "string" ? t.toLowerCase() : "";
+    t = ALIASES[t] || t;
+    return TYPES.includes(t) ? t : "info";
+  }
+
+  function position(p, fallback) {
+    return POSITIONS.includes(p) ? p : fallback || "top-right";
+  }
+
+  function textuiPosition(p, fallback) {
+    return TEXTUI_POSITIONS.includes(p) ? p : fallback || "left-center";
+  }
+
+  function duration(d) {
+    d = Number(d);
+    if (!Number.isFinite(d)) return 5000;
+    return Math.min(60000, Math.max(1000, Math.round(d)));
+  }
+
+  /** Identity used to merge repeats into one card with a counter. */
+  function stackKey(n) {
+    if (n.id) return "id:" + n.id;
+    return [n.type, n.title || "", n.message || ""].join("|");
+  }
+
+  /** Which side a card slides in from. */
+  function enterOffset(pos) {
+    if (pos.endsWith("left")) return { x: -48, y: 0 };
+    if (pos.endsWith("right")) return { x: 48, y: 0 };
+    if (pos === "top") return { x: 0, y: -24 };
+    return { x: 0, y: 24 };
+  }
+
+  /** "#3ddc84" -> "61, 220, 132"; [61,220,132] works too; anything else -> null. */
+  function rgb(c) {
+    if (Array.isArray(c) && c.length >= 3 && c.slice(0, 3).every((v) => Number.isFinite(Number(v)))) {
+      return c.slice(0, 3).map((v) => Math.max(0, Math.min(255, Math.round(Number(v))))).join(", ");
+    }
+    if (typeof c !== "string") return null;
+    const m = c.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return null;
+    let h = m[1];
+    if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", ");
+  }
+
+  function percent(elapsed, total) {
+    if (!(total > 0)) return 100;
+    return Math.max(0, Math.min(100, Math.floor((elapsed / total) * 100)));
+  }
+
+  // Chat -------------------------------------------------------------------
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /**
+   * GTA / FiveM colour codes: ^0-^9 colour, ^* bold, ^r reset. ^_ ^~ ^= are dropped.
+   * Returns [{ text, color: "0".."9" | null, bold }].
+   */
+  function colorSegments(text) {
+    const out = [];
+    let color = null;
+    let bold = false;
+    let buf = "";
+    const s = String(text ?? "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const next = s[i + 1];
+      if (ch === "^" && next !== undefined && /[0-9*_~=r]/.test(next)) {
+        if (buf) out.push({ text: buf, color, bold });
+        buf = "";
+        if (/[0-9]/.test(next)) color = next;
+        else if (next === "*") bold = true;
+        else if (next === "r") {
+          color = null;
+          bold = false;
+        }
+        i++;
+        continue;
+      }
+      buf += ch;
+    }
+    if (buf) out.push({ text: buf, color, bold });
+    return out;
+  }
+
+  /** Colour codes to safe HTML (text escaped). */
+  function colorHtml(text) {
+    return colorSegments(text)
+      .map((seg) => {
+        const t = escapeHtml(seg.text);
+        if (seg.color === null && !seg.bold) return t;
+        const cls = [seg.color !== null ? "c" + seg.color : "", seg.bold ? "b" : ""].filter(Boolean).join(" ");
+        return `<span class="${cls}">${t}</span>`;
+      })
+      .join("");
+  }
+
+  /** Default-chat style template: {0}, {1}… become the escaped, colourised args. The template itself is trusted. */
+  function formatTemplate(tpl, args) {
+    return String(tpl).replace(/\{(\d+)\}/g, (_, i) => colorHtml(args[Number(i)] ?? ""));
+  }
+
+  /** Command suggestions for what is typed. Returns { list, param } where param is the active parameter index. */
+  function matchSuggestions(input, suggestions, max = 6) {
+    const text = String(input || "");
+    if (!text.startsWith("/")) return { list: [], param: -1 };
+    const word = text.split(" ")[0].toLowerCase();
+    const typedArgs = text.split(" ").length - 1;
+    if (typedArgs > 0) {
+      const exact = suggestions.find((s) => s.name.toLowerCase() === word);
+      return exact ? { list: [exact], param: typedArgs - 1 } : { list: [], param: -1 };
+    }
+    const list = suggestions.filter((s) => s.name.toLowerCase().startsWith(word));
+    list.sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
+    return { list: list.slice(0, max), param: -1 };
+  }
+
+  // Skill check ------------------------------------------------------------
+
+  const SKILL_PRESETS = {
+    easy: { areaSize: 50, speedMultiplier: 1 },
+    medium: { areaSize: 40, speedMultiplier: 1.5 },
+    hard: { areaSize: 25, speedMultiplier: 1.75 },
+  };
+
+  /** 'easy' | 'medium' | 'hard' | { areaSize (degrees), speedMultiplier } */
+  function skillDifficulty(d) {
+    if (typeof d === "string" && SKILL_PRESETS[d]) return { ...SKILL_PRESETS[d] };
+    if (d && typeof d === "object") {
+      const area = Number(d.areaSize);
+      const speed = Number(d.speedMultiplier);
+      return {
+        areaSize: Number.isFinite(area) ? Math.min(180, Math.max(8, area)) : 40,
+        speedMultiplier: Number.isFinite(speed) ? Math.min(5, Math.max(0.2, speed)) : 1,
+      };
+    }
+    return { ...SKILL_PRESETS.easy };
+  }
+
+  /** Is the needle (degrees, 0 = top, clockwise) inside the zone? */
+  function skillHit(angle, zoneStart, zoneSize) {
+    return angle >= zoneStart && angle <= zoneStart + zoneSize;
+  }
+
+  /** Zone start that leaves the needle at least a quarter turn to travel. */
+  function skillZoneStart(areaSize, rand) {
+    const min = 100;
+    const max = 360 - areaSize - 15;
+    return Math.round(min + (max - min) * rand);
+  }
+
+  return {
+    TYPES, POSITIONS, type, position, textuiPosition, duration, stackKey, enterOffset, rgb, percent,
+    escapeHtml, colorSegments, colorHtml, formatTemplate, matchSuggestions,
+    skillDifficulty, skillHit, skillZoneStart,
+  };
+});

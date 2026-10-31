@@ -23,10 +23,10 @@ Config.Accent = '#3d8af0'
 
 -- Colours per notification type (hex). Leave primary out to use Config.Accent.
 Config.Colors = {
-    success = '#3ddc84',
-    error   = '#ff5a6a',
-    warning = '#ffb547',
-    info    = '#4aa3ff',
+    success = '#2ecc71',
+    error   = '#eb4052',
+    warning = '#ffbe1e',
+    info    = '#3498ff',
     -- primary = '#a78bfa',
 }
 
@@ -47,11 +47,31 @@ Config.Progress = {
     cancelKeyLabel = 'X',
 }
 
+-- Chat. Replaces FiveM's default chat and uses the same events, so other scripts keep
+-- working. It stays off while the default "chat" resource runs: remove "ensure chat"
+-- from server.cfg to use this one. Set enabled = false if you use another chat script.
+Config.Chat = {
+    enabled = true,
+    key = 't',                       -- players can rebind it in Settings > Key Bindings > FiveM
+    position = 'top-left',           -- top-left or bottom-left
+    fadeSeconds = 9,                 -- messages fade this long after arriving while the chat is closed
+    maxMessages = 100,
+    cooldownMs = 600,                -- per player, between two messages
+    authorColor = { 61, 138, 240 },  -- name tag colour for player messages
+}
+
 -- Every player-facing word lives here.
 Config.Text = {
     cancelled = 'Cancelled',
     cancelHint = 'to cancel',
+    confirm = 'Confirm',
+    cancel = 'Cancel',
+    chatPlaceholder = 'Say something or type / for commands',
+    chatSay = 'SAY',
+    chatCommand = 'CMD',
+    unknownCommand = 'Unknown command',
 }
 
--- /notifytest shows every element. Turn off on a live server.
+-- /uitest notify | prompt | progress | circle | alert | context | skill shows each part.
+-- Turn off on a live server.
 Config.Debug = false

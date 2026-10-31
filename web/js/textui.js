@@ -1,0 +1,55 @@
+// Interaction prompt ("[E] Open door").
+(() => {
+  const C = CNCore;
+  const cfg = CUI.cfg;
+  const { SPRING, EASE_IN } = CUI;
+
+  // Interaction prompt -----------------------------------------------------
+  const tui = document.getElementById("cn-textui");
+  const tuiKey = tui.querySelector(".cn-key");
+  const tuiLabel = tui.querySelector(".cn-label");
+  let tuiToken = 0;
+
+  function textui(msg) {
+    const token = ++tuiToken;
+    if (!msg.show) {
+      if (!tui.classList.contains("open")) return;
+      const side = tui.dataset.pos === "right-center" ? 30 : tui.dataset.pos === "left-center" ? -30 : 0;
+      const a = tui.animate(
+        [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${side}px) scale(.96)` }],
+        { duration: 180, easing: EASE_IN, fill: "forwards" },
+      );
+      a.onfinish = () => {
+        if (token !== tuiToken) return;
+        tui.classList.remove("open");
+        a.cancel();
+      };
+      return;
+    }
+    const wasOpen = tui.classList.contains("open");
+    tui.getAnimations().forEach((a) => a.cancel());
+    tui.dataset.pos = C.textuiPosition(msg.position, cfg.textUIPosition);
+    const rgb = C.rgb(msg.color);
+    if (rgb) tui.style.setProperty("--c", rgb);
+    else tui.style.removeProperty("--c");
+    tuiKey.textContent = msg.key || "";
+    tuiLabel.textContent = msg.text || "";
+    tui.classList.add("open");
+    if (wasOpen) {
+      tuiLabel.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200 });
+      return;
+    }
+    const side = tui.dataset.pos === "right-center" ? 40 : tui.dataset.pos === "left-center" ? -40 : 0;
+    const lift = tui.dataset.pos === "top" ? -16 : tui.dataset.pos === "bottom" ? 16 : 0;
+    tui.animate(
+      [{ opacity: 0, transform: `translate(${side}px, ${lift}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 380, easing: SPRING },
+    );
+    tuiKey.animate(
+      [{ transform: "scale(.5)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }],
+      { duration: 420, delay: 60, easing: "ease-out", fill: "backwards" },
+    );
+  }
+
+  CUI.on("textui", textui);
+})();

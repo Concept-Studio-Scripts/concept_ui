@@ -98,10 +98,10 @@ end
 ---            allowFalling, disable = { move, car, combat, mouse }, anim = { dict, clip, flag } | { scenario },
 ---            prop = { model, bone, pos, rot } | { {...}, {...} } })
 --- Blocks until done. Returns true when it finished, false when cancelled or refused.
-local function Progress(opts)
+local function run(opts, style)
     if active then return false end
     opts = type(opts) == 'table' and opts or {}
-    local duration = CNotify.Duration(opts.duration, 5000)
+    local duration = CUI.Duration(opts.duration, 5000)
     local ped = PlayerPedId()
     if not opts.useWhileDead and IsEntityDead(ped) then return false end
 
@@ -109,8 +109,9 @@ local function Progress(opts)
     local disable = type(opts.disable) == 'table' and opts.disable or {}
     local cancelControl = Config.Progress and Config.Progress.cancelControl or 73
 
-    CNotifySend({
-        action = 'progress', state = 'start',
+    CUISend({
+        action = 'progress', state = 'start', style = style,
+        position = opts.position,
         label = opts.label and tostring(opts.label):sub(1, 120) or '',
         duration = duration,
         canCancel = opts.canCancel == true,
@@ -147,11 +148,14 @@ local function Progress(opts)
     local ok = not active.cancelled
     stopAnim(PlayerPedId(), playing)
     removeProps(props)
-    CNotifySend({ action = 'progress', state = ok and 'done' or 'cancel' })
+    CUISend({ action = 'progress', style = style, state = ok and 'done' or 'cancel' })
     active = nil
     return ok
 end
-exports('Progress', Progress)
+exports('Progress', function(opts) return run(opts, 'bar') end)
+
+--- Same options, round. position = 'middle' (default) or 'bottom'.
+exports('ProgressCircle', function(opts) return run(opts, 'circle') end)
 
 exports('IsProgressActive', function()
     return active ~= nil

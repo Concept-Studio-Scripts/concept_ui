@@ -1,0 +1,137 @@
+/* Skill check ------------------------------------------------------------- */
+
+#cn-skill {
+  --c: var(--cn-accent);
+  position: fixed;
+  left: 50%;
+  top: 62%;
+  width: calc(124px * var(--cn-scale));
+  height: calc(124px * var(--cn-scale));
+  translate: -50% -50%;
+  display: none;
+  z-index: 25;
+}
+#cn-skill.open { display: block; }
+#cn-skill.hit { --c: var(--cn-success); }
+#cn-skill.miss { --c: var(--cn-error); }
+#cn-skill svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+.cn-s-track {
+  fill: var(--cn-bg);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 9;
+}
+.cn-s-zone {
+  fill: none;
+  stroke: rgb(var(--c));
+  stroke-width: 9;
+  transition: stroke 0.12s;
+}
+.cn-s-needle {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.cn-s-needle rect {
+  fill: #fff;
+  stroke: #11131b;
+  stroke-width: 1.2;
+}
+.cn-s-key {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "CN Head", sans-serif;
+  font-size: calc(44px * var(--cn-scale));
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.cn-s-pips {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px * var(--cn-scale));
+  translate: -50% 0;
+  display: flex;
+  gap: 5px;
+}
+.cn-s-pips i {
+  width: calc(16px * var(--cn-scale));
+  height: calc(6px * var(--cn-scale));
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  transform: skewX(-14deg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  transition: background 0.15s;
+}
+.cn-s-pips i.now { background: #fff; }
+.cn-s-pips i.ok { background: rgb(var(--cn-success)); }
+
+/* Circular progress ------------------------------------------------------- */
+
+#cn-circle {
+  --c: var(--cn-accent);
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  z-index: 11;
+}
+#cn-circle[data-pos="middle"] { top: 50%; translate: -50% -50%; }
+#cn-circle[data-pos="bottom"] { bottom: calc(9vh + var(--cn-edge)); }
+#cn-circle.open { display: flex; }
+#cn-circle.done { --c: var(--cn-success); }
+#cn-circle.cancel { --c: var(--cn-error); }
+
+.cn-c-ring {
+  position: relative;
+  width: calc(96px * var(--cn-scale));
+  height: calc(96px * var(--cn-scale));
+}
+.cn-c-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+.cn-c-track {
+  fill: var(--cn-bg);
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 8;
+}
+.cn-c-fill {
+  fill: none;
+  stroke: rgb(var(--c));
+  stroke-width: 8;
+  transition: stroke 0.15s;
+}
+.cn-c-pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "CN Head", sans-serif;
+  font-size: calc(26px * var(--cn-scale));
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--cn-text-shadow);
+}
+.cn-c-label {
+  margin-top: calc(10px * var(--cn-scale));
+  font-family: "CN Head", sans-serif;
+  font-size: calc(21px * var(--cn-scale));
+  text-transform: uppercase;
+  text-shadow: var(--cn-text-shadow);
+}
+.cn-c-hint {
+  margin-top: calc(5px * var(--cn-scale));
+  font-size: calc(13px * var(--cn-scale));
+  font-weight: 600;
+  color: var(--cn-dim);
+  text-shadow: var(--cn-text-shadow);
+}
+.cn-c-hint:empty { display: none; }

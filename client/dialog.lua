@@ -1,0 +1,52 @@
+-- Alert dialog. Same options as ox_lib's alertDialog.
+
+local current = nil -- promise of the open alert
+
+--- Alert({ header, content, centered, cancel, size, labels = { confirm, cancel } })
+--- Blocks. Returns 'confirm' or 'cancel'.
+local function Alert(data)
+    data = type(data) == 'table' and data or {}
+    if current then current:resolve('cancel') end
+    local p = promise.new()
+    current = p
+    CUIFocus('alert', true)
+    CUISend({
+        action = 'alert',
+        show = true,
+        header = data.header and tostring(data.header):sub(1, 120) or nil,
+        content = data.content and tostring(data.content):sub(1, 2000) or nil,
+        centered = data.centered ~= false,
+        cancel = data.cancel ~= false,
+        size = data.size,
+        labels = type(data.labels) == 'table' and {
+            confirm = data.labels.confirm and tostring(data.labels.confirm):sub(1, 40) or nil,
+            cancel = data.labels.cancel and tostring(data.labels.cancel):sub(1, 40) or nil,
+        } or nil,
+    })
+    local result = Citizen.Await(p)
+    if current == p then
+        current = nil
+        CUIUnfocus('alert')
+    end
+    return result
+end
+exports('Alert', Alert)
+
+--- Close the open alert from code. It returns 'cancel'.
+exports('CloseAlert', function()
+    if not current then return end
+    local p = current
+    current = nil
+    CUISend({ action = 'alert', show = false })
+    CUIUnfocus('alert')
+    p:resolve('cancel')
+end)
+
+RegisterNUICallback('alertResult', function(data, cb)
+    cb({})
+    local p = current
+    if not p then return end
+    current = nil
+    CUIUnfocus('alert')
+    p:resolve(data and data.result == 'confirm' and 'confirm' or 'cancel')
+end)
