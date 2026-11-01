@@ -2,7 +2,7 @@
 
 A free UI package for FiveM by Concept Studio: notifications, interaction prompts, progress bars (bar and circle), alert and input dialogs, context, list and radial menus and skill checks, plus a restyled ox_target eye. Flat, game-style design in the Concept Studio look, with three themes, any main colour and an in-game editor (`/editui`). Eight languages.
 
-The chat is a separate resource now, [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat), so concept_ui works next to any chat.
+The chat is a separate resource now, [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) (free, MIT), so concept_ui works next to any chat.
 
 Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
 
