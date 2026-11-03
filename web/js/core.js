@@ -83,14 +83,57 @@
     const own = rgb(t.background);
     const [r, g, b] = own ? own.split(",").map(Number) : look.bg;
     const op = t.opacity > 0 ? Math.max(0.3, Math.min(1, t.opacity)) : look.opacity;
-    const light = (r + g + b) / 3 > 150;
+    // light: dark text reads better on it than white (luminance above 0.179, where both read the same)
+    const light = luminance([r, g, b]) > 0.179;
     const lift = (v) => Math.round(light ? v * 0.95 : v + (255 - v) * 0.07);
     return {
       bg: `rgba(${r}, ${g}, ${b}, ${round2(op)})`,
       bg2: `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${round2(Math.min(1, op + 0.03))})`,
       radius: Number.isFinite(t.radius) ? Math.max(0, Math.min(20, t.radius)) : look.radius,
       light,
+      rgb: [r, g, b],
     };
+  }
+
+  function luminance([r, g, b]) {
+    const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+
+  /** Contrast of two colours, 1 to 21 (4.5 is the usual minimum for text). */
+  function contrast(a, b) {
+    const x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+
+  /** Text on a fill of this colour: white, or near-black when the fill is light (a yellow main colour). */
+  function onColour(colour) {
+    const c = String(colour || "").split(",").map(Number);
+    if (c.length < 3 || c.some((v) => !Number.isFinite(v))) return "255, 255, 255";
+    return luminance(c.slice(0, 3)) > 0.179 ? "17, 19, 27" : "255, 255, 255";
+  }
+
+  /** How opaque secondary text must be on a panel to stay readable (contrast 4.6): 0.66 on most panels,
+   *  more on mid-tones. ink and panel are [r, g, b]. */
+  function dimAlpha(ink, panel) {
+    for (let a = 0.66; a < 1; a += 0.02) {
+      const m = ink.map((v, i) => v * a + panel[i] * (1 - a));
+      if (contrast(m, panel) >= 4.6) return Math.round(a * 100) / 100;
+    }
+    return 1;
+  }
+
+  /** A colour as text on a panel: the same colour, moved toward white (dark panel) or black (light panel)
+   *  just far enough to read (contrast 5.5). "r, g, b" in, "r, g, b" out. A dark blue stays blue, only lighter. */
+  function readableOn(colour, panel) {
+    const c = String(colour || "").split(",").map(Number);
+    if (c.length < 3 || c.some((v) => !Number.isFinite(v))) return colour;
+    const to = luminance(panel) > 0.4 ? 0 : 255;
+    for (let i = 0; i <= 10; i++) {
+      const m = c.slice(0, 3).map((v) => Math.round(v + (to - v) * (i / 10)));
+      if (contrast(m, panel) >= 5.5 || i === 10) return m.join(", "); // (5.5: room for lighter rows and a see-through panel)
+    }
+    return colour;
   }
 
   /** Escaped text with **bold**, *italic*, `code` and line breaks (alert texts from ox_lib use these). */
@@ -151,7 +194,7 @@
   }
 
   return {
-    TYPES, LAYOUT, THEMES, themePanel, type, place, duration, stackKey, enterOffset, rgb, percent,
+    TYPES, LAYOUT, THEMES, themePanel, contrast, readableOn, onColour, dimAlpha, type, place, duration, stackKey, enterOffset, rgb, percent,
     escapeHtml, miniMarkdown,
     skillDifficulty, skillHit, skillZoneStart,
   };

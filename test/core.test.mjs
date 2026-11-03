@@ -139,3 +139,30 @@ test("keydown handlers ignore IME composition", () => {
     assert.equal(guards, handlers, f);
   }
 });
+
+test("every page script parses", () => {
+  const dir = new URL("../web/js/", import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".js"))) {
+    assert.doesNotThrow(() => new Function(readFileSync(new URL(f, dir), "utf8")), f);
+  }
+});
+
+test("text stays readable: ink from the real panel colour, readable main colour, text on fills", () => {
+  assert.equal(C.themePanel({ preset: "default", background: "#f2f2f2" }).light, true);
+  assert.equal(C.themePanel({ preset: "light", background: "#20242c" }).light, false);
+  assert.equal(C.themePanel({ preset: "default", background: "#8a8a8a" }).light, true);
+  const dark = [16, 18, 22], white = [255, 255, 255];
+  for (const panel of [dark, white, [0, 0, 0]]) {
+    for (const accent of ["0, 85, 196", "245, 197, 24", "235, 64, 82", "46, 204, 113"]) {
+      const t = C.readableOn(accent, panel).split(",").map(Number);
+      assert.ok(C.contrast(t, panel) >= 4.5, `${accent} on ${panel}`);
+    }
+  }
+  assert.equal(C.onColour("0, 85, 196"), "255, 255, 255");
+  assert.equal(C.onColour("245, 197, 24"), "17, 19, 27");
+  for (const [ink, panel] of [[[236, 238, 241], dark], [[27, 30, 37], white], [[27, 30, 37], [138, 138, 138]]]) {
+    const a = C.dimAlpha(ink, panel);
+    const m = ink.map((v, i) => v * a + panel[i] * (1 - a));
+    assert.ok(a === 1 || C.contrast(m, panel) >= 4.6, `dim on ${panel}`);
+  }
+});

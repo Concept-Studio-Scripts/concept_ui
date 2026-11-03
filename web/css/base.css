@@ -33,6 +33,13 @@
   --cn-gap: calc(8px * var(--cn-scale));
   /* "ink": the colour of faint lines and fills on panels; "strong": emphasised text on panels */
   --cn-ink: 255, 255, 255;
+  --cn-accent-text: 77, 148, 255; /* set by the page: the main colour, readable on the panel */
+  /* text on a fill of that colour (the page sets them when the colours change): white, dark on light fills */
+  --cn-on-accent: 255, 255, 255;
+  --cn-on-success: 17, 19, 27;
+  --cn-on-error: 255, 255, 255;
+  --cn-on-warning: 17, 19, 27;
+  --cn-on-info: 255, 255, 255;
   --cn-strong: #fff;
   --cn-edge: calc(28px * var(--cn-scale));
 }

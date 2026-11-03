@@ -11,6 +11,7 @@
 - Enter is ignored while a Chinese, Japanese or Korean input method is still composing.
 - Right-to-left text (Arabic, Hebrew) picks its own direction. Long words wrap instead of leaving the box, and long prompt labels end in `…`.
 - The radial menu key name in the FiveM key settings is translated.
+- Text stays readable in every theme and colour: it follows the panel's real brightness (a light panel picked in `/editui` gets dark text, a dark one on the light theme light text), the main colour as text is lightened or darkened until it reads on the panel, text on a light main colour (yellow) turns dark, secondary text gets stronger on mid-grey panels, and placeholders, the required star and the skill check letter read on light panels.
 - A select list in the input dialog grows open and shrinks closed (about 0.2 s) instead of making the dialog jump; its arrow turns at once.
 - One theme for concept_ui and concept_chat: the same presets and values, the `concept_ui:themeChanged` event and `GetSharedTheme` export, listed in docs/THEMES.md.
 - `/cuidemo` now also shows the prompt and a chat step (any chat; concept_chat plays its own demo). Command name and ACE in `Config.Demo`.

@@ -407,7 +407,9 @@ function CUI.ThemePanel(t)
     if h and #h == 3 then h = h:gsub('.', '%0%0') end
     if h and #h == 6 then r, g, b = tonumber(h:sub(1, 2), 16), tonumber(h:sub(3, 4), 16), tonumber(h:sub(5, 6), 16) end
     local op = (t.opacity and t.opacity > 0) and math.max(0.3, math.min(1, t.opacity)) or look.opacity
-    local light = (r + g + b) / 3 > 150
+    -- light: dark text reads better on it than white (luminance above 0.179), as in web/js/core.js
+    local function lin(v) v = v / 255 return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
+    local light = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.179
     local function lift(v) return math.floor((light and v * 0.95 or v + (255 - v) * 0.07) + 0.5) end
     return {
         bg = ('rgba(%d, %d, %d, %g)'):format(r, g, b, round2(op)),

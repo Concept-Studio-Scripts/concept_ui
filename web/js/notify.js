@@ -117,6 +117,8 @@
     const rgb = C.rgb(n.color);
     if (rgb) card.style.setProperty("--c", rgb);
     else card.style.removeProperty("--c");
+    if (rgb) card.style.setProperty("--c-on", C.onColour(rgb));
+    else card.style.removeProperty("--c-on");
     card.querySelector(".cn-icon").innerHTML = CUI.icon(n.icon, n.anim) || CUI.icon(n.type);
     card.querySelector(".cn-timer").hidden = !n.showDuration;
     card.querySelector(".cn-t").textContent = n.title || "";

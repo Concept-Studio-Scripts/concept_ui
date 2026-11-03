@@ -42,6 +42,18 @@
     root.setProperty("--cn-bg", panel.bg);
     root.setProperty("--cn-bg-2", panel.bg2);
     root.setProperty("--cn-radius", `calc(${panel.radius}px * var(--cn-scale))`);
+    // Text follows the panel's real brightness, not the preset's name: a white panel picked in /editui on the
+    // default theme gets dark text, a dark one on the light theme gets light text.
+    doc.dataset.ink = panel.light ? "dark" : "light";
+    // the main colour as text (titles, arrows, outlined buttons) made readable on this panel
+    root.setProperty("--cn-accent-text", C.readableOn(accent || "0, 85, 196", panel.rgb));
+    root.setProperty("--cn-on-accent", C.onColour(accent || "0, 85, 196"));
+    // secondary text: as faint as the panel allows and still readable (a mid-grey panel needs it stronger)
+    const ink = panel.light ? [27, 30, 37] : [236, 238, 241];
+    root.setProperty("--cn-dim", `rgba(${ink.join(", ")}, ${C.dimAlpha(ink, panel.rgb)})`);
+    // the red star of a required field, readable on this panel
+    const error = getComputedStyle(doc).getPropertyValue("--cn-error").trim() || "235, 64, 82";
+    root.setProperty("--cn-error-text", C.readableOn(error, panel.rgb));
   };
   CUI.on("theme", (m) => CUI.applyTheme(m.theme));
 
@@ -58,13 +70,15 @@
     if (m.scale > 0) cfg.baseScale = Math.min(2, Math.max(0.6, m.scale));
     if (C.rgb(m.accent)) cfg.baseAccent = m.accent;
     if (m.fontAwesome !== undefined) CUI.loadFontAwesome(m.fontAwesome !== false);
-    CUI.applyTheme(m.theme || cfg.theme);
     if (m.colors) {
       for (const t of C.TYPES) {
         const rgb = C.rgb(m.colors[t]);
         if (rgb) root.setProperty("--cn-" + t, rgb);
+        if (rgb) root.setProperty("--cn-on-" + t, C.onColour(rgb));
       }
     }
+    // (after the colours: the theme works out readable versions of them)
+    CUI.applyTheme(m.theme || cfg.theme);
   });
 
   window.addEventListener("message", (e) => CUI.emit(e.data));

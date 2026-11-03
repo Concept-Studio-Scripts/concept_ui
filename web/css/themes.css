@@ -6,7 +6,8 @@
 .cn-p-head,
 .cn-p-hint,
 .cn-c-label,
-.cn-c-hint {
+.cn-c-hint,
+.cn-s-key {
   --cn-text: #eceef1;
   --cn-dim: rgba(236, 238, 241, 0.66);
   --cn-strong: #fff;
@@ -61,7 +62,7 @@
 }
 :root[data-theme="midnight"] .cn-m-check.on::after { border-color: rgb(var(--c)); }
 :root[data-theme="midnight"] .cn-x-back,
-:root[data-theme="midnight"] .cn-x-close { background: transparent; color: rgb(var(--c)); }
+:root[data-theme="midnight"] .cn-x-close { background: transparent; color: rgb(var(--cn-accent-text)); }
 
 /* notifications: the icon in the type colour on black, with a bar on the left */
 :root[data-theme="midnight"] .cn-icon {
@@ -74,14 +75,14 @@
 /* keys and buttons: outlined */
 :root[data-theme="midnight"] .cn-key {
   background: #000;
-  color: rgb(var(--cn-accent));
+  color: rgb(var(--cn-accent-text));
   box-shadow: inset 0 0 0 calc(1.5px * var(--cn-scale)) rgb(var(--cn-accent));
 }
 :root[data-theme="midnight"] .cn-label { clip-path: none; margin-left: calc(4px * var(--cn-scale)); }
 :root[data-theme="midnight"] .cn-btn { transform: none; }
 :root[data-theme="midnight"] .cn-btn.solid {
   background: transparent;
-  color: rgb(var(--c));
+  color: rgb(var(--cn-accent-text));
   text-shadow: none;
   box-shadow: inset 0 0 0 calc(1.5px * var(--cn-scale)) rgb(var(--c));
 }
@@ -92,7 +93,7 @@
 :root[data-theme="midnight"] .cn-ed-chip.on,
 :root[data-theme="midnight"] .cn-i-chip.on {
   background: transparent;
-  color: rgb(var(--cn-accent));
+  color: rgb(var(--cn-accent-text));
   box-shadow: inset 0 0 0 1px rgb(var(--cn-accent));
 }
 
@@ -110,10 +111,11 @@
 
 /* light: white panels, soft shadows, round corners, no slants */
 
-:root[data-theme="light"] {
+/* dark text: on any light panel (the light theme, or a light colour picked in /editui) */
+:root[data-ink="dark"] {
   --cn-line: rgba(17, 19, 27, 0.08);
   --cn-text: #1b1e25;
-  --cn-dim: rgba(27, 30, 37, 0.62);
+  --cn-dim: rgba(27, 30, 37, 0.72);
   --cn-ink: 17, 19, 27;
   --cn-strong: #11131b;
   --cn-shadow: 0 calc(8px * var(--cn-scale)) calc(24px * var(--cn-scale)) rgba(10, 14, 25, 0.22), 0 calc(1px * var(--cn-scale)) calc(3px * var(--cn-scale)) rgba(10, 14, 25, 0.12);
@@ -153,7 +155,7 @@
   border-radius: 50%;
   min-width: calc(42px * var(--cn-scale));
   background: rgb(var(--cn-accent));
-  color: #fff;
+  color: rgb(var(--cn-on-accent));
   font-style: normal;
   box-shadow: var(--cn-shadow);
 }
@@ -175,5 +177,5 @@
   letter-spacing: 0.06em;
 }
 :root[data-theme="light"] .cn-r-ring > svg { filter: drop-shadow(0 calc(8px * var(--cn-scale)) calc(16px * var(--cn-scale)) rgba(10, 14, 25, 0.25)); }
-:root[data-theme="light"] .cn-r-item.on { color: #fff; }
+:root[data-theme="light"] .cn-r-item.on { color: rgb(var(--cn-on-accent)); }
 :root[data-theme="light"] .cn-r-center { box-shadow: inset 0 0 0 calc(3px * var(--cn-scale)) rgb(var(--cn-accent)), var(--cn-shadow); }

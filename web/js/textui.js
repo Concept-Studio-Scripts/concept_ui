@@ -32,6 +32,8 @@
     const rgb = C.rgb(msg.color);
     if (rgb) tui.style.setProperty("--c", rgb);
     else tui.style.removeProperty("--c");
+    if (rgb) tui.style.setProperty("--c-on", C.onColour(rgb));
+    else tui.style.removeProperty("--c-on");
     tuiKey.textContent = msg.key || "";
     // ox_lib style: no key but an icon -> the icon sits in the keycap
     tuiKey.classList.toggle("icon", !msg.key && !!msg.icon);

@@ -24,7 +24,7 @@
   border-radius: var(--cn-radius);
   background: rgb(var(--c));
   box-shadow: var(--cn-shadow);
-  color: #fff;
+  color: rgb(var(--cn-on-accent));
 }
 .cn-m-title {
   flex: 1;
@@ -105,7 +105,7 @@
 }
 .cn-m-values span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cn-m-values b { color: var(--cn-dim); font-weight: 600; }
-.cn-m-opt.focus .cn-m-values b { color: rgb(var(--c)); }
+.cn-m-opt.focus .cn-m-values b { color: rgb(var(--cn-accent-text)); }
 
 .cn-m-check {
   flex: none;
@@ -183,7 +183,7 @@
   color: var(--cn-text);
   transition: transform 0.12s;
 }
-.cn-r-item.on { color: #fff; transform: scale(1.08); }
+.cn-r-item.on { color: rgb(var(--cn-on-accent)); transform: scale(1.08); }
 .cn-r-icon {
   display: grid;
   place-items: center;
