@@ -28,7 +28,7 @@ None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected
 ## Install
 
 1. Put the `concept_ui` folder in `resources`.
-2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it) and before the scripts that use it.
+2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it, from its next release) and before the scripts that use it.
 3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
 4. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
 5. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
@@ -263,7 +263,7 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 
 ## Concept Bridge
 
-[Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars, menus and input dialogs when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`, `InputSystem`).
+From the next [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) release, the bridge picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars, menus and input dialogs when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`, `InputSystem`).
 
 ## Switching from ox_lib / ESX / QBCore
 
