@@ -167,13 +167,45 @@
           items.appendChild(it);
         });
       };
+      // The list sits in the dialog's flow, so it opens by growing (and closes by shrinking) instead of
+      // pushing the dialog in one frame. Height for ~0.2 s, then nothing runs.
+      let isOpen = false;
+      let settle = 0; // the timer that tidies up after the animation (a timer, so a page without frames still settles)
       const toggle = (state) => {
-        wrap.classList.toggle("open", state);
-        if (state) { search.value = ""; fill(); if (drop.contains(search)) search.focus(); }
+        if (state === isOpen) return;
+        isOpen = state;
+        clearTimeout(settle);
+        drop.getAnimations().forEach((a) => a.cancel());
+        drop.style.overflow = "hidden";
+        wrap.classList.toggle("up", state); // the arrow turns at once, the list follows
+        const h0 = wrap.classList.contains("open") ? drop.offsetHeight : 0;
+        if (state) {
+          wrap.classList.add("open");
+          search.value = "";
+          fill();
+          if (drop.contains(search)) search.focus({ preventScroll: true });
+          const h = drop.offsetHeight;
+          // (opened again while still closing: grow from where it is)
+          const from = h0 ? { height: h0 + "px", opacity: 1 } : { height: "0px", marginTop: "0px", opacity: 0 };
+          drop.animate([from, { height: h + "px", opacity: 1 }], { duration: 180, easing: CUI.EASE_OUT });
+          items.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 220, easing: CUI.EASE_OUT });
+          settle = setTimeout(() => {
+            [drop, items].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+            drop.style.overflow = "";
+          }, 230);
+        } else {
+          drop.animate([{ height: h0 + "px", opacity: 1 }, { height: "0px", marginTop: "0px", opacity: 0 }], { duration: 130, easing: CUI.EASE_IN, fill: "forwards" });
+          settle = setTimeout(() => {
+            wrap.classList.remove("open");
+            drop.getAnimations().forEach((a) => a.cancel());
+            drop.style.overflow = "";
+          }, 140);
+        }
       };
+      wrap._close = () => toggle(false);
       btn.addEventListener("click", (e) => {
         if (e.target === clear) { picked = -1; paint(); return; }
-        toggle(!wrap.classList.contains("open"));
+        toggle(!isOpen);
       });
       search.addEventListener("input", fill);
       // Enter in the search box picks the first match instead of sending the form
@@ -359,7 +391,7 @@
     if (e.isComposing || e.keyCode === 229) return;
     if (!open || e.key !== "Escape") return;
     const dropOpen = list.querySelector(".cn-i-select.open");
-    if (dropOpen) dropOpen.classList.remove("open");
+    if (dropOpen) dropOpen._close ? dropOpen._close() : dropOpen.classList.remove("open");
     else if (allowCancel) close(null);
   });
 

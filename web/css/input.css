@@ -86,9 +86,9 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   border: solid var(--cn-dim);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
-  transition: transform 0.12s;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.cn-i-select.open .cn-i-pick::after { transform: translateY(3px) rotate(-135deg); }
+.cn-i-select.up .cn-i-pick::after { transform: translateY(3px) rotate(-135deg); }
 .cn-i-pick.empty span { color: rgba(236, 238, 241, 0.35); }
 .cn-i-pick span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cn-i-clear { font-weight: 700; color: var(--cn-dim); padding: 0 4px; }

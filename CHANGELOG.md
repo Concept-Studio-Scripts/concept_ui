@@ -11,6 +11,7 @@
 - Enter is ignored while a Chinese, Japanese or Korean input method is still composing.
 - Right-to-left text (Arabic, Hebrew) picks its own direction. Long words wrap instead of leaving the box, and long prompt labels end in `…`.
 - The radial menu key name in the FiveM key settings is translated.
+- A select list in the input dialog grows open and shrinks closed (about 0.2 s) instead of making the dialog jump; its arrow turns at once.
 - One theme for concept_ui and concept_chat: the same presets and values, the `concept_ui:themeChanged` event and `GetSharedTheme` export, listed in docs/THEMES.md.
 - `/cuidemo` now also shows the prompt and a chat step (any chat; concept_chat plays its own demo). Command name and ACE in `Config.Demo`.
 - A startup line in the server console (version, framework, chat, ox_lib, concept_hud), a small logger, and debug notes with `Config.Debug`.
