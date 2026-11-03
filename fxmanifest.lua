@@ -4,8 +4,11 @@ lua54 'yes'
 
 name 'concept_ui'
 author 'Concept Studio'
-description 'Notifications, prompts, progress bars, dialogs, input forms, context, list and radial menus, and skill checks. Standalone, works with every framework.'
+description 'Notifications, prompts, progress bars, dialogs, input forms, context, list and radial menus and skill checks, ox_lib compatible. Needs concept_bridge.'
 version '1.0.0'
+repository 'https://github.com/Concept-Studio-Scripts/concept_ui'
+
+dependency 'concept_bridge' -- 1.0.0 or newer
 
 ui_page 'web/index.html'
 

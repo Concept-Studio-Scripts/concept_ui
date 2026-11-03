@@ -55,6 +55,7 @@ local function write(src, data)
         resource = RES,
         version = info.version,
         server = {
+            ['concept_bridge'] = info.bridge,
             framework = info.framework,
             chat = info.chat,
             ['ox_lib'] = info.oxlib,

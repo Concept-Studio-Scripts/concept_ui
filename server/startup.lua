@@ -1,5 +1,5 @@
 -- One line in the server console at start, so a support question can begin with it:
---   [concept_ui] 1.0.0 | framework: qbx_core | chat: concept_chat | ox_lib: 3.39.0 (patched) | concept_hud: yes
+--   [concept_ui] 1.0.0 | bridge: 1.1.1 | framework: qbx_core | chat: concept_chat | ox_lib: 3.39.0 (patched) | concept_hud: yes
 -- With Config.Debug it also says what is missing and what that means.
 
 local RES = GetCurrentResourceName()
@@ -10,15 +10,11 @@ local function version(name)
     return GetResourceMetadata(name, 'version', 0) or '?'
 end
 
-local FRAMEWORKS = { 'ox_core', 'qbx_core', 'qb-core', 'es_extended' }
-
+-- the framework concept_bridge found
 local function framework()
-    local found = {}
-    if started('concept_bridge') then found[#found + 1] = 'concept_bridge' end
-    for _, f in ipairs(FRAMEWORKS) do
-        if started(f) then found[#found + 1] = f break end
-    end
-    return #found > 0 and table.concat(found, ' + ') or 'none (standalone)'
+    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetFrameworkName() end)
+    if ok and type(name) == 'string' and name ~= '' then return name end
+    return 'none (standalone)'
 end
 
 local function chat()
@@ -40,6 +36,7 @@ end
 function CUI.ServerInfo()
     return {
         version = version(RES),
+        bridge = started('concept_bridge') and version('concept_bridge') or 'not running',
         framework = framework(),
         chat = chat(),
         oxlib = oxlib(),
@@ -51,8 +48,9 @@ CreateThread(function()
     -- let the other resources in server.cfg start first
     Wait(2000)
     local hud = started('concept_hud')
-    CUI.Log.always('%s | framework: %s | chat: %s | ox_lib: %s | concept_hud: %s',
-        version(RES), framework(), chat(), oxlib(), hud and 'yes' or 'no')
+    local bridge = started('concept_bridge') and version('concept_bridge') or 'not running'
+    CUI.Log.always('%s | bridge: %s | framework: %s | chat: %s | ox_lib: %s | concept_hud: %s',
+        version(RES), bridge, framework(), chat(), oxlib(), hud and 'yes' or 'no')
 
     if chat() == 'none' then
         CUI.Log.debug('no chat running. That is fine, /cuidemo just skips its chat step.')
