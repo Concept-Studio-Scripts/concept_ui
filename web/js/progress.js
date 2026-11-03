@@ -28,16 +28,22 @@
       }
       const total = C.duration(msg.duration);
       const t0 = performance.now();
+      let shownPct = 0;
       const tick = (now) => {
         if (token !== pToken) return;
         const pct = C.percent(now - t0, total);
         pFill.style.transform = `translateX(${((now - t0) / total) * 100 - 100}%)`;
-        pPct.textContent = pct + "%";
+        // the text only when the number changes: rewriting it every frame re-lays the bar out 60 times a second
+        if (pct !== shownPct) {
+          shownPct = pct;
+          pPct.textContent = pct + "%";
+        }
         if (now - t0 < total) pRun = requestAnimationFrame(tick);
       };
       cancelAnimationFrame(pRun);
       pFill.style.transform = "translateX(-100%)";
       pPct.textContent = "0%";
+      shownPct = 0;
       pRun = requestAnimationFrame(tick);
       prog.animate(
         [{ opacity: 0, transform: "translateY(18px) scale(.97)" }, { opacity: 1, transform: "none" }],
