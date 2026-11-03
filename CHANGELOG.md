@@ -6,6 +6,8 @@
 
 ### Added
 
+- concept_bridge 1.0.0 or newer is required (`dependency 'concept_bridge'`). The framework name comes from the bridge; concept_ui has no framework code of its own. The startup line and the `/cstest` report show the bridge version.
+- The README in eight languages (`docs/README.<lang>.md`). The zip now has `docs/`.
 - `/cuitest` and `/cstest`: one command tests every part in game with captions and yes / no questions, checks exports, ox_lib return values, focus and props, sweeps themes, sizes, languages and unicode, measures frame times, and writes `selftest_results.md` and `.json`. `/cstest` runs concept_chat's test too. Settings in `Config.Selftest`; docs/TEST_MATRIX.md is now four steps.
 - Text limits count characters, not bytes. Long text is cut on a character boundary, so accents, Cyrillic or emoji never end in a broken `�` (`CUI.Cut`, `CUI.Len`).
 - Enter is ignored while a Chinese, Japanese or Korean input method is still composing.
@@ -29,5 +31,5 @@
 - Eight languages: English, Hungarian, German, French, Spanish, Italian, Polish and Portuguese.
 - `cui_oxlib install`, which hands ox_lib's UI to concept_ui on any ox_lib version, with an optional automatic patch after ox_lib updates.
 - A matching ox_target eye in `extras/ox_target` that follows the theme.
-- Concept HUD and Concept Bridge support. Neither is required.
+- Concept HUD support (optional).
 - `/cuidemo`, which plays every part once.

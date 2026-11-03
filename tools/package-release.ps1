@@ -1,5 +1,6 @@
 # Builds the release zip: dist/concept_ui-<version>.zip with one concept_ui/ folder inside.
-# Only what a server needs goes in (no tests, CI, docs or tools). Run from anywhere:
+# Only what a server needs goes in, plus the docs for server owners. Tests, CI, tools and
+# files only meant for us (forum post, release notes, checklists) stay out. Run from anywhere:
 #   powershell -ExecutionPolicy Bypass -File tools/package-release.ps1
 # Works on Windows PowerShell 5.1 and PowerShell 7.
 
@@ -11,20 +12,25 @@ $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content -Raw (Join-Path $root 'fxmanifest.lua')
 if ($manifest -notmatch "(?m)^version\s+'([^']+)'") { throw 'No version in fxmanifest.lua' }
 $version = $Matches[1]
+if ($manifest -notmatch "(?m)^dependency\s+'concept_bridge'") { throw "fxmanifest.lua does not declare dependency 'concept_bridge'" }
 
 # What goes in: files and whole folders, relative to the resource root.
 $include = @(
     'fxmanifest.lua', 'config.lua', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md',
-    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types'
+    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types', 'docs'
 )
 # Never in the zip, even if it sits in an included folder.
-$forbidden = @('theme.json', '.git', 'node_modules', 'test', '.github', 'docs', 'tools', 'dist')
+$forbidden = @('theme.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
+# Files in docs/ that are only for us.
+$devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md')
+$langs = 'hu', 'de', 'es', 'fr', 'it', 'pl', 'pt'
 
 $files = foreach ($item in $include) {
     $path = Join-Path $root $item
     if (-not (Test-Path $path)) { throw "Missing: $item" }
     if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
 }
+$files = $files | Where-Object { -not ($_.Directory.Name -eq 'docs' -and $devDocs -contains $_.Name) }
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
@@ -49,8 +55,12 @@ try {
 $check = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
     $names = $check.Entries | ForEach-Object { $_.FullName }
-    foreach ($need in 'concept_ui/fxmanifest.lua', 'concept_ui/config.lua', 'concept_ui/web/index.html', 'concept_ui/LICENSE', 'concept_ui/client/nui.lua', 'concept_ui/server/oxlib.lua') {
-        if ($names -notcontains $need) { throw "Missing in the zip: $need" }
+    $need = @('fxmanifest.lua', 'config.lua', 'web/index.html', 'client/nui.lua', 'server/oxlib.lua', 'docs/API.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'README.md', 'CHANGELOG.md', 'locales/en.lua') + ($langs | ForEach-Object { "docs/README.$_.md"; "locales/$_.lua" })
+    foreach ($n in $need) {
+        if ($names -notcontains "concept_ui/$n") { throw "Missing in the zip: $n" }
+    }
+    foreach ($d in $devDocs) {
+        if ($names -contains "concept_ui/docs/$d") { throw "Dev file in the zip: docs/$d" }
     }
     if ($names | Where-Object { $_ -match '\\' }) { throw 'Backslash in a zip path' }
     $kb = [math]::Round((Get-Item $zipPath).Length / 1KB)

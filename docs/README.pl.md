@@ -1,0 +1,62 @@
+# Concept UI (`concept_ui`), instrukcja po polsku
+
+[English README](../README.md) | Opis API jest tylko po angielsku: [API.md](API.md)
+
+Darmowy pakiet UI do FiveM od Concept Studio: powiadomienia, podpowiedź interakcji `[E]`, pasek postępu (pasek i koło), okna alertu i wprowadzania danych, menu context, list i radial, skill check oraz przerobione oko ox_target. Trzy motywy, dowolny kolor główny, edytor w grze (`/editui`) i osiem języków. Wywołania przyjmują te same opcje co ox_lib, więc przejście to zwykle tylko zmiana nazwy.
+
+Czat to osobny zasób: [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat). concept_ui działa z każdym czatem.
+
+## Wymagania
+
+- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) w wersji 1.0.0 lub nowszej, uruchomiony przed concept_ui. Manifest podaje go jako zależność, więc bez niego concept_ui się nie uruchomi.
+- Czego potrzebuje bridge: artifacts serwera 6116 lub nowsze, OneSync, ox_lib i oxmysql (od bridge 1.1.0).
+- Framework nie jest wymagany. ox_core, Qbox, QBCore i ESX działają przez bridge, serwer bez frameworka też.
+- Opcjonalne, wykrywane same: ox_target, concept_hud, concept_chat.
+
+## Instalacja
+
+1. Zainstaluj concept_bridge i jego zależności.
+2. Wgraj folder `concept_ui` do `resources`. Nazwa folderu zostaje `concept_ui`.
+3. Kolejność w `server.cfg`:
+
+   ```cfg
+   ensure oxmysql
+   ensure ox_lib
+   # tutaj framework i ekwipunek
+   ensure concept_bridge
+   ensure concept_ui
+   # tutaj skrypty, które używają concept_ui
+   add_ace group.admin concept_ui.edit allow
+   ```
+
+4. Raz wpisz w konsoli serwera `cui_oxlib install` i zrestartuj serwer. Wtedy skrypty ox_lib (ox_inventory, ox_doorlock, ...) też używają tego UI.
+5. Z ox_target możesz skopiować `extras/ox_target/web` w miejsce `ox_target/web` (najpierw zrób kopię oryginału).
+6. W grze: `/cuidemo` pokazuje każdą część raz, `/cstest` testuje wszystko i zapisuje `selftest_results.md`.
+
+## Konfiguracja
+
+Na początku `config.lua` jest to, co zmienia większość serwerów: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Accent` (kolor główny), `Config.Theme` (default, midnight, light), `Config.Scale` i `Config.Debug`. Niżej: układ, układ z HUD-em, uprawnienie do edytora, dźwięki, czas i liczba powiadomień, komenda demo i opcje łatki ox_lib.
+
+`/editui` zmienia wygląd z podglądem na żywo. Gracz zapisuje swój, admin (`concept_ui.edit`) także jeden dla wszystkich. Zapisany `theme.json` ma pierwszeństwo przed `config.lua`.
+
+## Concept Bridge
+
+Bridge mówi concept_ui, jaki framework działa (widać to w linii startowej i w raporcie `/cstest`), dlatego concept_ui nie ma własnego kodu frameworka. `dependency` w FiveM nie sprawdza wersji, więc starszy bridge nie zostanie wykryty przy starcie: użyj 1.0.0 lub nowszej. Od następnego wydania bridge sam wybierze concept_ui do powiadomień, help textu, paska postępu, menu i okien wprowadzania.
+
+## Kompatybilność
+
+ox_core, Qbox, QBCore, ESX i serwery bez frameworka, przez bridge. Wywołania ox_lib: `cui_oxlib install`, na każdej wersji ox_lib. Format powiadomień ESX i QBCore: `exports.concept_ui:Notify(msg, type, ms)`. Szczegóły: [OX_LIB_COVERAGE.md](OX_LIB_COVERAGE.md).
+
+## FAQ i rozwiązywanie problemów
+
+- concept_ui się nie uruchamia, a konsola pisze `Could not find dependency concept_bridge`: brakuje bridge, jego folder ma inną nazwę albo zatrzymał się z błędem. Nazwij folder `concept_bridge`, daj `ensure concept_bridge` nad `ensure concept_ui` i sprawdź błędy samego bridge (często brakuje ox_lib, oxmysql albo OneSync).
+- Linia startowa pokazuje `framework: none`: bridge nie znalazł frameworka. Na serwerze bez frameworka to normalne, w innym razie uruchom framework przed bridge.
+- Skrypty ox nadal mają wygląd ox_lib: `cui_oxlib install` i restart. Po aktualizacji ox_lib jeszcze raz albo `Config.OxLibAutoPatch = true`.
+- `/cuidemo` mówi, że nie masz dostępu: `add_ace group.admin concept_ui.edit allow` i bycie w tej grupie, albo `Config.Demo.permission = false`.
+- Ikony to kwadraty: Font Awesome ładuje się z jsDelivr. Jeśli jest zablokowany, `Config.FontAwesome = false`.
+- Po zmianie `config.lua` nic się nie zmienia: wygrywa zapisany `theme.json`. W konsoli serwera `editui reset`.
+- Skrypt zgłasza `No such export` dla concept_ui: startuje przed concept_ui. Przesuń go niżej w `server.cfg`.
+
+## Wsparcie i licencja
+
+Wsparcie: [Discord](https://discord.com/invite/HPTZzHHwe6). Więcej skryptów: [store.conceptstudio.store](https://store.conceptstudio.store). Kod: MIT. Czcionki: SIL OFL 1.1. Szczegóły w `THIRD_PARTY_LICENSES.md`.

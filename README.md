@@ -4,35 +4,45 @@ A free UI package for FiveM by Concept Studio: notifications, interaction prompt
 
 The chat is a separate resource now, [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) (free, MIT), so concept_ui works next to any chat.
 
-Standalone: no framework, no ox_lib, no database. Works on ESX, QBCore, Qbox, ox_core and standalone servers. The calls take the same options as ox_lib, so switching is mostly a rename.
+Needs [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) (free, 1.0.0 or newer), which connects it to ox_core, Qbox, QBCore and ESX. The calls take the same options as ox_lib, so switching is mostly a rename.
+
+Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.md), [Español](docs/README.es.md), [Français](docs/README.fr.md), [Italiano](docs/README.it.md), [Polski](docs/README.pl.md), [Português](docs/README.pt.md). The API reference is in English only.
 
 ## Quick start
 
-1. Put the `concept_ui` folder in `resources`.
-2. Add it to `server.cfg` before the scripts that use it:
+1. Install [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) first (it needs ox_lib and oxmysql).
+2. Put the `concept_ui` folder in `resources` and add it to `server.cfg` after the bridge and before the scripts that use it:
 
    ```cfg
+   ensure oxmysql
+   ensure ox_lib
+   # your framework and inventory here
+   ensure concept_bridge
    ensure concept_ui
    add_ace group.admin concept_ui.edit allow
    ```
 
-3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart the server.
+3. Run `cui_oxlib install` once in the server console and restart the server.
 4. Join and type `/cuidemo` to see every part once.
    To test everything, type `/cstest` and follow [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
 5. Chat: concept_ui has none of its own and works next to any chat. For the matching one, use [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) in place of `ensure chat`; it takes the same theme on its own.
 
 ## Requirements
 
-None. FiveM server artifacts with Lua 5.4 (any recent build). Optional, detected on their own: ox_lib, ox_target, concept_hud, concept_bridge. Font Awesome icons load from jsDelivr (`Config.FontAwesome`).
+- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer, started before concept_ui. The manifest lists it as a dependency, so concept_ui does not start without it.
+- What the bridge needs: server artifacts 6116 or newer, OneSync, ox_lib and oxmysql (bridge 1.1.0 and newer).
+- A framework is optional: ox_core, Qbox, QBCore and ESX are found through the bridge, and a server without one works too.
+- Optional, detected on their own: ox_target, concept_hud, concept_chat. Font Awesome icons load from jsDelivr (`Config.FontAwesome`).
 
 ## Install
 
-1. Put the `concept_ui` folder in `resources`.
-2. Add `ensure concept_ui` to `server.cfg`, before `concept_bridge` (so the bridge can pick it, from its next release) and before the scripts that use it.
-3. On an ox_lib server, run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
-4. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
-5. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
-6. To see everything once, run `/cuidemo` in game. It needs the ACE in `Config.Demo.permission` (`concept_ui.edit` by default), or `Config.Debug = true`.
+1. Install concept_bridge and the resources it needs (see Requirements).
+2. Put the `concept_ui` folder in `resources`. Keep the folder name `concept_ui`.
+3. Add `ensure concept_ui` to `server.cfg` after `ensure concept_bridge` and before the scripts that use it.
+4. Run `cui_oxlib install` once in the server console and restart, so ox scripts (ox_inventory, ox_doorlock, ...) use this UI too. See [Every ox_lib script at once](#every-ox_lib-script-at-once).
+5. If you use ox_target, you can copy `extras/ox_target/web` over `ox_target/web` for the matching eye. See [ox_target](#ox_target).
+6. `/editui` opens the theme editor in game. Players can save a look for themselves; to save one for everyone, give admins `add_ace group.admin concept_ui.edit allow`.
+7. To see everything once, run `/cuidemo` in game. It needs the ACE in `Config.Demo.permission` (`concept_ui.edit` by default), or `Config.Debug = true`.
 
 ## Notifications
 
@@ -263,7 +273,11 @@ With `Config.FollowHud = true`, the passive parts also hide whenever the HUD is 
 
 ## Concept Bridge
 
-From the next [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) release, the bridge picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars, menus and input dialogs when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`, `InputSystem`).
+concept_ui needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. The bridge tells concept_ui which framework runs (shown in the startup line and the `/cstest` report), so concept_ui itself has no framework code.
+
+FiveM cannot check versions in `dependency`, so an older bridge is not caught at start. Use 1.0.0 or newer.
+
+From the next bridge release, the bridge picks `concept_ui` automatically for notifications, help text (`[E]` prompts), progress bars, menus and input dialogs when it is running, so every script that goes through the bridge uses this UI with no changes. To keep another UI for one of them, set its choice in the bridge's settings (`Notify`, `HelpText`, `ProgressBarSystem`, `MenuSystem`, `InputSystem`).
 
 ## Switching from ox_lib / ESX / QBCore
 
@@ -307,13 +321,15 @@ An ox_lib update replaces its files, so run `cui_oxlib install` again after upda
 At start the server console gets one line with the version and what concept_ui found:
 
 ```
-[concept_ui] 1.0.0 | framework: qbx_core | chat: concept_chat | ox_lib: 3.39.0 (patched) | concept_hud: yes
+[concept_ui] 1.0.0 | bridge: 1.1.1 | framework: qbx_core | chat: concept_chat | ox_lib: 3.39.0 (patched) | concept_hud: yes
 ```
 
 Real problems (a menu id that does not exist, a callback that errors) always print as a yellow or red line. `Config.Debug = true` adds a few notes about missing optional resources and the `/uitest` command. With it off, nothing else is printed.
 
 ## Troubleshooting
 
+- concept_ui does not start and the console says it could not find dependency concept_bridge: the bridge is missing, has another folder name, or failed to start. Name the folder `concept_bridge`, put `ensure concept_bridge` above `ensure concept_ui` and check the bridge's own errors (often ox_lib, oxmysql or OneSync missing).
+- The startup line says `framework: none`: the bridge found no framework. That is fine on a standalone server; otherwise start the framework before the bridge.
 - ox scripts still show ox_lib's look: run `cui_oxlib install` in the server console and restart. After an ox_lib update run it again, or set `Config.OxLibAutoPatch = true`.
 - `/cuidemo` says no access: add `add_ace group.admin concept_ui.edit allow` to `server.cfg` and make sure you are in that group, or set `Config.Demo.permission = false`.
 - Notifications sit under the HUD: set `Config.Layout.notify` to another corner. With concept_hud the `Config.HudLayout` entries win.
@@ -370,7 +386,7 @@ The UI also runs in a normal browser: serve the `web` folder with any local web 
 
 ## Release
 
-`tools/package-release.ps1` builds `dist/concept_ui-<version>.zip` (version from `fxmanifest.lua`) with one `concept_ui/` folder: the resource, `extras/`, the licences, README and CHANGELOG. Tests, CI, docs and tools stay out, and the script checks the zip before it finishes.
+`tools/package-release.ps1` builds `dist/concept_ui-<version>.zip` (version from `fxmanifest.lua`) with one `concept_ui/` folder: the resource, `extras/`, `locales/`, the licences, README, CHANGELOG and the translated docs in `docs/`. Tests, CI, tools and files only meant for us (forum post, release notes) stay out, and the script checks the zip before it finishes.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/package-release.ps1
