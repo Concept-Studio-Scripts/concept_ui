@@ -17,7 +17,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 - [x] `dependency 'concept_bridge'` in fxmanifest.lua; the package script refuses to build without it.
 - [x] README in English, plus docs/README.hu/de/es/fr/it/pl/pt.md with the same install steps.
 - [x] CHANGELOG 1.0.0 lists the bridge requirement.
-- [x] `pwsh tools/package-release.ps1` builds `dist/concept_ui-1.0.0.zip` and checks it: LICENSE, THIRD_PARTY_LICENSES.md, README, CHANGELOG, every language file and README, no dev files (tests, tools, .git, dev docs).
+- [x] `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` builds `dist/concept_ui-1.0.0.zip` and checks it: LICENSE, THIRD_PARTY_LICENSES.md, README, CHANGELOG, every language file and README, no dev files (tests, tools, .git, dev docs).
 - [x] Lua syntax, Lua specs and the JavaScript tests pass.
 
 ## Before you publish (Kristof)
@@ -35,7 +35,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 
 - [ ] Set the date in CHANGELOG.md (`## 1.0.0 (YYYY-MM-DD)`).
 - [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #2 (feature/release-1.0.0), #7, #8, #9, #10, #11, #12, #13 (cleanup/simplify), then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
-- [ ] On `main`, run `pwsh tools/package-release.ps1` once more and check the zip name and version.
+- [ ] On `main`, run `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` once more and check the zip name and version.
 - [ ] Make the repository public (Settings, General, Danger Zone, Change visibility).
 - [ ] Set the description and topics from the top of this file (the gear next to About on the repo page).
 - [ ] Create the GitHub release: tag `v1.0.0` on `main`, title `Concept UI 1.0.0`, text from the 1.0.0 part of CHANGELOG.md, attach `dist/concept_ui-1.0.0.zip`.
