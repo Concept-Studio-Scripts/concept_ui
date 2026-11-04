@@ -11,7 +11,7 @@ local function SkillCheck(difficulty, inputs)
     local keys = {}
     if type(inputs) == 'table' then
         for i = 1, math.min(#inputs, 10) do
-            local k = tostring(inputs[i]):sub(1, 1):lower()
+            local k = CUI.Cut(inputs[i], 1):lower()
             if k:match('%w') then keys[#keys + 1] = k end
         end
     end

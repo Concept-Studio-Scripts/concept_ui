@@ -8,9 +8,35 @@
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 |
 | Syne | Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface) | SIL OFL 1.1 |
 
-## ox_lib drop-in (extras/ox_lib)
+The ox_target page (`extras/ox_target/web/fonts`) carries copies of the Barlow files under the same license.
 
-The files in `extras/ox_lib/resource` are modified copies of [ox_lib](https://github.com/overextended/ox_lib) (Copyright © 2025 Linden and contributors), licensed under LGPL-3.0 or later. The license text is in `extras/ox_lib/LICENSE`. They are not loaded by concept_ui and are not covered by its MIT license.
+## ox_target page (extras/ox_target)
+
+`extras/ox_target/web` is based on the web page of [ox_target](https://github.com/overextended/ox_target), Copyright (c) 2022 Overextended, MIT License:
+
+```
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Font Awesome Free (loaded at runtime, not bundled)
+
+With `Config.FontAwesome = true` the page loads Font Awesome Free 6.5.2 from jsDelivr. Icons: CC BY 4.0, fonts: SIL OFL 1.1, code: MIT (https://fontawesome.com/license/free).
 
 # SIL Open Font License, Version 1.1
 

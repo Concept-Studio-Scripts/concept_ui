@@ -13,11 +13,65 @@
     if (!tui.classList.contains("open")) tui.dataset.pos = cfg.layout.textui;
     byId("cn-progress").dataset.pos = cfg.layout.progress;
     byId("cn-context").dataset.side = cfg.layout.context;
+    const menu = byId("cn-menu");
+    if (menu && !menu.classList.contains("open")) menu.dataset.pos = cfg.layout.menu;
     byId("cn-skill").dataset.pos = cfg.layout.skill;
-    byId("cn-chat").dataset.pos = cfg.layout.chat;
   }
 
   CUI.on("layout", (m) => applyLayout(m.layout));
+
+  // controller: client/gamepad.lua sends the d-pad, A and B as keys
+  CUI.on("nav", (m) => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(m.key)) {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: m.key }));
+    }
+  });
+
+  // The UI is drawn for 1920x1080. --cn-scale is the chosen size (Config.Scale or /editui) times how big
+  // the screen is next to that, so 1440x900, 4K or 21:9 look alike. The NUI page gets a
+  // resize event when the game resolution changes.
+  // BASE_SIZE: the size at 1080p. SCREEN_CURVE below 1 grows it gently: 1440p ~1.07, 4K ~1.36, 900p ~0.76.
+  const BASE_SIZE = 0.9;
+  const SCREEN_CURVE = 0.6;
+  let userScale = 1;
+  function applyScale() {
+    const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const screen = Math.min(2, Math.max(0.5, BASE_SIZE * Math.pow(ratio, SCREEN_CURVE)));
+    document.documentElement.style.setProperty("--cn-scale", (userScale * screen).toFixed(3));
+  }
+  addEventListener("resize", applyScale);
+  applyScale();
+
+  /** Theme on top of the config look: preset, main colour, panel colour + opacity, corners, size. */
+  CUI.applyTheme = (t) => {
+    t = t || {};
+    cfg.theme = t;
+    const doc = document.documentElement;
+    const root = doc.style;
+    if (t.preset && t.preset !== "default") doc.dataset.theme = t.preset;
+    else delete doc.dataset.theme;
+    const accent = C.rgb(t.accent) || C.rgb(cfg.baseAccent);
+    if (accent) root.setProperty("--cn-accent", accent);
+    userScale = t.scale > 0 ? Math.min(2, Math.max(0.6, t.scale)) : cfg.baseScale || 1;
+    applyScale();
+    const panel = C.themePanel(t);
+    root.setProperty("--cn-bg", panel.bg);
+    root.setProperty("--cn-bg-2", panel.bg2);
+    root.setProperty("--cn-radius", `calc(${panel.radius}px * var(--cn-scale))`);
+    // Text follows the panel's real brightness, not the preset's name: a white panel picked in /editui on the
+    // default theme gets dark text, a dark one on the light theme gets light text.
+    doc.dataset.ink = panel.light ? "dark" : "light";
+    // the main colour as text (titles, arrows, outlined buttons) made readable on this panel
+    root.setProperty("--cn-accent-text", C.readableOn(accent || "0, 85, 196", panel.rgb));
+    root.setProperty("--cn-on-accent", C.onColour(accent || "0, 85, 196"));
+    // secondary text: as faint as the panel allows and still readable (a mid-grey panel needs it stronger)
+    const ink = panel.light ? [27, 30, 37] : [236, 238, 241];
+    root.setProperty("--cn-dim", `rgba(${ink.join(", ")}, ${C.dimAlpha(ink, panel.rgb)})`);
+    // the red star of a required field, readable on this panel
+    const error = getComputedStyle(doc).getPropertyValue("--cn-error").trim() || "235, 64, 82";
+    root.setProperty("--cn-error-text", C.readableOn(error, panel.rgb));
+  };
+  CUI.on("theme", (m) => CUI.applyTheme(m.theme));
 
   // Pause menu, cutscenes, SetHidden: hide the passive parts.
   CUI.on("hidden", (m) => document.body.classList.toggle("cn-hidden", !!m.hidden));
@@ -28,20 +82,19 @@
     applyLayout(m.layout);
     if (m.text) Object.assign(cfg.text, m.text);
     if (m.cancelKey) cfg.cancelKey = String(m.cancelKey);
-    if (m.chat) {
-      if (m.chat.fadeMs > 0) cfg.chat.fadeMs = m.chat.fadeMs;
-      if (m.chat.maxMessages > 0) cfg.chat.maxMessages = Math.min(500, m.chat.maxMessages);
-    }
     const root = document.documentElement.style;
-    if (m.scale > 0) root.setProperty("--cn-scale", String(Math.min(2, Math.max(0.6, m.scale))));
-    const accent = C.rgb(m.accent);
-    if (accent) root.setProperty("--cn-accent", accent);
+    if (m.scale > 0) cfg.baseScale = Math.min(2, Math.max(0.6, m.scale));
+    if (C.rgb(m.accent)) cfg.baseAccent = m.accent;
+    if (m.fontAwesome !== undefined) CUI.loadFontAwesome(m.fontAwesome !== false);
     if (m.colors) {
       for (const t of C.TYPES) {
         const rgb = C.rgb(m.colors[t]);
         if (rgb) root.setProperty("--cn-" + t, rgb);
+        if (rgb) root.setProperty("--cn-on-" + t, C.onColour(rgb));
       }
     }
+    // (after the colours: the theme works out readable versions of them)
+    CUI.applyTheme(m.theme || cfg.theme);
   });
 
   window.addEventListener("message", (e) => CUI.emit(e.data));
@@ -53,8 +106,9 @@
     return;
   }
 
-  // Browser preview (not loaded in game) -------------------------------------
+  // browser preview (not loaded in game)
   document.body.classList.add("cn-demo");
+  CUI.loadFontAwesome(true);
   const emit = (m) => CUI.emit(m);
   const menus = {
     garage: {
@@ -76,8 +130,22 @@
       ],
     },
   };
+  const demoRadial = [
+    { label: "Vehicle", icon: "car", menu: true }, { label: "Emotes", icon: "face-smile" }, { label: "Walk style", icon: "person-walking" },
+    { label: "Show ID", icon: "id-card" }, { label: "Phone", icon: "phone" }, { label: "Property", icon: "house" },
+  ];
+  const demoRadialSub = [{ label: "Engine", icon: "power-off" }, { label: "Doors", icon: "door-open" }, { label: "Trunk", icon: "box-open" }];
   let current = null;
   CUI.demoPost = (name, data) => {
+    if (name === "radialClick") {
+      if (data.index === 1 && !CUI.__radialSub) { CUI.__radialSub = true; emit({ action: "radial", show: true, sub: true, items: demoRadialSub }); }
+      else { CUI.__radialSub = false; emit({ action: "radial", show: false }); emit({ action: "notify", data: { message: "Picked item " + data.index, type: "info" } }); }
+      return;
+    }
+    if (name === "radialBack") { CUI.__radialSub = false; emit({ action: "radial", show: true, items: demoRadial }); return; }
+    if (name === "radialClose") { CUI.__radialSub = false; emit({ action: "radial", show: false }); return; }
+    if (name === "menuSelect" || name === "menuClose") { emit({ action: "menu", show: false }); }
+    if (name === "editorSave" || name === "editorClose") { if (name === "editorClose") CUI.applyTheme({}); return; }
     console.log("[demo] post", name, data);
     if (name === "contextSelect" && current === "garage" && data.index === 1) {
       current = "sultan";
@@ -88,9 +156,6 @@
     } else if (name === "contextBack") {
       current = "garage";
       emit({ action: "context", show: true, ...menus.garage });
-    } else if (name === "chatSubmit" && data.text) {
-      if (data.text.startsWith("/")) emit({ action: "chat", op: "message", msg: { args: ["^1Unknown command: ^r" + data.text] } });
-      else emit({ action: "chat", op: "message", msg: { args: ["Kristóf", data.text], color: [61, 138, 240] } });
     } else if (name === "inputResult") {
       emit({ action: "notify", data: { message: data.values ? "Sent: " + JSON.stringify(data.values) : "Cancelled", type: data.values ? "success" : "error" } });
     } else if (name === "skillResult") {
@@ -126,7 +191,16 @@
       emit({ action: "context", show: true, ...menus.garage });
     },
     Skill: () => emit({ action: "skill", show: true, difficulty: ["easy", "medium", "hard"], inputs: ["w", "a", "s", "d"] }),
-    Chat: () => emit({ action: "chat", op: "open" }),
+    Keys: () => emit({ action: "textui", show: !document.getElementById("cn-textui").classList.contains("open"), key: "E", text: "Open", keys: [{ key: "G", label: "Lock" }, { key: "H", label: "Knock" }] }),
+    Menu: () => emit({ action: "menu", show: true, id: "demo", title: "Clothing", position: cfg.layout.menu, canClose: true, start: 1, options: [
+      { label: "Hat", icon: "hat-cowboy", values: [{ label: "None" }, { label: "Cap" }, { label: "Beanie" }, { label: "Cowboy" }], description: "Left / right to change" },
+      { label: "Glasses", icon: "glasses", values: [{ label: "None" }, { label: "Aviators", description: "Gold frame" }] },
+      { label: "Mask on", icon: "masks-theater", checked: false },
+      { label: "Armour", icon: "shield", progress: 60 },
+      { label: "Save outfit", icon: "floppy-disk" },
+    ] }),
+    Radial: () => emit({ action: "radial", show: true, items: demoRadial }),
+    Editor: () => emit({ action: "editor", show: true, theme: cfg.theme || {}, base: { preset: "default" }, presets: ["default", "midnight", "light"] }),
   };
   const bar = CUI.el("div");
   bar.id = "cn-demo";
@@ -136,15 +210,4 @@
     bar.appendChild(b);
   }
   document.body.appendChild(bar);
-
-  emit({ action: "chat", op: "enabled", enabled: true });
-  emit({ action: "chat", op: "suggestions", list: [
-    { name: "/me", help: "Describe what your character does", params: [{ name: "action", help: "What you do" }] },
-    { name: "/ooc", help: "Out of character message", params: [{ name: "message" }] },
-    { name: "/givecash", help: "Give cash to a player", params: [{ name: "id", help: "Server ID" }, { name: "amount", help: "How much" }] },
-    { name: "/garage", help: "Open your garage" },
-  ] });
-  emit({ action: "chat", op: "message", msg: { args: ["^3SYSTEM", "Welcome to Concept RP. Type ^5/help^r for commands."], color: [255, 181, 71] } });
-  emit({ action: "chat", op: "message", msg: { args: ["Lester", "Got a job for you. Meet me at the warehouse."], color: [167, 139, 250] } });
-  emit({ action: "chat", op: "message", msg: { args: ["^2* Kristóf checks his watch"] } });
 })();
