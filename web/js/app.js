@@ -27,6 +27,17 @@
     }
   });
 
+  // The UI is drawn for 1920x1080. --cn-scale is the chosen size (Config.Scale or /editui) times how big
+  // the screen is next to that, so 1440x900, 4K or 21:9 keep the same proportions. The NUI page gets a
+  // resize event when the game resolution changes.
+  let userScale = 1;
+  function applyScale() {
+    const screen = Math.min(2.5, Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1080)));
+    document.documentElement.style.setProperty("--cn-scale", (userScale * screen).toFixed(3));
+  }
+  addEventListener("resize", applyScale);
+  applyScale();
+
   /** Theme on top of the config look: preset, main colour, panel colour + opacity, corners, size. */
   CUI.applyTheme = (t) => {
     t = t || {};
@@ -37,7 +48,8 @@
     else delete doc.dataset.theme;
     const accent = C.rgb(t.accent) || C.rgb(cfg.baseAccent);
     if (accent) root.setProperty("--cn-accent", accent);
-    root.setProperty("--cn-scale", String(t.scale > 0 ? Math.min(2, Math.max(0.6, t.scale)) : cfg.baseScale || 1));
+    userScale = t.scale > 0 ? Math.min(2, Math.max(0.6, t.scale)) : cfg.baseScale || 1;
+    applyScale();
     const panel = C.themePanel(t);
     root.setProperty("--cn-bg", panel.bg);
     root.setProperty("--cn-bg-2", panel.bg2);
