@@ -51,6 +51,40 @@ A szerver konzolban a `cui_framework install` egy sort tesz a `QBCore.Functions.
 
 ox_core, Qbox, QBCore, ESX és framework nélküli szerverek, a bridge-en át. ox_lib hívások: `cui_oxlib install`, bármelyik ox_lib verzión. ESX és QBCore értesítés formátum: `exports.concept_ui:Notify(msg, type, ms)`. Részletek: [OX_LIB_COVERAGE.md](OX_LIB_COVERAGE.md).
 
+<!-- config-reference -->
+## Beállítások áttekintése
+
+A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletesebben leírják.
+
+| Kulcs | Alapérték | Mit csinál |
+|---|---|---|
+| `Config.Locale` | `'en'` | Nyelv (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Accent` | `'#0055c4'` | Fő szín, a concept_chat is használja |
+| `Config.Theme` | `{ preset = 'default' }` | Kezdő téma: preset, background, opacity, radius |
+| `Config.Scale` | `1.0` | UI méret |
+| `Config.Debug` | `false` | Több konzol sor és /uitest |
+| `Config.Layout` | `see config` | Az egyes elemek helye (notify, textui, progress, circle, context, skill, menu) |
+| `Config.HudLayout` | `see config` | Layout felülírások amíg a concept_hud fut; false = HUD figyelmen kívül |
+| `Config.HideOnPause` | `true` | Elrejtés a szünet menü alatt |
+| `Config.FollowHud` | `true` | Elrejtés amíg a concept_hud blokkolva van |
+| `Config.EditPermission` | `'concept_ui.edit'` | ACE, amivel az /editui-ban mindenkinek menthető kinézet |
+| `Config.PlayerThemes` | `true` | A játékosok saját kinézetet menthetnek; false = /editui csak adminnak |
+| `Config.FontAwesome` | `true` | Font Awesome ikonok (kikapcsolva vagy offline a beépítettek) |
+| `Config.Colors` | `success, error, warning, info` | Szín értesítés típusonként (hex); primary nélkül az Accent |
+| `Config.Duration` | `5000` | Értesítés ideje ms-ban, ha a hívás nem ad meg |
+| `Config.MaxVisible` | `5` | Egyszerre látható értesítések sarkonként |
+| `Config.Stack` | `true` | Ismételt látható értesítés x2 számlálót kap |
+| `Config.Sound` | `enabled, volume, events` | UI hangok: enabled, volume és eseményenként (notify, error, open, close, move, select) |
+| `Config.Progress` | `{ cancelControl = 73, cancelKeyLabel = 'X' }` | A megszakítható progress bar billentyűje és felirata |
+| `Config.Radial` | `{ enabled = true, key = 'z', hold = false }` | Radiál menü be/ki, billentyű, nyomva tartás |
+| `Config.Text` | `{}` | A nyelvi fájl egyes szavainak felülírása |
+| `Config.Demo` | `{ command = 'cuidemo', permission = 'concept_ui.edit' }` | /cuidemo parancs és ACE; false eltávolítja |
+| `Config.Selftest` | `{ enabled = true, command = 'cuitest', combined = 'cstest', permission = 'concept_ui.edit' }` | /cuitest és /cstest önteszt, selftest_results.md/.json fájlt ír |
+| `Config.OxLibAutoPatch` | `false` | A cui_oxlib install automatikusan fut induláskor |
+| `Config.OxLibHint` | `true` | Konzol figyelmeztetés amíg az ox_lib saját UI-t rajzol |
+| `Config.Takeover` | `{ qb = true, esx = true, oxlib = true }` | Mely keretrendszer UI-kat vegye át a cui_framework; false = hagyja |
+<!-- /config-reference -->
+
 ## Gyakori kérdések és hibák
 
 - A concept_ui nem indul, a konzol szerint `Could not find dependency concept_bridge`: hiányzik a bridge, más a mappa neve, vagy hibával állt le. A mappa neve legyen `concept_bridge`, az `ensure concept_bridge` legyen az `ensure concept_ui` felett, és nézd meg a bridge saját hibáit (gyakran hiányzik az ox_lib, az oxmysql vagy a OneSync).

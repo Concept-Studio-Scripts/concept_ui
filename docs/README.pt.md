@@ -51,6 +51,40 @@ O bridge diz ao concept_ui qual framework está rodando (aparece na linha de in�
 
 ox_core, Qbox, QBCore, ESX e servidores sem framework, pelo bridge. Chamadas do ox_lib: `cui_oxlib install`, em qualquer versão do ox_lib. Formato de notificação do ESX e QBCore: `exports.concept_ui:Notify(msg, type, ms)`. Detalhes: [OX_LIB_COVERAGE.md](OX_LIB_COVERAGE.md).
 
+<!-- config-reference -->
+## Referência de configuração
+
+Cada opção do `config.lua`. Os comentários no arquivo explicam com mais detalhe.
+
+| Chave | Padrão | O que faz |
+|---|---|---|
+| `Config.Locale` | `'en'` | Idioma (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Accent` | `'#0055c4'` | Cor principal, também no concept_chat |
+| `Config.Theme` | `{ preset = 'default' }` | Tema inicial: preset, background, opacity, radius |
+| `Config.Scale` | `1.0` | Tamanho da UI |
+| `Config.Debug` | `false` | Mais linhas no console e /uitest |
+| `Config.Layout` | `see config` | Posição de cada parte (notify, textui, progress, circle, context, skill, menu) |
+| `Config.HudLayout` | `see config` | Substitui Layout com o concept_hud ativo; false = ignorar o HUD |
+| `Config.HideOnPause` | `true` | Ocultar no menu de pausa |
+| `Config.FollowHud` | `true` | Ocultar enquanto o concept_hud está bloqueado |
+| `Config.EditPermission` | `'concept_ui.edit'` | ACE que pode salvar o visual para todos no /editui |
+| `Config.PlayerThemes` | `true` | Jogadores salvam o próprio visual; false = /editui só admin |
+| `Config.FontAwesome` | `true` | Carregar ícones Font Awesome (senão os embutidos) |
+| `Config.Colors` | `success, error, warning, info` | Cor por tipo de notificação (hex); sem primary usa Accent |
+| `Config.Duration` | `5000` | Duração em ms se a chamada não informar |
+| `Config.MaxVisible` | `5` | Notificações visíveis ao mesmo tempo por canto |
+| `Config.Stack` | `true` | Uma repetição mostra um contador x2 |
+| `Config.Sound` | `enabled, volume, events` | Sons: enabled, volume e cada evento (notify, error, open, close, move, select) |
+| `Config.Progress` | `{ cancelControl = 73, cancelKeyLabel = 'X' }` | Tecla que cancela a barra de progresso e seu rótulo |
+| `Config.Radial` | `{ enabled = true, key = 'z', hold = false }` | Menu radial on/off, tecla, segurar para abrir |
+| `Config.Text` | `{}` | Trocar palavras do arquivo de idioma |
+| `Config.Demo` | `{ command = 'cuidemo', permission = 'concept_ui.edit' }` | Comando /cuidemo e ACE; false remove |
+| `Config.Selftest` | `{ enabled = true, command = 'cuitest', combined = 'cstest', permission = 'concept_ui.edit' }` | Autoteste /cuitest e /cstest, grava selftest_results.md/.json |
+| `Config.OxLibAutoPatch` | `false` | Executa cui_oxlib install ao iniciar |
+| `Config.OxLibHint` | `true` | Aviso no console enquanto o ox_lib desenha sua UI |
+| `Config.Takeover` | `{ qb = true, esx = true, oxlib = true }` | Quais UIs de framework o cui_framework assume; false = não mexer |
+<!-- /config-reference -->
+
 ## Perguntas frequentes e problemas
 
 - O concept_ui não inicia e o console diz `Could not find dependency concept_bridge`: falta o bridge, a pasta dele tem outro nome ou ele parou com erro. Chame a pasta de `concept_bridge`, ponha `ensure concept_bridge` acima de `ensure concept_ui` e veja os erros do próprio bridge (muitas vezes falta ox_lib, oxmysql ou OneSync).

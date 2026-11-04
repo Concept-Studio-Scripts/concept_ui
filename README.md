@@ -336,6 +336,40 @@ Qbox: qbx_core shows its notifications through ox_lib, so the ox_lib part covers
 
 `config.lua` starts with the settings most servers change: language, main colour, theme, size and `Config.Debug`. Below that: layout and HUD layout, hiding on pause and with the HUD, the editor permission and player themes, Font Awesome, colours per notification type, notification duration, count and `x2` stacking, sounds, the progress cancel key, the radial menu key, single-word text changes, the demo command and the ox_lib patch options.
 
+<!-- config-reference -->
+## Config reference
+
+Every setting in `config.lua`. The comments in the file say the same in more detail.
+
+| Key | Default | What it does |
+|---|---|---|
+| `Config.Locale` | `'en'` | Language (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Accent` | `'#0055c4'` | Main colour, shared with concept_chat |
+| `Config.Theme` | `{ preset = 'default' }` | Starting theme: preset, background, opacity, radius |
+| `Config.Scale` | `1.0` | UI size |
+| `Config.Debug` | `false` | Extra console lines and /uitest |
+| `Config.Layout` | `see config` | Position of each part (notify, textui, progress, circle, context, skill, menu) |
+| `Config.HudLayout` | `see config` | Layout overrides while concept_hud runs; false = ignore the HUD |
+| `Config.HideOnPause` | `true` | Hide while the pause menu is open |
+| `Config.FollowHud` | `true` | Hide while concept_hud is blocked |
+| `Config.EditPermission` | `'concept_ui.edit'` | ACE that may save a look for everyone in /editui |
+| `Config.PlayerThemes` | `true` | Players may save their own look; false = /editui admin only |
+| `Config.FontAwesome` | `true` | Load Font Awesome icons (built-in icons when off or offline) |
+| `Config.Colors` | `success, error, warning, info` | Colour per notification type (hex); primary = Accent if left out |
+| `Config.Duration` | `5000` | Notification time in ms when the call gives none |
+| `Config.MaxVisible` | `5` | Notifications shown at once per corner |
+| `Config.Stack` | `true` | Repeat of a visible notification adds an x2 counter |
+| `Config.Sound` | `enabled, volume, events` | UI sounds: enabled, volume and each event (notify, error, open, close, move, select) |
+| `Config.Progress` | `{ cancelControl = 73, cancelKeyLabel = 'X' }` | Key that cancels a cancellable progress bar and its label |
+| `Config.Radial` | `{ enabled = true, key = 'z', hold = false }` | Radial menu on/off, key, hold to open |
+| `Config.Text` | `{}` | Override single words of the language file |
+| `Config.Demo` | `{ command = 'cuidemo', permission = 'concept_ui.edit' }` | /cuidemo command and its ACE; false removes it |
+| `Config.Selftest` | `{ enabled = true, command = 'cuitest', combined = 'cstest', permission = 'concept_ui.edit' }` | /cuitest and /cstest self-test, writes selftest_results.md/.json |
+| `Config.OxLibAutoPatch` | `false` | Run cui_oxlib install on its own at start |
+| `Config.OxLibHint` | `true` | Console hint while ox_lib still draws its own UI |
+| `Config.Takeover` | `{ qb = true, esx = true, oxlib = true }` | Which framework UIs cui_framework hands over; false = leave alone |
+<!-- /config-reference -->
+
 ## Console and debug
 
 At start the server console gets one line with the version and what concept_ui found:

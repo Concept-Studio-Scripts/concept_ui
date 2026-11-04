@@ -1,4 +1,4 @@
-> Note for Kristof: this is a draft. Rewrite it in your own words before posting, and post it yourself. The Cfx rules allow links to Discord (support only), Tebex, YouTube and the public GitHub repo as the download. Make the repo public and publish the v1.0.0 release with the zip before posting. Delete this note.
+> Note for Kristof: this is a draft. Rewrite it in your own words before posting, and post it yourself. Concept UI is free. The download is the GitHub release zip; the Cfx rules also allow Discord (support only) and YouTube links. The repo stays private until you have tested it and changed the visibility yourself. Delete this note.
 
 # [FREE] Concept UI: notifications, menus, dialogs and more
 
