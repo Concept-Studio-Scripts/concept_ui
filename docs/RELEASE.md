@@ -34,7 +34,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 ## Publishing (Kristof)
 
 - [ ] Set the date in CHANGELOG.md (`## 1.0.0 (YYYY-MM-DD)`).
-- [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #2 (feature/release-1.0.0), #7, #8, #9, #10, #11, #12, #13 (cleanup/simplify), then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
+- [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #2 (feature/release-1.0.0), #7, #8, #9, #10, #11, #12, #13 (cleanup/simplify), then #15 (release/1.0.0-rc) into release/1.0.0, then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
 - [ ] On `main`, run `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` once more and check the zip name and version.
 - [ ] Make the repository public (Settings, General, Danger Zone, Change visibility).
 - [ ] Set the description and topics from the top of this file (the gear next to About on the repo page).
