@@ -28,7 +28,7 @@ local function InputDialog(heading, rows, options)
         action = 'input',
         show = true,
         id = nextId,
-        heading = heading and CUI.Cut(heading, 120) or nil,
+        heading = heading and tostring(heading):sub(1, 120) or nil,
         rows = list,
         allowCancel = o.allowCancel,
         size = o.size,

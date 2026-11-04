@@ -58,7 +58,6 @@
     run = null;
     root.classList.add(ok ? "hit" : "miss");
     if (!ok) {
-      CUI.sfx("error");
       root.animate(
         [{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(7px)" }, { transform: "translateX(0)" }],
         { duration: 320 },
@@ -72,7 +71,6 @@
     if (!run) return;
     if (key !== run.key || !C.skillHit(run.angle, run.start, run.size)) return finish(false);
     pips.children[run.i]?.classList.add("ok");
-    CUI.sfx("select");
     run.i++;
     if (run.i >= run.stages.length) return finish(true);
     cancelAnimationFrame(run.raf);

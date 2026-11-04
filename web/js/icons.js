@@ -1,5 +1,4 @@
-// Small built-in icon set, plus Font Awesome (Config.FontAwesome) for every other name ox scripts use.
-// Without Font Awesome, names ("fa-solid fa-car", "car") are matched to the built-in set by keyword.
+// Small built-in icon set. Font Awesome names ("fa-solid fa-car", "car") are matched by keyword.
 (() => {
   const svg = (paths) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -84,51 +83,11 @@
     primary: ["bell"],
   };
 
-  const FA_URL = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css";
-  let faAsked = false;
-
-  /** Load Font Awesome once. Icons switch to it as soon as its font is ready. */
-  CUI.loadFontAwesome = (on) => {
-    if (!on || faAsked) return;
-    faAsked = true;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = FA_URL;
-    link.onload = () =>
-      document.fonts.load('900 1em "Font Awesome 6 Free"').then((f) => { CUI.faReady = f.length > 0; }).catch(() => {});
-    document.head.appendChild(link);
-  };
-
-  /** "fa-solid fa-car" / "fas fa-car" / "fa-car" / "car" -> Font Awesome classes, or null. */
-  function faClass(name) {
-    const parts = name.split(/\s+/);
-    let style = "fa-solid";
-    let icon = null;
-    for (const p of parts) {
-      if (p === "fab" || p === "fa-brands") style = "fa-brands";
-      else if (p === "far" || p === "fa-regular") style = "fa-regular";
-      else if (p === "fas" || p === "fa-solid" || p === "fa") continue;
-      else if (/^fa-[a-z0-9-]+$/.test(p) && !/^fa-(fw|spin|pulse|beat|fade|bounce|shake|flip|lg|xl|[0-9]+x)$/.test(p)) icon = p;
-      else if (/^[a-z0-9-]+$/.test(p) && !icon) icon = "fa-" + p;
-    }
-    return icon ? `${style} ${icon}` : null;
-  }
-
-  // ox_lib's iconAnimation names -> Font Awesome classes
-  const ANIM = {
-    spin: "fa-spin", spinPulse: "fa-spin-pulse", spinReverse: "fa-spin fa-spin-reverse", pulse: "fa-spin-pulse",
-    beat: "fa-beat", fade: "fa-fade", beatFade: "fa-beat-fade", bounce: "fa-bounce", shake: "fa-shake",
-  };
-
-  /** Icon HTML for a name, or "" when nothing matches. anim: an ox_lib iconAnimation (Font Awesome only). */
-  CUI.icon = (name, anim) => {
+  /** Icon HTML for a name, or "" when nothing matches. */
+  CUI.icon = (name) => {
     if (!name || typeof name !== "string") return "";
-    const n = name.toLowerCase().trim();
+    const n = name.toLowerCase();
     if (ICONS[n]) return ICONS[n];
-    if (CUI.faReady) {
-      const cls = faClass(n);
-      if (cls) return `<i class="cn-fa ${cls}${ANIM[anim] ? " " + ANIM[anim] : ""}"></i>`;
-    }
     for (const [key, words] of Object.entries(WORDS)) {
       if (words.some((w) => n.includes(w))) return ICONS[key];
     }

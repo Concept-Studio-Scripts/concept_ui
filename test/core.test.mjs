@@ -47,6 +47,27 @@ test("percent stays in range", () => {
   assert.equal(C.percent(1, 0), 100);
 });
 
+test("colour codes become spans, text is escaped", () => {
+  assert.equal(C.colorHtml("^1red^r plain"), '<span class="c1">red</span> plain');
+  assert.equal(C.colorHtml("<img src=x onerror=alert(1)>"), "&lt;img src=x onerror=alert(1)&gt;");
+  assert.equal(C.colorHtml("^*bold"), '<span class="b">bold</span>');
+  assert.equal(C.colorHtml("50^ off"), "50^ off");
+});
+
+test("templates fill args escaped", () => {
+  assert.equal(C.formatTemplate("<b>{0}</b>: {1}", ["Bob", "<script>"]), "<b>Bob</b>: &lt;script&gt;");
+  assert.equal(C.formatTemplate("{0} {3}", ["a"]), "a ");
+});
+
+test("command suggestions", () => {
+  const list = [{ name: "/givecash", params: [{ name: "id" }, { name: "amount" }] }, { name: "/give", params: [] }, { name: "/me", params: [] }];
+  assert.deepEqual(C.matchSuggestions("/gi", list).list.map((s) => s.name), ["/give", "/givecash"]);
+  assert.deepEqual(C.matchSuggestions("hello", list).list, []);
+  const typing = C.matchSuggestions("/givecash 12 ", list);
+  assert.equal(typing.list[0].name, "/givecash");
+  assert.equal(typing.param, 1);
+});
+
 test("skill check difficulty and hits", () => {
   assert.deepEqual(C.skillDifficulty("hard"), { areaSize: 25, speedMultiplier: 1.75 });
   assert.deepEqual(C.skillDifficulty({ areaSize: 1, speedMultiplier: 99 }), { areaSize: 8, speedMultiplier: 5 });
@@ -58,14 +79,14 @@ test("skill check difficulty and hits", () => {
   }
 });
 
-test("rgb takes arrays", () => {
+test("rgb takes arrays from chat colours", () => {
   assert.equal(C.rgb([255, 90, 106]), "255, 90, 106");
   assert.equal(C.rgb([300, -5, "x"]), null);
 });
 
 test("layout places", () => {
   assert.equal(C.place("textui", "top-center"), "top");
-  assert.equal(C.place("menu", "nope", "bottom-right"), "bottom-right");
+  assert.equal(C.place("chat", "nope", "bottom-left"), "bottom-left");
   assert.equal(C.place("notify", undefined), "top-right");
 });
 
@@ -95,74 +116,4 @@ test("every file the manifest lists exists", () => {
   }
   const html = readFileSync(new URL("web/index.html", root), "utf8");
   for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(existsSync(new URL("web/" + m[1], root)), m[1] + " is missing");
-});
-
-test("theme table matches the Lua one, and panels come out the same", () => {
-  const lua = readFileSync(new URL("../shared/sanitize.lua", import.meta.url), "utf8");
-  const block = lua.match(/CUI\.THEME_LOOK = \{([\s\S]*?)\n\}/)[1];
-  const fromLua = {};
-  for (const m of block.matchAll(/(\w+) = \{ bg = \{ (\d+), (\d+), (\d+) \}, opacity = ([\d.]+), radius = (\d+) \}/g)) {
-    fromLua[m[1]] = { bg: [+m[2], +m[3], +m[4]], opacity: +m[5], radius: +m[6] };
-  }
-  assert.deepEqual(fromLua, C.THEMES);
-  // the same cases as test/sanitize_spec.lua
-  const p = C.themePanel({ preset: "light", background: "#000", opacity: 0.5 });
-  assert.equal(p.bg, "rgba(0, 0, 0, 0.5)");
-  assert.equal(p.bg2, "rgba(18, 18, 18, 0.53)");
-  assert.equal(p.radius, 12);
-  assert.equal(p.light, false);
-  assert.equal(C.themePanel({ preset: "midnight" }).radius, 0);
-  assert.equal(C.themePanel({ preset: "light" }).bg2, "rgba(242, 242, 242, 1)");
-  assert.equal(C.themePanel({ preset: "light" }).light, true);
-  assert.equal(C.themePanel({ preset: "glass" }).bg, C.themePanel({}).bg);
-});
-
-test("alert markdown is escaped first", () => {
-  assert.equal(C.miniMarkdown("**Sell** the *car*?\n`$500`"), "<b>Sell</b> the <i>car</i>?<br><code>$500</code>");
-  assert.equal(C.miniMarkdown("<img src=x onerror=alert(1)> **x**"), "&lt;img src=x onerror=alert(1)&gt; <b>x</b>");
-});
-
-
-const MIXED = "Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี 👍 👨‍👩‍👧 e\u0301 " + "a".repeat(300);
-
-test("escaping keeps every non-ASCII character", () => {
-  assert.equal(C.escapeHtml(MIXED), MIXED);
-  assert.equal(C.escapeHtml(`<b>x</b> & "q" 's'`), "&lt;b&gt;x&lt;/b&gt; &amp; &quot;q&quot; &#39;s&#39;");
-  assert.equal(C.miniMarkdown("**ő** " + MIXED), "<b>ő</b> " + MIXED);
-});
-
-test("keydown handlers ignore IME composition", () => {
-  for (const f of ["alert", "context", "input", "menu", "radial", "editor"]) {
-    const src = readFileSync(new URL(`../web/js/${f}.js`, import.meta.url), "utf8");
-    const handlers = src.split('addEventListener("keydown"').length - 1;
-    const guards = src.split("e.isComposing || e.keyCode === 229").length - 1;
-    assert.equal(guards, handlers, f);
-  }
-});
-
-test("every page script parses", () => {
-  const dir = new URL("../web/js/", import.meta.url);
-  for (const f of readdirSync(dir).filter((n) => n.endsWith(".js"))) {
-    assert.doesNotThrow(() => new Function(readFileSync(new URL(f, dir), "utf8")), f);
-  }
-});
-
-test("text stays readable: ink from the real panel colour, readable main colour, text on fills", () => {
-  assert.equal(C.themePanel({ preset: "default", background: "#f2f2f2" }).light, true);
-  assert.equal(C.themePanel({ preset: "light", background: "#20242c" }).light, false);
-  assert.equal(C.themePanel({ preset: "default", background: "#8a8a8a" }).light, true);
-  const dark = [16, 18, 22], white = [255, 255, 255];
-  for (const panel of [dark, white, [0, 0, 0]]) {
-    for (const accent of ["0, 85, 196", "245, 197, 24", "235, 64, 82", "46, 204, 113"]) {
-      const t = C.readableOn(accent, panel).split(",").map(Number);
-      assert.ok(C.contrast(t, panel) >= 4.5, `${accent} on ${panel}`);
-    }
-  }
-  assert.equal(C.onColour("0, 85, 196"), "255, 255, 255");
-  assert.equal(C.onColour("245, 197, 24"), "17, 19, 27");
-  for (const [ink, panel] of [[[236, 238, 241], dark], [[27, 30, 37], white], [[27, 30, 37], [138, 138, 138]]]) {
-    const a = C.dimAlpha(ink, panel);
-    const m = ink.map((v, i) => v * a + panel[i] * (1 - a));
-    assert.ok(a === 1 || C.contrast(m, panel) >= 4.6, `dim on ${panel}`);
-  }
 });

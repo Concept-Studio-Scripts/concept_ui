@@ -24,7 +24,6 @@
   }
 
   function setFocus(i) {
-    if (focus !== i && focus >= 0) CUI.sfx("move");
     focus = i;
     [...list.children].forEach((el, j) => el.classList.toggle("focus", j === i));
     list.children[i]?.scrollIntoView({ block: "nearest" });
@@ -69,15 +68,9 @@
         bar.appendChild(f);
         text.appendChild(bar);
       }
-      if ((Array.isArray(o.metadata) && o.metadata.length) || o.image) {
+      if (Array.isArray(o.metadata) && o.metadata.length) {
         const meta = CUI.el("div", "cn-x-meta");
-        if (o.image) {
-          const img = CUI.el("img", "cn-x-img");
-          img.src = o.image;
-          img.alt = "";
-          meta.appendChild(img);
-        }
-        for (const md of o.metadata || []) {
+        for (const md of o.metadata) {
           const line = CUI.el("div");
           if (md.label) line.appendChild(CUI.el("span", null, md.label));
           line.appendChild(CUI.el("b", null, md.value ?? ""));
@@ -106,8 +99,7 @@
 
   function pick(i) {
     if (!menu || !selectable(i)) return;
-    list.children[i].animate([{ transform: "translateX(-6px) scale(.98)", opacity: 0.7 }, { transform: "translateX(-6px)", opacity: 1 }], { duration: 200, easing: CUI.EASE_OUT });
-    CUI.sfx("select");
+    list.children[i].animate([{ filter: "brightness(1.6)" }, { filter: "brightness(1)" }], { duration: 220 });
     CUI.post("contextSelect", { id: menu.id, index: i + 1 });
   }
 
@@ -120,7 +112,6 @@
     if (!m.show) {
       if (!menu) return;
       menu = null;
-      CUI.sfx("close");
       document.body.classList.remove("cn-ctx-right", "cn-ctx-left");
       CUI.popOut(root, () => !menu && root.classList.remove("open"), "translateX(24px)");
       return;
@@ -132,16 +123,12 @@
     // notifications on the same side move aside
     document.body.classList.add(root.dataset.side === "left" ? "cn-ctx-left" : "cn-ctx-right");
     render(m);
-    if (!wasOpen) {
-      CUI.popIn(root, "translateX(32px)");
-      CUI.sfx("open");
-    }
+    if (!wasOpen) CUI.popIn(root, "translateX(32px)");
   }
 
   backBtn.addEventListener("click", back);
   closeBtn.addEventListener("click", () => menu && CUI.post("contextClose", { id: menu.id }));
   window.addEventListener("keydown", (e) => {
-    if (e.isComposing || e.keyCode === 229) return;
     if (!menu || document.getElementById("cn-alert").classList.contains("open")) return;
     if (e.key === "ArrowDown") move(1);
     else if (e.key === "ArrowUp") move(-1);

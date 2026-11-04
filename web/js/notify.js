@@ -4,10 +4,9 @@
   const cfg = CUI.cfg;
   const { SPRING, EASE_IN } = CUI;
 
-  // notifications
+  // Notifications ----------------------------------------------------------
   const stacks = new Map();
   const live = new Map(); // stackKey -> entry
-  const slotEntry = new WeakMap(); // card slot -> entry
 
   function stackFor(pos) {
     let el = stacks.get(pos);
@@ -40,12 +39,9 @@
       duration: C.duration(raw.duration),
       position: C.place("notify", raw.position, cfg.layout.notify),
       icon: raw.icon ? String(raw.icon) : null,
-      anim: raw.anim,
       color: raw.color,
-      showDuration: raw.showDuration !== false,
     };
-    if (!n.title && !n.message) return null;
-    batchSound = batchSound === "error" || n.type === "error" ? "error" : "notify";
+    if (!n.title && !n.message) return;
 
     const key = n.position + "#" + C.stackKey(n);
     const existing = live.get(key);
@@ -60,7 +56,7 @@
         { duration: 260, easing: "ease-out" },
       );
       startTimer(existing);
-      return null;
+      return;
     }
 
     const slot = document.createElement("div");
@@ -77,90 +73,38 @@
       bar: card.querySelector(".cn-timer i"),
       countEl: card.querySelector(".cn-count"),
     };
-    slotEntry.set(slot, entry);
     fill(entry, n);
 
     const stack = stackFor(n.position);
     stack.prepend(slot);
     live.set(key, entry);
-    entry.stack = stack;
-    return entry;
-  }
 
-  // Notifications that arrive together (one script sending ten, a server burst) go in once per frame:
-  // one sound, one layout, and a card that would be pushed out at once is never drawn.
-  const queue = [];
-  let queued = false;
-  let raf = 0;
-  let timer = 0;
-  let batchSound = null;
-
-  function add(raw) {
-    queue.push(raw);
-    if (queued) return;
-    queued = true;
-    raf = requestAnimationFrame(flush);
-    timer = setTimeout(flush, 50); // (a page that draws no frames still shows them)
-  }
-
-  function flush() {
-    cancelAnimationFrame(raf);
-    clearTimeout(timer);
-    queued = false;
-    if (!queue.length) return;
-    batchSound = null;
-    const fresh = [];
-    for (const raw of queue.splice(0, queue.length)) {
-      const entry = notify(raw);
-      if (entry) fresh.push(entry);
-    }
-    if (batchSound) CUI.sfx(batchSound);
-
-    // too many in a corner: the oldest leave; one that came in this batch and is already out goes unseen
-    for (const stack of new Set(fresh.map((e) => e.stack))) {
-      const visible = [...stack.children].filter((x) => !x.dataset.leaving);
-      for (let i = cfg.maxVisible; i < visible.length; i++) {
-        const old = slotEntry.get(visible[i]);
-        if (!old) continue;
-        if (fresh.includes(old)) drop(old);
-        else dismiss(old);
-      }
-    }
-
-    // grow the slots so older cards glide aside, then spring the cards in (all heights read in one go)
-    const shown = fresh.filter((e) => !e.dropped);
-    const heights = shown.map((e) => e.slot.offsetHeight);
-    shown.forEach((entry, i) => {
-      entry.slot.animate([{ height: "0px", overflow: "hidden" }, { height: heights[i] + "px", overflow: "hidden" }], {
-        duration: 240,
-        easing: "cubic-bezier(.2,.8,.2,1)",
-      });
-      const off = C.enterOffset(entry.n.position);
-      entry.card.animate(
-        [
-          { opacity: 0, transform: `translate(${off.x}px, ${off.y}px) scale(.94)` },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 460, easing: SPRING },
-      );
-      // the icon is an SVG or a Font Awesome <i>
-      entry.card.querySelector(".cn-icon > *")?.animate(
-        [{ transform: "scale(.4) rotate(-20deg)", opacity: 0 }, { transform: "none", opacity: 1 }],
-        { duration: 520, delay: 90, easing: SPRING, fill: "backwards" },
-      );
-      startTimer(entry);
+    // grow the slot so older cards glide aside, then spring the card in
+    const h = slot.offsetHeight;
+    slot.animate([{ height: "0px", overflow: "hidden" }, { height: h + "px", overflow: "hidden" }], {
+      duration: 240,
+      easing: "cubic-bezier(.2,.8,.2,1)",
     });
-  }
+    const off = C.enterOffset(n.position);
+    card.animate(
+      [
+        { opacity: 0, transform: `translate(${off.x}px, ${off.y}px) scale(.94)`, filter: "blur(4px)" },
+        { opacity: 1, transform: "none", filter: "blur(0)" },
+      ],
+      { duration: 460, easing: SPRING },
+    );
+    card.querySelector(".cn-icon svg").animate(
+      [{ transform: "scale(.4) rotate(-20deg)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 520, delay: 90, easing: SPRING, fill: "backwards" },
+    );
+    startTimer(entry);
 
-  // a card that never reached the screen: gone at once, no animation
-  function drop(entry) {
-    entry.dropped = true;
-    entry.leaving = true;
-    clearTimeout(entry.timeout);
-    entry.timerAnim?.cancel();
-    if (live.get(entry.key) === entry) live.delete(entry.key);
-    slotEntry.delete(entry.slot);
-    entry.slot.remove();
+    // too many in this corner: the oldest one leaves
+    const visible = [...stack.children].filter((s) => !s.dataset.leaving);
+    for (let i = cfg.maxVisible; i < visible.length; i++) {
+      const old = [...live.values()].find((e) => e.slot === visible[i]);
+      if (old) dismiss(old);
+    }
   }
 
   function fill(entry, n) {
@@ -169,10 +113,7 @@
     const rgb = C.rgb(n.color);
     if (rgb) card.style.setProperty("--c", rgb);
     else card.style.removeProperty("--c");
-    if (rgb) card.style.setProperty("--c-on", C.onColour(rgb));
-    else card.style.removeProperty("--c-on");
-    card.querySelector(".cn-icon").innerHTML = CUI.icon(n.icon, n.anim) || CUI.icon(n.type);
-    card.querySelector(".cn-timer").hidden = !n.showDuration;
+    card.querySelector(".cn-icon").innerHTML = CUI.icon(n.icon) || CUI.icon(n.type);
     card.querySelector(".cn-t").textContent = n.title || "";
     card.querySelector(".cn-msg").textContent = n.message || "";
     card.querySelector(".cn-msg").hidden = !n.message;
@@ -204,12 +145,9 @@
         { duration: 200, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
       );
       entry.slot.style.overflow = "hidden";
-      close.onfinish = () => {
-        slotEntry.delete(entry.slot);
-        entry.slot.remove();
-      };
+      close.onfinish = () => entry.slot.remove();
     };
   }
 
-  CUI.on("notify", (m) => m.data && add(m.data));
+  CUI.on("notify", (m) => m.data && notify(m.data));
 })();

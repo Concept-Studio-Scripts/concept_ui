@@ -7,7 +7,7 @@ window.CUI = (() => {
   const cfg = {
     maxVisible: 5,
     stack: true,
-    layout: { notify: "top-right", textui: "left-center", progress: "bottom", circle: "middle", context: "right", skill: "bottom", menu: "top-left" },
+    layout: { notify: "top-right", textui: "left-center", progress: "bottom", circle: "middle", context: "right", skill: "bottom", chat: "top-left" },
     cancelKey: "X",
     text: {
       cancelled: "Cancelled",
@@ -15,16 +15,13 @@ window.CUI = (() => {
       confirm: "Confirm",
       cancel: "Cancel",
       back: "Back",
-      close: "Close",
-      editor: {
-        title: "UI editor", theme: "Theme", accent: "Main colour", panel: "Panel colour", opacity: "Panel opacity", radius: "Corners",
-        scale: "Size", preview: "Preview", reset: "Reset", save: "Save for everyone", saveMine: "Save for me", previewText: "This is how notifications look.",
-        presets: { default: "Default", midnight: "Midnight", light: "Light" },
-      },
-      more: "More",
       select: "Select",
       search: "Search",
+      chatPlaceholder: "Say something or type / for commands",
+      chatSay: "SAY",
+      chatCommand: "CMD",
     },
+    chat: { fadeMs: 9000, maxMessages: 100 },
   };
 
   return {

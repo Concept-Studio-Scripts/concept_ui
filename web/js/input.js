@@ -167,50 +167,17 @@
           items.appendChild(it);
         });
       };
-      // The list sits in the dialog's flow, so it opens by growing (and closes by shrinking) instead of
-      // pushing the dialog in one frame. Height for ~0.2 s, then nothing runs.
-      let isOpen = false;
-      let settle = 0; // the timer that tidies up after the animation (a timer, so a page without frames still settles)
       const toggle = (state) => {
-        if (state === isOpen) return;
-        isOpen = state;
-        clearTimeout(settle);
-        drop.getAnimations().forEach((a) => a.cancel());
-        drop.style.overflow = "hidden";
-        wrap.classList.toggle("up", state); // the arrow turns at once, the list follows
-        const h0 = wrap.classList.contains("open") ? drop.offsetHeight : 0;
-        if (state) {
-          wrap.classList.add("open");
-          search.value = "";
-          fill();
-          if (drop.contains(search)) search.focus({ preventScroll: true });
-          const h = drop.offsetHeight;
-          // (opened again while still closing: grow from where it is)
-          const from = h0 ? { height: h0 + "px", opacity: 1 } : { height: "0px", marginTop: "0px", opacity: 0 };
-          drop.animate([from, { height: h + "px", opacity: 1 }], { duration: 180, easing: CUI.EASE_OUT });
-          items.animate([{ transform: "translateY(-6px)" }, { transform: "none" }], { duration: 220, easing: CUI.EASE_OUT });
-          settle = setTimeout(() => {
-            [drop, items].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
-            drop.style.overflow = "";
-          }, 230);
-        } else {
-          drop.animate([{ height: h0 + "px", opacity: 1 }, { height: "0px", marginTop: "0px", opacity: 0 }], { duration: 130, easing: CUI.EASE_IN, fill: "forwards" });
-          settle = setTimeout(() => {
-            wrap.classList.remove("open");
-            drop.getAnimations().forEach((a) => a.cancel());
-            drop.style.overflow = "";
-          }, 140);
-        }
+        wrap.classList.toggle("open", state);
+        if (state) { search.value = ""; fill(); if (drop.contains(search)) search.focus(); }
       };
-      wrap._close = () => toggle(false);
       btn.addEventListener("click", (e) => {
         if (e.target === clear) { picked = -1; paint(); return; }
-        toggle(!isOpen);
+        toggle(!wrap.classList.contains("open"));
       });
       search.addEventListener("input", fill);
       // Enter in the search box picks the first match instead of sending the form
       search.addEventListener("keydown", (e) => {
-        if (e.isComposing || e.keyCode === 229) return;
         if (e.key !== "Enter") return;
         e.preventDefault();
         items.querySelector(".cn-i-item")?.click();
@@ -329,7 +296,6 @@
   function close(values) {
     if (!open) return;
     open = false;
-    CUI.sfx(values ? "select" : "close");
     CUI.post("inputResult", { id, values });
     back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = (e) => {
       if (!open) back.classList.remove("open");
@@ -346,7 +312,6 @@
       if (!ok) good = false;
     }
     if (!good) {
-      CUI.sfx("error");
       card.animate(
         [{ translate: "0" }, { translate: "-8px" }, { translate: "8px" }, { translate: "-4px" }, { translate: "0" }],
         { duration: 280 });
@@ -377,7 +342,6 @@
     back.classList.add("open");
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     CUI.popIn(card, "translateY(20px) scale(.95)");
-    CUI.sfx("open");
     const first = list.querySelector("input:not([disabled]), textarea:not([disabled])");
     list.scrollTop = 0;
     (first || btnOk).focus({ preventScroll: true });
@@ -388,10 +352,9 @@
   card.addEventListener("click", (e) => e.target.closest(".cn-i-row")?.classList.remove("bad"));
   btnCancel.addEventListener("click", () => close(null));
   window.addEventListener("keydown", (e) => {
-    if (e.isComposing || e.keyCode === 229) return;
     if (!open || e.key !== "Escape") return;
     const dropOpen = list.querySelector(".cn-i-select.open");
-    if (dropOpen) dropOpen._close ? dropOpen._close() : dropOpen.classList.remove("open");
+    if (dropOpen) dropOpen.classList.remove("open");
     else if (allowCancel) close(null);
   });
 

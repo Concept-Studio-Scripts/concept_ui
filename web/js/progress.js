@@ -4,7 +4,7 @@
   const cfg = CUI.cfg;
   const { SPRING, EASE_IN } = CUI;
 
-  // progress bar
+  // Progress bar -----------------------------------------------------------
   const prog = document.getElementById("cn-progress");
   const pLabel = prog.querySelector(".cn-p-label");
   const pPct = prog.querySelector(".cn-p-pct");
@@ -28,22 +28,16 @@
       }
       const total = C.duration(msg.duration);
       const t0 = performance.now();
-      let shownPct = 0;
       const tick = (now) => {
         if (token !== pToken) return;
         const pct = C.percent(now - t0, total);
-        pFill.style.transform = `translateX(${((now - t0) / total) * 100 - 100}%)`;
-        // the text only when the number changes: rewriting it every frame re-lays the bar out 60 times a second
-        if (pct !== shownPct) {
-          shownPct = pct;
-          pPct.textContent = pct + "%";
-        }
+        pFill.style.width = ((now - t0) / total) * 100 + "%";
+        pPct.textContent = pct + "%";
         if (now - t0 < total) pRun = requestAnimationFrame(tick);
       };
       cancelAnimationFrame(pRun);
-      pFill.style.transform = "translateX(-100%)";
+      pFill.style.width = "0%";
       pPct.textContent = "0%";
-      shownPct = 0;
       pRun = requestAnimationFrame(tick);
       prog.animate(
         [{ opacity: 0, transform: "translateY(18px) scale(.97)" }, { opacity: 1, transform: "none" }],
@@ -58,9 +52,9 @@
     prog.classList.add(ok ? "done" : "cancel");
     pHint.textContent = "";
     if (ok) {
-      pFill.style.transform = "none";
+      pFill.style.width = "100%";
       pPct.textContent = "100%";
-      pFill.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 400 });
+      pFill.animate([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 400 });
     } else {
       pLabel.textContent = cfg.text.cancelled;
       prog.animate(

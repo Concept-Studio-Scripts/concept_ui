@@ -1,4 +1,4 @@
-/* input dialog: the alert card (dialog.css) with form rows */
+/* Input dialog: the alert card (dialog.css) with form rows ---------------- */
 
 #cn-input {
   position: fixed;
@@ -19,7 +19,7 @@
   padding: calc(18px * var(--cn-scale)) calc(22px * var(--cn-scale)) calc(2px * var(--cn-scale));
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--cn-ink), 0.2) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 .cn-i-row { display: flex; flex-direction: column; gap: calc(6px * var(--cn-scale)); }
@@ -35,7 +35,7 @@
   text-transform: uppercase;
   color: var(--cn-dim);
 }
-.cn-i-label em { font-style: normal; color: rgb(var(--cn-error-text, var(--cn-error))); }
+.cn-i-label em { font-style: normal; color: rgb(var(--cn-error)); }
 .cn-i-icon { display: inline-grid; width: calc(15px * var(--cn-scale)); height: calc(15px * var(--cn-scale)); }
 .cn-i-icon svg { width: 100%; height: 100%; stroke-width: 2.6; }
 .cn-i-desc { font-size: calc(13px * var(--cn-scale)); line-height: 1.35; color: var(--cn-dim); }
@@ -47,8 +47,8 @@
   padding: 0 calc(12px * var(--cn-scale));
   border: 0;
   border-radius: calc(4px * var(--cn-scale));
-  background: rgba(var(--cn-ink), 0.07);
-  box-shadow: inset 0 calc(-2px * var(--cn-scale)) 0 rgba(var(--cn-ink), 0.08);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 calc(-2px * var(--cn-scale)) 0 rgba(255, 255, 255, 0.08);
   color: var(--cn-text);
   font: inherit;
   font-size: calc(15px * var(--cn-scale));
@@ -57,9 +57,9 @@
   transition: background 0.1s, box-shadow 0.1s;
 }
 textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-scale)); resize: none; line-height: 1.4; }
-.cn-i-box::placeholder { color: var(--cn-dim); }
-.cn-i-box:hover:not(:disabled) { background: rgba(var(--cn-ink), 0.1); }
-.cn-i-box:focus { background: rgba(var(--cn-ink), 0.1); box-shadow: inset 0 calc(-2px * var(--cn-scale)) 0 rgb(var(--cn-accent)); }
+.cn-i-box::placeholder { color: rgba(236, 238, 241, 0.35); }
+.cn-i-box:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.cn-i-box:focus { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 calc(-2px * var(--cn-scale)) 0 rgb(var(--cn-accent)); }
 .cn-i-box:disabled { cursor: default; }
 .cn-i-box::-webkit-inner-spin-button,
 .cn-i-box::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -86,13 +86,13 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   border: solid var(--cn-dim);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.12s;
 }
-.cn-i-select.up .cn-i-pick::after { transform: translateY(3px) rotate(-135deg); }
-.cn-i-pick.empty span { color: var(--cn-dim); }
+.cn-i-select.open .cn-i-pick::after { transform: translateY(3px) rotate(-135deg); }
+.cn-i-pick.empty span { color: rgba(236, 238, 241, 0.35); }
 .cn-i-pick span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cn-i-clear { font-weight: 700; color: var(--cn-dim); padding: 0 4px; }
-.cn-i-clear:hover { color: var(--cn-strong); }
+.cn-i-clear:hover { color: #fff; }
 .cn-i-clear[hidden] { display: none; }
 .cn-i-drop {
   display: none;
@@ -120,7 +120,7 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   text-align: left;
   cursor: pointer;
 }
-.cn-i-item:hover { background: rgba(var(--cn-ink), 0.08); }
+.cn-i-item:hover { background: rgba(255, 255, 255, 0.08); }
 .cn-i-item.on { box-shadow: inset calc(3px * var(--cn-scale)) 0 0 rgb(var(--cn-accent)); background: rgba(var(--cn-accent), 0.22); }
 
 /* multi-select chips */
@@ -129,7 +129,7 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   padding: calc(7px * var(--cn-scale)) calc(12px * var(--cn-scale));
   border: 0;
   border-radius: calc(4px * var(--cn-scale));
-  background: rgba(var(--cn-ink), 0.07);
+  background: rgba(255, 255, 255, 0.07);
   color: var(--cn-dim);
   font: inherit;
   font-size: calc(14px * var(--cn-scale));
@@ -137,8 +137,8 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
 }
-.cn-i-chip:hover:not(:disabled) { background: rgba(var(--cn-ink), 0.12); color: var(--cn-strong); }
-.cn-i-chip.on { background: rgb(var(--cn-accent)); color: rgb(var(--cn-on-accent)); box-shadow: inset 0 calc(-3px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.22); }
+.cn-i-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.cn-i-chip.on { background: rgb(var(--cn-accent)); color: #fff; box-shadow: inset 0 calc(-3px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.22); }
 
 /* checkbox */
 .cn-i-check {
@@ -160,7 +160,7 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   width: calc(22px * var(--cn-scale));
   height: calc(22px * var(--cn-scale));
   border-radius: calc(4px * var(--cn-scale));
-  background: rgba(var(--cn-ink), 0.1);
+  background: rgba(255, 255, 255, 0.1);
   transition: background 0.1s;
 }
 .cn-i-check.on i { background: rgb(var(--cn-accent)); }
@@ -195,5 +195,5 @@ textarea.cn-i-box { padding: calc(9px * var(--cn-scale)) calc(12px * var(--cn-sc
   width: calc(40px * var(--cn-scale));
   height: calc(40px * var(--cn-scale));
   border-radius: calc(4px * var(--cn-scale));
-  box-shadow: inset 0 0 0 2px rgba(var(--cn-ink), 0.15);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.15);
 }

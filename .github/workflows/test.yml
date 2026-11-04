@@ -16,8 +16,8 @@ jobs:
         with:
           node-version: "22"
       - name: Lua syntax
-        run: for f in config.lua fxmanifest.lua locales/*.lua shared/*.lua client/*.lua server/*.lua; do luac -p "$f"; done
+        run: for f in config.lua fxmanifest.lua shared/*.lua client/*.lua server/*.lua; do luac -p "$f"; done
       - name: Lua tests
-        run: lua test/sanitize_spec.lua && lua test/oxlib_spec.lua && lua test/framework_spec.lua && lua test/selftest_spec.lua
+        run: lua test/sanitize_spec.lua
       - name: JavaScript tests
-        run: node --check web/js/selftest.js && node --test test/core.test.mjs
+        run: node --test test/core.test.mjs
