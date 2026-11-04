@@ -12,7 +12,7 @@ end
 
 -- the framework concept_bridge found
 local function framework()
-    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetFrameworkName() end)
+    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetResourceName() end)
     if ok and type(name) == 'string' and name ~= '' then return name end
     return 'none (standalone)'
 end
