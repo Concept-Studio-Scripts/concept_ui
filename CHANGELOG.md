@@ -6,6 +6,7 @@
 
 ### Added
 
+- `cui_framework install | status | uninstall`: QBCore and ESX notifications (and ox_lib, same as `cui_oxlib`) show in concept_ui. One guarded line per framework, a backup in `backups/`, a warning at start while a framework is not covered (`Config.Takeover`). `extras/esx_notify` is a stand-in for ESX's own esx_notify, so ESX needs no edits at all.
 - `/cuitest` and `/cstest`: one command tests every part in game with captions and yes / no questions, checks exports, ox_lib return values, focus and props, sweeps themes, sizes, languages and unicode, measures frame times, and writes `selftest_results.md` and `.json`. `/cstest` runs concept_chat's test too. Settings in `Config.Selftest`; docs/TEST_MATRIX.md is now four steps.
 - Text limits count characters, not bytes. Long text is cut on a character boundary, so accents, Cyrillic or emoji never end in a broken `�` (`CUI.Cut`, `CUI.Len`).
 - Enter is ignored while a Chinese, Japanese or Korean input method is still composing.

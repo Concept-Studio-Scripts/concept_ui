@@ -15,7 +15,7 @@ $version = $Matches[1]
 # What goes in: files and whole folders, relative to the resource root.
 $include = @(
     'fxmanifest.lua', 'config.lua', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md',
-    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types'
+    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types', 'backups'
 )
 # Never in the zip, even if it sits in an included folder.
 $forbidden = @('theme.json', '.git', 'node_modules', 'test', '.github', 'docs', 'tools', 'dist')

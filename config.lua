@@ -151,3 +151,13 @@ Config.Selftest = {
 -- undoes it). With AutoPatch it happens on its own at start, also after an ox_lib update.
 Config.OxLibAutoPatch = false
 Config.OxLibHint = true      -- say so in the server console while ox_lib still draws its own UI
+
+-- Frameworks: qb-core and es_extended draw their own notifications. "cui_framework install" in the server
+-- console adds one line to QBCore.Functions.Notify and ESX.ShowNotification (and does the ox_lib part
+-- above) so they come here while concept_ui runs. "cui_framework status" shows what is covered,
+-- "cui_framework uninstall" undoes it. false = leave that one alone and don't warn about it at start.
+Config.Takeover = {
+    qb = true,
+    esx = true,
+    oxlib = true,
+}

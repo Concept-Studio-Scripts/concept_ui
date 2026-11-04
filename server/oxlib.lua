@@ -49,6 +49,9 @@ local function remove()
     return changed
 end
 
+-- cui_framework install / uninstall / status use the same steps
+CUI.OxLibThere, CUI.OxLibInstall, CUI.OxLibRemove, CUI.OxLibUnpatched = oxLibThere, install, remove, unpatched
+
 local function say(msg, colour) print(('%s[concept_ui] %s^0'):format(colour or '^5', msg)) end
 
 RegisterCommand('cui_oxlib', function(src, args)
@@ -84,7 +87,7 @@ local function onStart()
         local changed, notes = install()
         for i = 1, #notes do say(notes[i], '^3') end
         if changed > 0 then say(('Patched ox_lib so its UI comes here (%d file(s)). Restart the server once to use it.'):format(changed), '^2') end
-    elseif Config.OxLibHint ~= false then
+    elseif Config.OxLibHint ~= false and not (type(Config.Takeover) == 'table' and Config.Takeover.oxlib == false) then
         say(('ox_lib still draws its own UI for ox scripts (%s). Run "cui_oxlib install" in the server console to send it here, or set Config.OxLibAutoPatch = true. Config.OxLibHint = false hides this.')
             :format(table.concat(left, ', ')), '^3')
     end
