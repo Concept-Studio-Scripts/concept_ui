@@ -64,6 +64,27 @@ Call them as `exports.concept_ui:Name(...)`.
 | `SkillCheckActive()` | boolean | |
 | `CancelSkillCheck()` | | |
 
+### Layout, theme and visibility
+
+| Export | Returns | Notes |
+| --- | --- | --- |
+| `SetLayout(changes)` | | moves parts for this player, e.g. `{ notify = 'top-left', textui = 'bottom' }`; `false` puts a part back to config.lua; an unknown part name is an error |
+| `GetLayout()` | table | where every part is right now |
+| `SetTheme(name or theme)` | | a preset name or `{ preset, accent, background, opacity, radius, scale }` for this player until they rejoin; `SetTheme(nil)` goes back to the server's theme |
+| `GetTheme()` | table | the theme in use |
+| `GetSharedTheme()` | table | the look as CSS-ready values, see [THEMES.md](THEMES.md) |
+| `SetHidden(state, reason)` | | hides the passive parts (notifications, prompt, progress); each script and `reason` counts on its own, so two scripts don't undo each other |
+| `IsHidden()` | boolean | |
+
+### Framework hand-over
+
+| Export | Notes |
+| --- | --- |
+| `NotifyQB(text, type, length, icon)` | what qb-core calls after `cui_framework install`; same arguments as `QBCore.Functions.Notify` |
+| `NotifyESX(message, type, length, title, position)` | what es_extended calls after `cui_framework install`; same arguments as `ESX.ShowNotification` |
+
+Turn a framework off in `Config.Takeover` (`qb`, `esx`, `oxlib`) to leave it alone.
+
 ## Server exports
 
 | Export | Notes |
@@ -76,6 +97,7 @@ Call them as `exports.concept_ui:Name(...)`.
 | --- | --- | --- |
 | `concept_ui:notify` | client (net) | `TriggerClientEvent('concept_ui:notify', id, data)` |
 | `concept_ui:hiddenChanged` | client (local) | `function(hidden)` when the passive parts hide or show |
+| `concept_ui:themeChanged` | client (local) | `function(sharedTheme)` when the look changes, same table as `GetSharedTheme()` |
 
 The `concept_ui:theme`, `concept_ui:openEditor`, `concept_ui:demo`, `concept_ui:saveTheme` and `concept_ui:themeRequest` events are internal.
 
@@ -88,4 +110,6 @@ The `concept_ui:theme`, `concept_ui:openEditor`, `concept_ui:demo`, `concept_ui:
 | `/cuidemo` | `Config.Debug` or ACE `concept_ui.edit` | plays every part once |
 | `/uitest <part>` | `Config.Debug` | one part: notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill |
 | `cui_oxlib install`, `status`, `remove` | server console | the ox_lib hand-over |
+| `cui_framework install`, `status`, `uninstall` | server console | the qb-core and es_extended hand-over, backups go to `backups/` |
+| `/cuitest`, `/cstest` | ACE `concept_ui.edit` (`Config.Selftest.permission`) | self-test, writes `selftest_results.md`; `/cstest` also runs concept_chat's test (`Config.Selftest`) |
 | Radial key (Z) | everyone | `Config.Radial.key`, rebindable in Key Bindings |
