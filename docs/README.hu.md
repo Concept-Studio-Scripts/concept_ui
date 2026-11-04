@@ -43,6 +43,10 @@ Az `/editui` élő előnézettel állítja a kinézetet. A játékos magának me
 
 A bridge mondja meg a concept_ui-nak, melyik framework fut (látszik az indulási sorban és a `/cstest` jelentésben), így a concept_ui-ban nincs saját framework kód. A FiveM `dependency` nem tud verziót ellenőrizni, ezért régebbi bridge-et nem fog meg induláskor: 1.0.0 vagy újabb kell. A bridge következő kiadásától a bridge magától a concept_ui-t választja értesítésre, help textre, progress barra, menüre és input ablakra.
 
+## Keretrendszer értesítések
+
+A szerver konzolban a `cui_framework install` egy sort tesz a `QBCore.Functions.Notify` és az `ESX.ShowNotification` elejére (és elvégzi a `cui_oxlib install` lépést is), így ezek az értesítések is a concept_ui-ban jelennek meg. Utána indítsd újra a szervert. A `cui_framework status` megmutatja, mi jön ide, a `cui_framework uninstall` visszaállítja. Az eredeti fájlok másolata a `backups` mappába kerül; keretrendszer frissítés után futtasd újra. ESX-en a patch helyett az `extras/esx_notify` is használható a gyári `esx_notify` helyett. A `Config.Takeover` keretrendszerenként kikapcsolja. Az egész felület a képernyő felbontásával méreteződik (1920 × 1080 az alap).
+
 ## Kompatibilitás
 
 ox_core, Qbox, QBCore, ESX és framework nélküli szerverek, a bridge-en át. ox_lib hívások: `cui_oxlib install`, bármelyik ox_lib verzión. ESX és QBCore értesítés formátum: `exports.concept_ui:Notify(msg, type, ms)`. Részletek: [OX_LIB_COVERAGE.md](OX_LIB_COVERAGE.md).

@@ -43,6 +43,10 @@ Na początku `config.lua` jest to, co zmienia większość serwerów: `Config.Lo
 
 Bridge mówi concept_ui, jaki framework działa (widać to w linii startowej i w raporcie `/cstest`), dlatego concept_ui nie ma własnego kodu frameworka. `dependency` w FiveM nie sprawdza wersji, więc starszy bridge nie zostanie wykryty przy starcie: użyj 1.0.0 lub nowszej. Od następnego wydania bridge sam wybierze concept_ui do powiadomień, help textu, paska postępu, menu i okien wprowadzania.
 
+## Powiadomienia frameworka
+
+`cui_framework install` w konsoli serwera dodaje jedną linię na początku `QBCore.Functions.Notify` i `ESX.ShowNotification` (i wykonuje też `cui_oxlib install`), żeby te powiadomienia pokazywały się w concept_ui. Potem zrestartuj serwer. `cui_framework status` pokazuje, co jest objęte, a `cui_framework uninstall` cofa zmiany. Najpierw kopia plików trafia do `backups`; po aktualizacji frameworka uruchom komendę ponownie. Na ESX zamiast łatki możesz użyć `extras/esx_notify` w miejsce oryginalnego `esx_notify`. `Config.Takeover` wyłącza to dla wybranego frameworka. Cały interfejs skaluje się z rozdzielczością ekranu (bazowo 1920 × 1080).
+
 ## Kompatybilność
 
 ox_core, Qbox, QBCore, ESX i serwery bez frameworka, przez bridge. Wywołania ox_lib: `cui_oxlib install`, na każdej wersji ox_lib. Format powiadomień ESX i QBCore: `exports.concept_ui:Notify(msg, type, ms)`. Szczegóły: [OX_LIB_COVERAGE.md](OX_LIB_COVERAGE.md).
