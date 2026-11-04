@@ -1,8 +1,6 @@
 # Changelog
 
-## 1.0.0 (YYYY-MM-DD)
-
-<!-- TODO Kristof: set the release date. -->
+## 1.0.0 (2026-11-04)
 
 ### Added
 

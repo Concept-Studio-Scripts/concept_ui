@@ -379,8 +379,6 @@ Client helpers live on one global table, `CUI`; nothing else is global.
 
 ## Performance
 
-TODO Kristof: the measured resmon numbers go here (see `docs/TEST_MATRIX.md`).
-
 The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
 
 ## Reference
