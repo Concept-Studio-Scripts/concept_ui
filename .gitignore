@@ -1,2 +1,8 @@
 node_modules/
 .DS_Store
+# the theme saved with /editui
+theme.json
+# release zips (tools/package-release.ps1)
+dist/
+# cui_framework install backups
+backups/*.lua

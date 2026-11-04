@@ -14,7 +14,7 @@
     circle: ["middle", "bottom"],
     context: ["right", "left"],
     skill: ["bottom", "middle"],
-    chat: ["top-left", "middle-left", "bottom-left"],
+    menu: ["top-left", "top-right", "bottom-left", "bottom-right"],
   };
   const LAYOUT_ALIASES = { "top-center": "top", "bottom-center": "bottom", center: "middle" };
 
@@ -68,12 +68,87 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(", ");
   }
 
+  // Panel colour, opacity and corners of each theme. Same table as CUI.THEME_LOOK in shared/sanitize.lua.
+  const THEMES = {
+    default: { bg: [16, 18, 22], opacity: 0.95, radius: 6 },
+    midnight: { bg: [0, 0, 0], opacity: 0.92, radius: 0 },
+    light: { bg: [255, 255, 255], opacity: 0.97, radius: 12 },
+  };
+  const round2 = (v) => Math.round(v * 100) / 100;
+
+  /** A theme's panel colours and corners as CSS values: { bg, bg2, radius, light }. Same as CUI.ThemePanel. */
+  function themePanel(t) {
+    t = t || {};
+    const look = THEMES[t.preset] || THEMES.default;
+    const own = rgb(t.background);
+    const [r, g, b] = own ? own.split(",").map(Number) : look.bg;
+    const op = t.opacity > 0 ? Math.max(0.3, Math.min(1, t.opacity)) : look.opacity;
+    // light: dark text reads better on it than white (luminance above 0.179, where both read the same)
+    const light = luminance([r, g, b]) > 0.179;
+    const lift = (v) => Math.round(light ? v * 0.95 : v + (255 - v) * 0.07);
+    return {
+      bg: `rgba(${r}, ${g}, ${b}, ${round2(op)})`,
+      bg2: `rgba(${lift(r)}, ${lift(g)}, ${lift(b)}, ${round2(Math.min(1, op + 0.03))})`,
+      radius: Number.isFinite(t.radius) ? Math.max(0, Math.min(20, t.radius)) : look.radius,
+      light,
+      rgb: [r, g, b],
+    };
+  }
+
+  function luminance([r, g, b]) {
+    const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+
+  /** Contrast of two colours, 1 to 21 (4.5 is the usual minimum for text). */
+  function contrast(a, b) {
+    const x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+
+  /** Text on a fill of this colour: white, or near-black when the fill is light (a yellow main colour). */
+  function onColour(colour) {
+    const c = String(colour || "").split(",").map(Number);
+    if (c.length < 3 || c.some((v) => !Number.isFinite(v))) return "255, 255, 255";
+    return luminance(c.slice(0, 3)) > 0.179 ? "17, 19, 27" : "255, 255, 255";
+  }
+
+  /** How opaque secondary text must be on a panel to stay readable (contrast 4.6): 0.66 on most panels,
+   *  more on mid-tones. ink and panel are [r, g, b]. */
+  function dimAlpha(ink, panel) {
+    for (let a = 0.66; a < 1; a += 0.02) {
+      const m = ink.map((v, i) => v * a + panel[i] * (1 - a));
+      if (contrast(m, panel) >= 4.6) return Math.round(a * 100) / 100;
+    }
+    return 1;
+  }
+
+  /** A colour as text on a panel: the same colour, moved toward white (dark panel) or black (light panel)
+   *  just far enough to read (contrast 5.5). "r, g, b" in, "r, g, b" out. A dark blue stays blue, only lighter. */
+  function readableOn(colour, panel) {
+    const c = String(colour || "").split(",").map(Number);
+    if (c.length < 3 || c.some((v) => !Number.isFinite(v))) return colour;
+    const to = luminance(panel) > 0.4 ? 0 : 255;
+    for (let i = 0; i <= 10; i++) {
+      const m = c.slice(0, 3).map((v) => Math.round(v + (to - v) * (i / 10)));
+      if (contrast(m, panel) >= 5.5 || i === 10) return m.join(", "); // (5.5: room for lighter rows and a see-through panel)
+    }
+    return colour;
+  }
+
+  /** Escaped text with **bold**, *italic*, `code` and line breaks (alert texts from ox_lib use these). */
+  function miniMarkdown(s) {
+    return escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/\*(.+?)\*/g, "<i>$1</i>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br>");
+  }
+
   function percent(elapsed, total) {
     if (!(total > 0)) return 100;
     return Math.max(0, Math.min(100, Math.floor((elapsed / total) * 100)));
   }
-
-  // Chat -------------------------------------------------------------------
 
   function escapeHtml(s) {
     return String(s ?? "")
@@ -84,70 +159,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  /**
-   * GTA / FiveM colour codes: ^0-^9 colour, ^* bold, ^r reset. ^_ ^~ ^= are dropped.
-   * Returns [{ text, color: "0".."9" | null, bold }].
-   */
-  function colorSegments(text) {
-    const out = [];
-    let color = null;
-    let bold = false;
-    let buf = "";
-    const s = String(text ?? "");
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      const next = s[i + 1];
-      if (ch === "^" && next !== undefined && /[0-9*_~=r]/.test(next)) {
-        if (buf) out.push({ text: buf, color, bold });
-        buf = "";
-        if (/[0-9]/.test(next)) color = next;
-        else if (next === "*") bold = true;
-        else if (next === "r") {
-          color = null;
-          bold = false;
-        }
-        i++;
-        continue;
-      }
-      buf += ch;
-    }
-    if (buf) out.push({ text: buf, color, bold });
-    return out;
-  }
-
-  /** Colour codes to safe HTML (text escaped). */
-  function colorHtml(text) {
-    return colorSegments(text)
-      .map((seg) => {
-        const t = escapeHtml(seg.text);
-        if (seg.color === null && !seg.bold) return t;
-        const cls = [seg.color !== null ? "c" + seg.color : "", seg.bold ? "b" : ""].filter(Boolean).join(" ");
-        return `<span class="${cls}">${t}</span>`;
-      })
-      .join("");
-  }
-
-  /** Default-chat style template: {0}, {1}… become the escaped, colourised args. The template itself is trusted. */
-  function formatTemplate(tpl, args) {
-    return String(tpl).replace(/\{(\d+)\}/g, (_, i) => colorHtml(args[Number(i)] ?? ""));
-  }
-
-  /** Command suggestions for what is typed. Returns { list, param } where param is the active parameter index. */
-  function matchSuggestions(input, suggestions, max = 6) {
-    const text = String(input || "");
-    if (!text.startsWith("/")) return { list: [], param: -1 };
-    const word = text.split(" ")[0].toLowerCase();
-    const typedArgs = text.split(" ").length - 1;
-    if (typedArgs > 0) {
-      const exact = suggestions.find((s) => s.name.toLowerCase() === word);
-      return exact ? { list: [exact], param: typedArgs - 1 } : { list: [], param: -1 };
-    }
-    const list = suggestions.filter((s) => s.name.toLowerCase().startsWith(word));
-    list.sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
-    return { list: list.slice(0, max), param: -1 };
-  }
-
-  // Skill check ------------------------------------------------------------
+  // skill check
 
   const SKILL_PRESETS = {
     easy: { areaSize: 50, speedMultiplier: 1 },
@@ -182,8 +194,8 @@
   }
 
   return {
-    TYPES, LAYOUT, type, place, duration, stackKey, enterOffset, rgb, percent,
-    escapeHtml, colorSegments, colorHtml, formatTemplate, matchSuggestions,
+    TYPES, LAYOUT, THEMES, themePanel, contrast, readableOn, onColour, dimAlpha, type, place, duration, stackKey, enterOffset, rgb, percent,
+    escapeHtml, miniMarkdown,
     skillDifficulty, skillHit, skillZoneStart,
   };
 });

@@ -114,13 +114,14 @@ local function run(opts, style)
         position = style == 'circle'
             and CUI.Place('circle', opts.position, CUI.GetLayout().circle)
             or CUI.Place('progress', opts.position, CUI.GetLayout().progress),
-        label = opts.label and tostring(opts.label):sub(1, 120) or '',
+        label = opts.label and CUI.Cut(opts.label, 120) or '',
         duration = duration,
         canCancel = opts.canCancel == true,
     })
 
     local playing = startAnim(ped, opts.anim)
     local props = attachProps(ped, opts.prop)
+    active.props = props -- so a restart mid-way can take them out of the player's hand
     local endAt = GetGameTimer() + duration
     local reanimAt = GetGameTimer() + 1000
 
@@ -167,8 +168,9 @@ exports('CancelProgress', function()
     if active then active.cancelled = true end
 end)
 
--- Clean up a progress bar left on screen when the resource restarts mid-way.
+-- A restart while a progress runs: stop the animation and take the props out of the player's hand.
 AddEventHandler('onResourceStop', function(name)
-    if name ~= GetCurrentResourceName() then return end
-    if active then ClearPedTasks(PlayerPedId()) end
+    if name ~= GetCurrentResourceName() or not active then return end
+    ClearPedTasks(PlayerPedId())
+    removeProps(active.props or {})
 end)

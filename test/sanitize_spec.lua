@@ -58,11 +58,11 @@ eq(t, 'Open door', 'plain text')
 -- layout
 eq(CUI.Place('textui', 'top-center'), 'top', 'ox_lib top-center')
 eq(CUI.Place('textui', 'nowhere'), 'left-center', 'bad textui falls back to first choice')
-eq(CUI.Place('chat', 'nowhere', 'bottom-left'), 'bottom-left', 'fallback used')
+eq(CUI.Place('menu', 'nowhere', 'bottom-right'), 'bottom-right', 'fallback used')
 eq(CUI.Place('circle', 'center'), 'middle', 'center alias')
 eq(pcall(CUI.Place, 'nope', 'x'), false, 'unknown part errors')
-local base = { notify = 'top-right', chat = 'top-left', textui = 'left-center' }
-local hud = { notify = 'center-right', chat = 'middle-left' }
+local base = { notify = 'top-right', menu = 'top-left', textui = 'left-center' }
+local hud = { notify = 'center-right', menu = 'bottom-right' }
 local l = CUI.ResolveLayout(base, hud, false, nil)
 eq(l.notify, 'top-right', 'no hud keeps base')
 eq(l.skill, 'bottom', 'missing part gets default')
@@ -72,7 +72,7 @@ eq(l.textui, 'left-center', 'parts the hud layout skips stay')
 l = CUI.ResolveLayout(base, hud, true, { notify = 'bottom' })
 eq(l.notify, 'bottom', 'runtime change wins')
 l = CUI.ResolveLayout(base, false, true, nil)
-eq(l.chat, 'top-left', 'HudLayout = false ignores the hud')
+eq(l.menu, 'top-left', 'HudLayout = false ignores the hud')
 eq(CUI.Build({ description = 'x' }, nil, nil, nil, { position = 'center-right' }).position, 'center-right', 'notify default from layout')
 
 -- input dialog rows
@@ -98,6 +98,93 @@ eq(#CUI.InputRows(many), 32, 'row cap')
 eq(CUI.InputOptions(nil).allowCancel, true, 'cancel allowed by default')
 eq(CUI.InputOptions({ allowCancel = false, size = 'huge' }).size, 'md', 'bad size falls back')
 eq(CUI.InputOptions({ allowCancel = false }).allowCancel, false, 'allowCancel false')
+
+-- ox_lib notify extras
+local ox = CUI.Build({ description = 'x', icon = { 'fas', 'car' }, iconAnimation = 'spin', showDuration = false })
+eq(ox.icon, 'car', 'notify icon table')
+eq(ox.anim, 'spin', 'iconAnimation kept')
+eq(ox.showDuration, false, 'showDuration false kept')
+eq(CUI.Build({ description = 'x', iconAnimation = 'explode' }).anim, nil, 'unknown animation dropped')
+eq(CUI.Build('x').showDuration, true, 'timer shown by default')
+
+-- list menu layout part
+eq(CUI.Place('menu', 'bottom-right'), 'bottom-right', 'menu place')
+eq(CUI.Place('menu', 'middle'), 'top-left', 'bad menu place falls back')
+
+-- theme
+local th = CUI.Theme({ preset = 'midnight', accent = '#E11D48', background = 'red', opacity = 5, radius = -3, scale = '1.2' })
+eq(th.preset, 'midnight', 'theme preset')
+eq(th.accent, '#e11d48', 'theme accent lower-cased')
+eq(th.background, nil, 'theme rejects non-hex colour')
+eq(th.opacity, 1, 'theme opacity clamped')
+eq(th.radius, 0, 'theme radius clamped')
+eq(th.scale, 1.2, 'theme scale from string')
+eq(CUI.Theme('nope').preset, 'default', 'unknown preset')
+eq(CUI.Theme('light').preset, 'light', 'preset by name')
+eq(CUI.Theme({ accent = '#abc' }).accent, '#abc', 'short hex')
+local merged = CUI.MergeTheme({ preset = 'midnight', accent = '#111111', radius = 4 }, { accent = '#222222' })
+eq(merged.preset, 'midnight', 'merge keeps preset when top has none')
+eq(merged.accent, '#222222', 'merge: top wins')
+eq(merged.radius, 4, 'merge keeps base values')
+eq(CUI.MergeTheme({ preset = 'midnight' }, { preset = 'light' }).preset, 'light', 'merge: top preset wins')
+eq(CUI.MergeTheme({ preset = 'midnight' }, nil).preset, 'midnight', 'merge with nil')
+eq(CUI.Theme('glass').preset, 'default', 'an old saved glass theme falls back to default')
+local panel = CUI.ThemePanel(CUI.Theme({ preset = 'light', background = '#000', opacity = 0.5 }))
+eq(panel.bg, 'rgba(0, 0, 0, 0.5)', 'own panel colour and opacity')
+eq(panel.bg2, 'rgba(18, 18, 18, 0.53)', 'second panel colour lifted')
+eq(panel.radius, 12, 'light keeps its corners')
+eq(panel.light, false, 'black panel is dark')
+eq(CUI.ThemePanel(CUI.Theme('midnight')).radius, 0, 'midnight corners')
+eq(CUI.ThemePanel(CUI.Theme('light')).bg2, 'rgba(242, 242, 242, 1)', 'light second panel is a little darker')
+eq(CUI.ThemePanel(CUI.Theme('light')).light, true, 'light preset is light')
+
+-- text: every language has every word of English, and overrides win
+for _, code in ipairs({ 'en', 'hu', 'de', 'fr', 'es', 'it', 'pl', 'pt' }) do dofile('locales/' .. code .. '.lua') end
+local function keys(t, prefix, out)
+    out = out or {}
+    for k, v in pairs(t) do
+        if type(v) == 'table' then keys(v, prefix .. k .. '.', out) else out[prefix .. k] = true end
+    end
+    return out
+end
+local enKeys = keys(CUI.Locales.en, '')
+for code, words in pairs(CUI.Locales) do
+    local have = keys(words, '')
+    for k in pairs(enKeys) do eq(have[k], true, code .. ' has ' .. k) end
+    for k in pairs(have) do eq(enKeys[k], true, code .. ' has no extra word ' .. k) end
+end
+local text = CUI.ResolveText(CUI.Locales, 'hu', { cancel = 'Nem', editor = { title = 'X' } })
+eq(text.cancel, 'Nem', 'override wins')
+eq(text.confirm, CUI.Locales.hu.confirm, 'chosen language')
+eq(text.editor.title, 'X', 'nested override')
+eq(text.editor.theme, CUI.Locales.hu.editor.theme, 'nested keeps the rest')
+eq(CUI.ResolveText(CUI.Locales, 'xx', nil).cancel, 'Cancel', 'unknown language falls back to English')
+
+-- unicode: cuts land on character boundaries and the result is always valid UTF-8.
+-- utf8.len is used to check (Lua 5.3+). CUI.Cut itself needs no utf8 lib, so it also runs on 5.1.
+local MIXED = 'Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี '
+    .. '👍 👨‍👩‍👧 é e\204\129 <b>x</b> & "q" \'s\' ' .. ('a'):rep(300)
+local function valid(s)
+    if utf8 then return utf8.len(s) ~= nil end
+    return true
+end
+for max = 1, 140 do
+    local c = CUI.Cut(MIXED, max)
+    eq(valid(c), true, 'valid utf8 at ' .. max)
+    eq(CUI.Len(c) <= max, true, 'length at ' .. max)
+    eq(MIXED:sub(1, #c), c, 'prefix at ' .. max)
+    local e = CUI.Cut(MIXED, max, true)
+    eq(valid(e), true, 'valid utf8 with ellipsis at ' .. max)
+    eq(CUI.Len(e) <= max, true, 'ellipsis length at ' .. max)
+end
+eq(CUI.Cut('őőő', 2), 'őő', 'counts characters, not bytes')
+eq(CUI.Cut('ab', 5, true), 'ab', 'short text untouched')
+eq(CUI.Cut('abcdef', 4, true), 'abc\226\128\166', 'ellipsis')
+eq(CUI.Cut('a\255b', 5), 'a\239\191\189b', 'broken byte replaced')
+eq(CUI.Cut('\226\130', 5), '\239\191\189\239\191\189', 'cut-off sequence replaced')
+eq(#CUI.Cut(('ő'):rep(5000), 400), 800, 'byte cap keeps 400 chars')
+eq(CUI.Len(CUI.Build({ description = MIXED .. MIXED }).message), 400, 'notify text is 400 characters')
+if utf8 then eq(CUI.Len(MIXED), utf8.len(MIXED), 'Len matches utf8.len') end
 
 if failed > 0 then
     print(failed .. ' failed')
