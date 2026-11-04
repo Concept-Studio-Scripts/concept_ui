@@ -1,13 +1,6 @@
-# Themes shared by concept_ui and concept_chat
+# Themes
 
-Both resources use the same theme names and the same values, so one setting changes both. This file is the same in both repos.
-
-## How the chat picks its look
-
-1. concept_ui runs and `Config.FollowUiTheme = true` in concept_chat (the default): the chat uses concept_ui's look, including what admins save with `/editui` and a player's own look. It follows changes live.
-2. concept_ui is not running, or `Config.FollowUiTheme = false`: the chat uses its own `Config.Theme`, `Config.Accent` and `Config.Scale`.
-
-If concept_ui stops, the chat goes back to its own config. If it starts again, the chat follows it again.
+concept_ui's theme names and values. concept_chat has the same preset names but its own colours, set in its `/editchat`; it does not follow `/editui`. To match the two, set both the same.
 
 ## Presets
 
@@ -32,7 +25,7 @@ There is no blur in any preset, on purpose (it costs frames in game).
 
 ## What concept_ui sends
 
-concept_ui fires a client event whenever the look changes (start, `/editui`, `SetTheme`), and the same table comes from an export:
+For other scripts that want to match concept_ui. concept_ui fires a client event whenever the look changes (start, `/editui`, `SetTheme`), and the same table comes from an export:
 
 ```lua
 AddEventHandler('concept_ui:themeChanged', function(t) end)

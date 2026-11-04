@@ -59,7 +59,7 @@ A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletese
 | Kulcs | Alapérték | Mit csinál |
 |---|---|---|
 | `Config.Locale` | `'en'` | Nyelv (en, hu, de, fr, es, it, pl, pt) |
-| `Config.Accent` | `'#0055c4'` | Fő szín, a concept_chat is használja |
+| `Config.Accent` | `'#0055c4'` | Fő szín |
 | `Config.Theme` | `{ preset = 'default' }` | Kezdő téma: preset, background, opacity, radius |
 | `Config.Scale` | `1.0` | UI méret |
 | `Config.Debug` | `false` | Több konzol sor és /uitest |

@@ -59,7 +59,7 @@ Chaque réglage de `config.lua`. Les commentaires du fichier donnent plus de dé
 | Clé | Défaut | Rôle |
 |---|---|---|
 | `Config.Locale` | `'en'` | Langue (en, hu, de, fr, es, it, pl, pt) |
-| `Config.Accent` | `'#0055c4'` | Couleur principale, aussi pour concept_chat |
+| `Config.Accent` | `'#0055c4'` | Couleur principale |
 | `Config.Theme` | `{ preset = 'default' }` | Thème de départ : preset, background, opacity, radius |
 | `Config.Scale` | `1.0` | Taille de l'UI |
 | `Config.Debug` | `false` | Plus de lignes console et /uitest |

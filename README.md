@@ -25,7 +25,7 @@ Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.m
 3. Run `cui_oxlib install` once in the server console and restart the server.
 4. Join and type `/cuidemo` to see every part once.
    To test everything, type `/cstest` and follow [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md).
-5. Chat: concept_ui has none of its own and works next to any chat. For the matching one, use [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) in place of `ensure chat`; it takes the same theme on its own.
+5. Chat: concept_ui has none of its own and works next to any chat. For the matching one, use [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat) in place of `ensure chat`; it has its own colours in its `/editchat`.
 
 ## Requirements
 
@@ -240,7 +240,7 @@ In game, `/editui` opens the editor with a live preview. Save for me keeps the l
 
 In `config.lua`: `Config.Theme = { preset = 'midnight', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
 
-concept_chat uses the same presets and values and follows this look while concept_ui runs, so one setting themes both. The shared list is in [docs/THEMES.md](docs/THEMES.md).
+concept_chat has its own colours, set in its `/editchat`, and does not follow this look. The preset names are the same, so set both the same to match them. The list is in [docs/THEMES.md](docs/THEMES.md).
 
 From a script, for one player:
 
@@ -344,7 +344,7 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | Key | Default | What it does |
 |---|---|---|
 | `Config.Locale` | `'en'` | Language (en, hu, de, fr, es, it, pl, pt) |
-| `Config.Accent` | `'#0055c4'` | Main colour, shared with concept_chat |
+| `Config.Accent` | `'#0055c4'` | Main colour |
 | `Config.Theme` | `{ preset = 'default' }` | Starting theme: preset, background, opacity, radius |
 | `Config.Scale` | `1.0` | UI size |
 | `Config.Debug` | `false` | Extra console lines and /uitest |
