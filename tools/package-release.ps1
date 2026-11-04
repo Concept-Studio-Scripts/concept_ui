@@ -17,7 +17,7 @@ if ($manifest -notmatch "(?m)^dependency\s+'concept_bridge'") { throw "fxmanifes
 # What goes in: files and whole folders, relative to the resource root.
 $include = @(
     'fxmanifest.lua', 'config.lua', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md',
-    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types', 'docs'
+    'client', 'server', 'shared', 'locales', 'web', 'extras', 'types', 'docs', 'backups'
 )
 # Never in the zip, even if it sits in an included folder.
 $forbidden = @('theme.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
@@ -31,6 +31,8 @@ $files = foreach ($item in $include) {
     if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
 }
 $files = $files | Where-Object { -not ($_.Directory.Name -eq 'docs' -and $devDocs -contains $_.Name) }
+# backups/ holds copies of a server's framework files after cui_framework install: only its README ships
+$files = $files | Where-Object { -not ($_.Directory.Name -eq 'backups' -and $_.Name -ne 'README.md') }
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null

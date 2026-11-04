@@ -308,6 +308,26 @@ Each line goes right after a function header in `ox_lib/resource/interface/clien
 
 An ox_lib update replaces its files, so run `cui_oxlib install` again after updating, or set `Config.OxLibAutoPatch = true` to have it done at start. The server console says when ox_lib still draws its own UI (`Config.OxLibHint`).
 
+### Framework notifications (QBCore, ESX, Qbox)
+
+qb-core and es_extended show their own notifications, so a script that calls `QBCore.Functions.Notify` or `ESX.ShowNotification` (or `/ear` on QB) would not use concept_ui. In the **server console**:
+
+```
+cui_framework install     adds one line to QBCore.Functions.Notify and ESX.ShowNotification, and does cui_oxlib install
+cui_framework status      says for qb-core, es_extended and ox_lib whether they come here
+cui_framework uninstall   takes the lines out again
+```
+
+Restart the whole server after install or uninstall (these are core resources). Running install twice changes nothing. Before a file is changed, a copy goes to `concept_ui/backups`. The line only sends the call here while `concept_ui` is started, so if you stop it, the framework's own notifications come back. QB types are mapped (`primary`, `police`, `ambulance` become `info`), and the `{ text, caption }` form becomes description and title. Players with the ACE `command.cui_framework` can run it too.
+
+A framework update replaces its files and with that the line. The server console tells you at start when a framework still shows its own notifications; run `cui_framework install` again then. Turn a framework off in `Config.Takeover` to leave it alone.
+
+ESX: instead of the patch you can use `extras/esx_notify`, a stand-in for ESX's own `esx_notify` resource. Swap the folders and es_extended stays untouched, so updates don't undo it (see its README). `cui_framework status` shows ESX as covered then.
+
+Qbox: qbx_core shows its notifications through ox_lib, so the ox_lib part covers it.
+
+**Magyarul:** a szerver konzolban `cui_framework install`, utána teljes szerverújraindítás. A `cui_framework status` megmutatja, hogy a qb-core, az es_extended és az ox_lib értesítései ide jönnek-e, a `cui_framework uninstall` visszaállítja az eredetit. Az eredeti fájlok másolata a `concept_ui/backups` mappába kerül. Ha leállítod a concept_ui-t, a keretrendszer saját értesítései jönnek vissza. Keretrendszer frissítés után futtasd újra az installt, induláskor a konzol szól, ha kell. ESX-en a patch helyett használhatod az `extras/esx_notify` mappát a gyári `esx_notify` helyére. Qboxon az ox_lib rész elég.
+
 ## ox_target
 
 `extras/ox_target/web` is ox_target's eye in this look: a small ring that fills with the main colour, and the options as slanted cards with Font Awesome icons. Copy it over `ox_target/web` (keep a copy of the original) and restart ox_target. It uses ox_target's own events, so nothing else changes. While `concept_ui` runs, the eye follows its theme (main colour, panels, corners, size), including changes from `/editui`; without it, it stays Concept blue.
