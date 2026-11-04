@@ -5,26 +5,21 @@
 @font-face { font-family: "CN Body"; font-weight: 600; src: url("../fonts/barlow-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "CN Body"; font-weight: 700; src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Body"; font-weight: 700; src: url("../fonts/barlow-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* semi-bold italic display: titles, keys, buttons */
 @font-face { font-family: "CN Head"; src: url("../fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Head"; src: url("../fonts/barlow-condensed-latin-ext-600-italic.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /* Syne, the Concept Studio display face (SIL OFL 1.1, variable 400-800): titles and labels */
 @font-face { font-family: "CN Brand"; font-weight: 400 800; src: url("../fonts/syne-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Brand"; font-weight: 400 800; src: url("../fonts/syne-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* upright condensed: small labels, tags, chips */
 @font-face { font-family: "CN Label"; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CN Label"; src: url("../fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
   --cn-scale: 1;
-  /* flat, near-solid panels */
-  /* Concept Studio surfaces (#101216 / #171a1f) */
   --cn-bg: rgba(16, 18, 22, 0.95);
   --cn-bg-2: rgba(29, 33, 40, 0.97);
   --cn-line: rgba(255, 255, 255, 0.07);
   --cn-text: #eceef1;
   --cn-dim: rgba(236, 238, 241, 0.66);
-  /* hard drop shadow instead of glow */
   --cn-shadow: 0 calc(4px * var(--cn-scale)) 0 rgba(0, 0, 0, 0.35), 0 calc(10px * var(--cn-scale)) calc(22px * var(--cn-scale)) rgba(0, 0, 0, 0.28);
   /* hard drop plus a soft halo, so labels over bright scenery stay readable */
   --cn-text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
@@ -36,8 +31,22 @@
   /* main colour: the [E] prompt, the progress bar, menus and "primary" notifications */
   --cn-accent: 0, 85, 196; /* Concept blue #0055c4 */
   --cn-gap: calc(8px * var(--cn-scale));
+  /* "ink": the colour of faint lines and fills on panels; "strong": emphasised text on panels */
+  --cn-ink: 255, 255, 255;
+  --cn-accent-text: 77, 148, 255; /* set by the page: the main colour, readable on the panel */
+  /* text on a fill of that colour (the page sets them when the colours change): white, dark on light fills */
+  --cn-on-accent: 255, 255, 255;
+  --cn-on-success: 17, 19, 27;
+  --cn-on-error: 255, 255, 255;
+  --cn-on-warning: 17, 19, 27;
+  --cn-on-info: 255, 255, 255;
+  --cn-strong: #fff;
   --cn-edge: calc(28px * var(--cn-scale));
 }
+
+
+/* Font Awesome icons sit where the built-in SVGs do */
+.cn-fa { display: inline-block; font-size: calc(17px * var(--cn-scale)); line-height: 1; }
 
 * {
   box-sizing: border-box;
@@ -58,10 +67,10 @@ body {
   user-select: none;
 }
 
-/* Browser preview only ---------------------------------------------------- */
+/* browser preview only */
 
 body.cn-demo {
-  background-image: radial-gradient(ellipse at 30% 20%, #4b5d73 0%, #1e2530 55%, #0f1319 100%);
+  background: #1b2029;
 }
 #cn-demo {
   position: fixed;
@@ -84,3 +93,8 @@ body.cn-demo {
   font: 600 12px "CN Body", sans-serif;
   cursor: pointer;
 }
+
+/* Long words and URLs wrap instead of pushing boxes off screen. Arabic or Hebrew lines pick
+   their own direction, LTR text renders exactly as before. */
+body { overflow-wrap: anywhere; }
+body * { unicode-bidi: plaintext; }

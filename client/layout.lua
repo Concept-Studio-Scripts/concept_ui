@@ -1,5 +1,5 @@
 -- Layout and visibility: where each part sits, and when the passive parts
--- (chat, notifications, prompt, progress) are hidden.
+-- (notifications, prompt, progress) are hidden.
 
 local HUD = 'concept_hud'
 
@@ -28,7 +28,7 @@ local function relayout()
     CUI.Send({ action = 'layout', layout = layout })
 end
 
---- Move parts at runtime, e.g. SetLayout({ notify = 'top-left', chat = 'bottom-left' }).
+--- Move parts at runtime, e.g. SetLayout({ notify = 'top-left', textui = 'bottom' }).
 --- A part set to false goes back to config.lua.
 ---@param changes table
 exports('SetLayout', function(changes)
@@ -48,7 +48,7 @@ exports('GetLayout', function()
     return CUI.GetLayout()
 end)
 
--- Visibility -----------------------------------------------------------------
+-- visibility
 
 local function hudBlocked()
     if not Config.FollowHud or not hudRunning() then return false end
@@ -72,7 +72,7 @@ local function refreshHidden()
     TriggerEvent('concept_ui:hiddenChanged', h)
 end
 
---- Hide the chat, notifications, prompt and progress (dialogs and menus stay usable).
+--- Hide notifications, prompt and progress (dialogs and menus stay usable).
 --- Hides stack per resource and reason; show again with the same reason.
 ---@param state boolean
 ---@param reason string|nil

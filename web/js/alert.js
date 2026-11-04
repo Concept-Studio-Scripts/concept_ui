@@ -17,6 +17,7 @@
   function close(result) {
     if (!open) return;
     open = false;
+    CUI.sfx(result === "confirm" ? "select" : "close");
     CUI.post("alertResult", { result });
     back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = (e) => {
       if (!open) back.classList.remove("open");
@@ -37,7 +38,7 @@
     back.getAnimations().forEach((a) => a.cancel());
     head.textContent = m.header || "";
     head.hidden = !m.header;
-    body.textContent = m.content || "";
+    body.innerHTML = CNCore.miniMarkdown(m.content || "");
     btnOk.textContent = m.labels?.confirm || CUI.cfg.text.confirm;
     btnCancel.textContent = m.labels?.cancel || CUI.cfg.text.cancel;
     btnCancel.hidden = !allowCancel;
@@ -46,12 +47,14 @@
     back.classList.add("open");
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     CUI.popIn(card, "translateY(20px) scale(.95)");
+    CUI.sfx("open");
     btnOk.focus();
   }
 
   btnOk.addEventListener("click", () => close("confirm"));
   btnCancel.addEventListener("click", () => close("cancel"));
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (!open) return;
     if (e.key === "Enter") close("confirm");
     else if (e.key === "Escape" && allowCancel) close("cancel");

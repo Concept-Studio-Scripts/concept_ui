@@ -18,9 +18,14 @@
   let raf = null;
   let token = 0;
 
+  let shown = -1; // the number on screen: the text is only rewritten when it changes (not every frame)
   function set(p) {
     fill.style.strokeDashoffset = String(LEN * (1 - p / 100));
-    pct.textContent = Math.floor(p) + "%";
+    const n = Math.floor(p);
+    if (n !== shown) {
+      shown = n;
+      pct.textContent = n + "%";
+    }
   }
 
   function progress(m) {
@@ -38,6 +43,7 @@
       const total = C.duration(m.duration);
       const t0 = performance.now();
       cancelAnimationFrame(raf);
+      shown = -1; // (a new run always writes its first number)
       set(0);
       const tick = (now) => {
         if (t !== token) return;

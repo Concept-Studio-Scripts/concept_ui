@@ -19,7 +19,7 @@ local LAYOUT_CHOICES = {
     circle = { 'middle', 'bottom' },
     context = { 'right', 'left' },
     skill = { 'bottom', 'middle' },
-    chat = { 'top-left', 'middle-left', 'bottom-left' },
+    menu = { 'top-left', 'top-right', 'bottom-left', 'bottom-right' },
 }
 -- ox_lib / other UI libraries' names for the same places
 local LAYOUT_ALIASES = {
@@ -30,11 +30,75 @@ local LAYOUT_ALIASES = {
 
 local MAX_TEXT = 400
 
+-- Cut a string to at most max characters (not bytes), never inside a UTF-8 sequence.
+-- Broken bytes become U+FFFD, so the result is always valid UTF-8. Pure Lua, no utf8 lib needed.
+local REPL = '\239\191\189'
+
+local function seqLen(s, i, n)
+    local c = s:byte(i)
+    local len, lo, hi = 1, 0x80, 0xBF
+    if c < 0x80 then return 1
+    elseif c >= 0xC2 and c <= 0xDF then len = 2
+    elseif c >= 0xE0 and c <= 0xEF then
+        len = 3
+        if c == 0xE0 then lo = 0xA0 elseif c == 0xED then hi = 0x9F end
+    elseif c >= 0xF0 and c <= 0xF4 then
+        len = 4
+        if c == 0xF0 then lo = 0x90 elseif c == 0xF4 then hi = 0x8F end
+    else return nil end
+    if i + len - 1 > n then return nil end
+    local b = s:byte(i + 1)
+    if b < lo or b > hi then return nil end
+    for k = i + 2, i + len - 1 do
+        b = s:byte(k)
+        if b < 0x80 or b > 0xBF then return nil end
+    end
+    return len
+end
+
+---@param s any
+---@param max integer characters
+---@param ellipsis? boolean add "…" when something was cut
+---@return string
+function CUI.Cut(s, max, ellipsis)
+    s = tostring(s)
+    local n = #s
+    -- bytes past 4 per character can never be kept, so skip them up front
+    if n > max * 4 + 4 then s = s:sub(1, max * 4 + 4); n = #s end
+    local out, count, i = {}, 0, 1
+    local limit = (ellipsis and max > 1) and max - 1 or max
+    local keepEnd
+    while i <= n do
+        if count == limit and not keepEnd then keepEnd = #out end
+        if count == max then break end
+        local len = seqLen(s, i, n)
+        out[#out + 1] = len and s:sub(i, i + len - 1) or REPL
+        i = i + (len or 1)
+        count = count + 1
+    end
+    if i > n then return table.concat(out) end
+    if ellipsis and max > 1 then return table.concat(out, '', 1, keepEnd or #out) .. '\226\128\166' end
+    return table.concat(out)
+end
+
+--- Number of characters in a string (broken bytes count as one each).
+function CUI.Len(s)
+    s = tostring(s)
+    local n, i, count = #s, 1, 0
+    while i <= n do
+        i = i + (seqLen(s, i, n) or 1)
+        count = count + 1
+    end
+    return count
+end
+
+local cut = CUI.Cut
+
 local function text(v)
     if v == nil then return nil end
     v = tostring(v)
     if v == '' then return nil end
-    if #v > MAX_TEXT then v = v:sub(1, MAX_TEXT) end
+    v = cut(v, MAX_TEXT)
     return v
 end
 
@@ -54,7 +118,7 @@ function CUI.Type(t)
 end
 
 --- A valid place for one part of the UI, or the fallback.
----@param part 'notify'|'textui'|'progress'|'circle'|'context'|'skill'|'chat'
+---@param part 'notify'|'textui'|'progress'|'circle'|'context'|'skill'
 ---@param value any
 ---@param fallback string|nil
 ---@return string
@@ -113,6 +177,8 @@ function CUI.Build(a, b, c, d, defaults)
     end
 
     local color = data.iconColor or data.color
+    local icon = data.icon
+    if type(icon) == 'table' then icon = icon[2] end -- ox_lib's { prefix, name }
     local n = {
         id = text(data.id),
         title = text(data.title),
@@ -120,11 +186,23 @@ function CUI.Build(a, b, c, d, defaults)
         type = CUI.Type(data.type),
         duration = CUI.Duration(data.duration or data.length or data.time, defaults.duration),
         position = CUI.Place('notify', data.position, defaults.position),
-        icon = type(data.icon) == 'string' and data.icon:sub(1, 48) or nil,
+        icon = type(icon) == 'string' and icon:sub(1, 48) or nil,
         color = type(color) == 'string' and color:sub(1, 32) or nil,
+        anim = CUI.IconAnimation(data.iconAnimation),
+        showDuration = data.showDuration ~= false,
     }
     if not n.title and not n.message then return nil end
     return n
+end
+
+local ICON_ANIMATIONS = {
+    spin = true, spinPulse = true, spinReverse = true, pulse = true, beat = true,
+    fade = true, beatFade = true, bounce = true, shake = true,
+}
+
+--- ox_lib's iconAnimation names, or nil.
+function CUI.IconAnimation(a)
+    return ICON_ANIMATIONS[a] and a or nil
 end
 
 --- "[E] - Open door" -> key "E", text "Open door". Plain text keeps key = nil.
@@ -142,9 +220,7 @@ function CUI.SplitKey(s)
     return nil, s
 end
 
-CUI.CHAT_MODES = { fade = true, always = true, hidden = true }
-
--- Input dialog -----------------------------------------------------------------
+-- input dialog
 
 local INPUT_TYPES = {
     input = true, number = true, checkbox = true, select = true, slider = true, ['multi-select'] = true,
@@ -163,12 +239,12 @@ local function short(v, max)
     if v == nil then return nil end
     v = tostring(v)
     if v == '' then return nil end
-    return v:sub(1, max)
+    return cut(v, max)
 end
 
 local function optionValue(v)
     if type(v) == 'number' then return v end
-    return tostring(v):sub(1, 120)
+    return cut(v, 120)
 end
 
 local function inputOptions(list)
@@ -177,9 +253,9 @@ local function inputOptions(list)
     for i = 1, math.min(#list, MAX_OPTIONS) do
         local o = list[i]
         if type(o) == 'table' and o.value ~= nil then
-            out[#out + 1] = { value = optionValue(o.value), label = short(o.label, 120) or tostring(o.value):sub(1, 120) }
+            out[#out + 1] = { value = optionValue(o.value), label = short(o.label, 120) or cut(o.value, 120) }
         elseif type(o) == 'string' or type(o) == 'number' then
-            out[#out + 1] = { value = optionValue(o), label = tostring(o):sub(1, 120) }
+            out[#out + 1] = { value = optionValue(o), label = cut(o, 120) }
         end
     end
     return out
@@ -187,7 +263,7 @@ end
 
 local function defaultValue(v)
     local t = type(v)
-    if t == 'string' then return v:sub(1, 2000) end
+    if t == 'string' then return cut(v, 2000) end
     if t == 'number' then return finite(v) end
     if t == 'boolean' then return v end
     if t == 'table' then
@@ -249,5 +325,112 @@ function CUI.InputOptions(o)
     o = type(o) == 'table' and o or {}
     return { allowCancel = o.allowCancel ~= false, size = INPUT_SIZES[o.size] and o.size or 'md' }
 end
+
+-- text
+
+local function deepMerge(base, top)
+    local out = {}
+    if type(base) == 'table' then for k, v in pairs(base) do out[k] = v end end
+    if type(top) == 'table' then
+        for k, v in pairs(top) do
+            if type(v) == 'table' and type(out[k]) == 'table' then out[k] = deepMerge(out[k], v)
+            elseif type(v) == 'string' or type(v) == 'table' then out[k] = v end
+        end
+    end
+    return out
+end
+
+--- English, then the chosen language, then Config.Text: every word always has a value.
+---@param locales table|nil CUI.Locales
+---@param lang string|nil Config.Locale
+---@param overrides table|nil Config.Text
+---@return table
+function CUI.ResolveText(locales, lang, overrides)
+    locales = type(locales) == 'table' and locales or {}
+    local out = deepMerge(locales.en, locales[lang])
+    return deepMerge(out, overrides)
+end
+
+-- theme
+
+-- Panel colour, opacity and corners of each theme. Same table as THEMES in web/js/core.js
+-- (test/core.test.mjs checks they match).
+CUI.THEME_LOOK = {
+    default = { bg = { 16, 18, 22 }, opacity = 0.95, radius = 6 },
+    midnight = { bg = { 0, 0, 0 }, opacity = 0.92, radius = 0 },
+    light = { bg = { 255, 255, 255 }, opacity = 0.97, radius = 12 },
+}
+CUI.THEME_PRESETS = { 'default', 'midnight', 'light' }
+local PRESETS = {}
+for _, p in ipairs(CUI.THEME_PRESETS) do PRESETS[p] = true end
+
+local function hex(v)
+    if type(v) ~= 'string' then return nil end
+    v = v:match('^%s*(#%x%x%x%x%x%x)%s*$') or v:match('^%s*(#%x%x%x)%s*$')
+    return v and v:lower() or nil
+end
+
+local function clamp(v, lo, hi)
+    v = finite(v)
+    if not v then return nil end
+    return math.max(lo, math.min(hi, v))
+end
+
+--- Any theme input -> { preset, accent, background, opacity, radius, scale }. A string is a preset name.
+--- Missing or bad values are nil, so the preset's own look shows through.
+---@param t any
+---@return table
+function CUI.Theme(t)
+    if type(t) == 'string' then t = { preset = t } end
+    if type(t) ~= 'table' then t = {} end
+    return {
+        preset = PRESETS[t.preset] and t.preset or 'default',
+        accent = hex(t.accent),
+        background = hex(t.background),
+        opacity = clamp(t.opacity, 0.3, 1),
+        radius = clamp(t.radius, 0, 20),
+        scale = clamp(t.scale, 0.6, 2),
+    }
+end
+
+local function round2(v) return math.floor(v * 100 + 0.5) / 100 end
+
+--- A theme's panel colours and corners as CSS values: { bg, bg2, radius, light }.
+--- Same result as CNCore.themePanel in web/js/core.js.
+---@param t table|nil a theme from CUI.Theme
+---@return table
+function CUI.ThemePanel(t)
+    t = t or {}
+    local look = CUI.THEME_LOOK[t.preset] or CUI.THEME_LOOK.default
+    local r, g, b = look.bg[1], look.bg[2], look.bg[3]
+    local h = type(t.background) == 'string' and t.background:match('^#(%x+)$')
+    if h and #h == 3 then h = h:gsub('.', '%0%0') end
+    if h and #h == 6 then r, g, b = tonumber(h:sub(1, 2), 16), tonumber(h:sub(3, 4), 16), tonumber(h:sub(5, 6), 16) end
+    local op = (t.opacity and t.opacity > 0) and math.max(0.3, math.min(1, t.opacity)) or look.opacity
+    -- light: dark text reads better on it than white (luminance above 0.179), as in web/js/core.js
+    local function lin(v) v = v / 255 return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
+    local light = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.179
+    local function lift(v) return math.floor((light and v * 0.95 or v + (255 - v) * 0.07) + 0.5) end
+    return {
+        bg = ('rgba(%d, %d, %d, %g)'):format(r, g, b, round2(op)),
+        bg2 = ('rgba(%d, %d, %d, %g)'):format(lift(r), lift(g), lift(b), round2(math.min(1, op + 0.03))),
+        radius = t.radius and math.max(0, math.min(20, t.radius)) or look.radius,
+        light = light,
+    }
+end
+
+--- Two themes on top of each other: values set in `top` win.
+function CUI.MergeTheme(base, top)
+    local out = CUI.Theme(base)
+    if type(top) ~= 'table' then return out end
+    local t = CUI.Theme(top)
+    if top.preset ~= nil then out.preset = t.preset end
+    for _, k in ipairs({ 'accent', 'background', 'opacity', 'radius', 'scale' }) do
+        if t[k] ~= nil then out[k] = t[k] end
+    end
+    return out
+end
+
+if Config then CUI.Text = CUI.ResolveText(CUI.Locales, Config.Locale, Config.Text) end
 
 return CUI
