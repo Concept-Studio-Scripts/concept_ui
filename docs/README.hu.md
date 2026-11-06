@@ -2,7 +2,7 @@
 
 Ingyenes UI csomag FiveM-re a Concept Studiotól. Értesítések, interakciós promptok, progress barok, dialógusok, menük és skill checkek egy egységes, játékos stílusban, három témával és játékon belüli szerkesztővel. A hívások ugyanazokat az opciókat fogadják, mint az ox_lib, így az átállás többnyire csak átnevezés, a `cui_oxlib install` pedig minden ox_lib scriptet átküld ide, szerkesztés nélkül.
 
-![Concept UI: értesítések, context menü, input dialógus és radiális menü](images/preview.jpg)
+https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 [English](../README.md) · Magyar · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md)
 

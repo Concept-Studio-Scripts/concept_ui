@@ -2,7 +2,7 @@
 
 Ein kostenloses UI-Paket für FiveM von Concept Studio. Benachrichtigungen, Interaktions-Prompts, Fortschrittsbalken, Dialoge, Menüs und Skill-Checks in einem flachen Spiel-Look, mit drei Themes und einem Editor im Spiel. Die Aufrufe nehmen dieselben Optionen wie ox_lib, der Umstieg ist also meist nur ein Umbenennen, und `cui_oxlib install` holt jedes ox_lib-Script ohne Änderung herüber.
 
-![Concept UI: Benachrichtigungen, Kontextmenü, Eingabedialog und Radialmenü](images/preview.jpg)
+https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 [English](../README.md) · [Magyar](README.hu.md) · Deutsch · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md)
 
