@@ -1,5 +1,3 @@
-> Note for Kristof: this is a draft. Rewrite it in your own words before posting, and post it yourself. Concept UI is free. The download is the GitHub release zip; the Cfx rules also allow Discord (support only) and YouTube links. The repo stays private until you have tested it and changed the visibility yourself. Delete this note.
-
 # [FREE] Concept UI: notifications, menus, dialogs and more
 
 Concept UI is a free, open-source UI package for FiveM by Concept Studio. One resource gives your server one look for notifications, prompts, progress bars, dialogs, menus and skill checks. MIT licensed, no build step.
@@ -23,7 +21,7 @@ Upload these from `concept_ui_media` when posting, all recorded in the default t
 
 Full showcase video: `concept_ui_showcase.mp4`
 
-TODO Kristof: replace the GIFs and video with your own in-game recordings if you make new ones.
+TODO: replace the GIFs and video with your own in-game recordings if you make new ones.
 
 ## What's in it
 
@@ -69,7 +67,7 @@ The README is in English, Hungarian, German, Spanish, French, Italian, Polish an
 
 ## Performance
 
-TODO Kristof: resmon numbers from `docs/TEST_MATRIX.md`.
+TODO: resmon numbers from `docs/TEST_MATRIX.md`.
 
 | State | resmon |
 | --- | --- |
@@ -82,7 +80,7 @@ TODO Kristof: resmon numbers from `docs/TEST_MATRIX.md`.
 
 Download (zip, free): https://github.com/Concept-Studio-Scripts/concept_ui/releases/latest
 Source and docs: https://github.com/Concept-Studio-Scripts/concept_ui
-Preview video: TODO Kristof: YouTube link
+Preview video: TODO: YouTube link
 Support: https://discord.com/invite/HPTZzHHwe6
 
 | | |
@@ -95,5 +93,5 @@ Support: https://discord.com/invite/HPTZzHHwe6
 
 ## More from Concept Studio
 
-- Concept Chat, a chat in the same look, also free: TODO Kristof: link to the Concept Chat forum post once it is up. Download: https://github.com/Concept-Studio-Scripts/concept_chat/releases/latest
+- Concept Chat, a chat in the same look, also free: TODO: link to the Concept Chat forum post once it is up. Download: https://github.com/Concept-Studio-Scripts/concept_chat/releases/latest
 - Concept HUD and more on the store: https://store.conceptstudio.store

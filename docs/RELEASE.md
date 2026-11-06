@@ -20,7 +20,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 - [x] `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` builds `dist/concept_ui-1.0.0.zip` and checks it: LICENSE, THIRD_PARTY_LICENSES.md, README, CHANGELOG, every language file and README, no dev files (tests, tools, .git, dev docs).
 - [x] Lua syntax, Lua specs and the JavaScript tests pass.
 
-## Before you publish (Kristof)
+## Before you publish
 
 - [ ] Concept Bridge: the pull request that adds the `concept_ui` notify provider to concept_bridge is merged and released, so the bridge sends its notifications through Concept UI by default.
 - [ ] Concept Bridge 1.0.0 or newer is public with a release zip, because this resource does not start without it.
@@ -31,7 +31,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 - [ ] `cui_oxlib install`, restart, and a few ox_lib scripts (ox_inventory, ox_target, an ox_lib menu) use Concept UI.
 - [ ] resmon: idle, with a notification, with a menu open. Write the numbers into README.md (Performance) and docs/FORUM_POST.md.
 
-## Publishing (Kristof)
+## Publishing
 
 - [x] Set the date in CHANGELOG.md (2026-11-04). Change it if you publish on another day.
 - [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #2 (feature/release-1.0.0), #7, #8, #9, #10, #11, #12, #13 (cleanup/simplify), then #15 (release/1.0.0-rc) into release/1.0.0, then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
