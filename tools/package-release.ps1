@@ -22,7 +22,7 @@ $include = @(
 # Never in the zip, even if it sits in an included folder.
 $forbidden = @('theme.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
 # Files in docs/ that are only for us.
-$devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md')
+$devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md', 'DEVELOPMENT.md')
 $langs = 'hu', 'de', 'es', 'fr', 'it', 'pl', 'pt'
 
 $files = foreach ($item in $include) {
@@ -31,6 +31,8 @@ $files = foreach ($item in $include) {
     if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
 }
 $files = $files | Where-Object { -not ($_.Directory.Name -eq 'docs' -and $devDocs -contains $_.Name) }
+# docs/images holds the pictures for the GitHub page only
+$files = $files | Where-Object { $_.Directory.Name -ne 'images' }
 # backups/ holds copies of a server's framework files after cui_framework install: only its README ships
 $files = $files | Where-Object { -not ($_.Directory.Name -eq 'backups' -and $_.Name -ne 'README.md') }
 

@@ -1,5 +1,30 @@
 # Themes
 
+[README](../README.md) · [Components](COMPONENTS.md) · [Themes](THEMES.md) · [Switching](SWITCHING.md) · [Config](CONFIG.md) · [Troubleshooting](TROUBLESHOOTING.md) · [API](API.md)
+
+## The UI editor (/editui)
+
+Three looks: `default` (flat dark panels, Concept blue), `midnight` (black, sharp corners) and `light`. On top of a theme you can set the main colour, the panel colour and opacity, the corner size and the UI size. The UI size is relative to a 1920 x 1080 screen: on 1440p and 4K everything grows with the resolution, so the theme does not need a different size per monitor.
+
+In game, `/editui` opens the editor with a live preview. Save for me keeps the look on the player's own PC (KVP, no database); Reset and then Save for me goes back to the server's look, and `Config.PlayerThemes = false` turns this off. Save for everyone is for players with the ACE in `Config.EditPermission` (for example `add_ace group.admin concept_ui.edit allow`): it stores the look in `theme.json` and sends it to every player at once. `editui reset` in the server console goes back to `config.lua`.
+
+In `config.lua`: `Config.Theme = { preset = 'midnight', background = '#101216', opacity = 0.8, radius = 4 }` and `Config.Accent`.
+
+concept_chat has its own colours, set in its `/editchat`, and does not follow this look. The preset names are the same, so set both the same to match them. The values are below.
+
+From a script, for one player:
+
+```lua
+exports.concept_ui:SetTheme('light')                       -- or { preset, accent, background, opacity, radius, scale }
+exports.concept_ui:SetTheme(nil)                            -- back to the server's theme
+exports.concept_ui:GetTheme()
+exports.concept_ui:GetSharedTheme()                         -- the look as CSS-ready values, see docs/THEMES.md
+```
+
+Icons: with `Config.FontAwesome = true` (default) any Font Awesome name works (`'car'`, `'fa-solid fa-house'`), loaded from jsDelivr. Without it, or offline, names are matched to the built-in icon set.
+
+## Theme values for scripts
+
 concept_ui's theme names and values. concept_chat has the same preset names but its own colours, set in its `/editchat`; it does not follow `/editui`. To match the two, set both the same.
 
 ## Presets
