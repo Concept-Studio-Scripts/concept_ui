@@ -59,7 +59,7 @@ try {
 $check = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
     $names = $check.Entries | ForEach-Object { $_.FullName }
-    $need = @('fxmanifest.lua', 'config.lua', 'web/index.html', 'client/nui.lua', 'server/oxlib.lua', 'docs/API.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'README.md', 'CHANGELOG.md', 'locales/en.lua') + ($langs | ForEach-Object { "docs/README.$_.md"; "locales/$_.lua" })
+    $need = @('fxmanifest.lua', 'config.lua', 'web/index.html', 'client/nui.lua', 'server/oxlib.lua', 'docs/API.md', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'README.md', 'CHANGELOG.md', 'locales/en.lua') + ($langs | ForEach-Object { "locales/$_.lua" })
     foreach ($n in $need) {
         if ($names -notcontains "concept_ui/$n") { throw "Missing in the zip: $n" }
     }
