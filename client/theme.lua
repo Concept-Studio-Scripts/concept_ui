@@ -11,7 +11,7 @@ do
     local raw = GetResourceKvpString(KVP)
     if raw and raw ~= '' then
         local ok, t = pcall(json.decode, raw)
-        if ok and type(t) == 'table' then playerTheme = CUI.Theme(t) end
+        if ok and type(t) == 'table' then playerTheme = CUI.ThemeOverrides(t) end
     end
 end
 
@@ -126,7 +126,9 @@ RegisterNUICallback('editorSave', function(data, cb)
         return
     end
     if Config.PlayerThemes == false then return push() end
-    if data.same then
+    -- only what the player changed: the rest keeps following the server's look
+    theme = CUI.ThemeOverrides(data.theme)
+    if data.same or next(theme) == nil then
         -- same as the server's look: keep following it
         playerTheme = nil
         DeleteResourceKvp(KVP)

@@ -26,6 +26,8 @@ local function pageOption(o)
             end
         end
     end
+    local checked = nil
+    if type(o.checked) == 'boolean' then checked = o.checked end
     local icon = o.icon
     if type(icon) == 'table' then icon = icon[2] end
     return {
@@ -37,7 +39,7 @@ local function pageOption(o)
         colorScheme = type(o.colorScheme) == 'string' and o.colorScheme or nil,
         values = values,
         defaultIndex = tonumber(o.defaultIndex),
-        checked = type(o.checked) == 'boolean' and o.checked or nil,
+        checked = checked, -- false must stay false: it marks an unticked checkbox
     }
 end
 

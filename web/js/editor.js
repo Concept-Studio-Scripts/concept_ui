@@ -140,7 +140,10 @@
   function close(scope) {
     if (!open) return;
     open = false;
-    CUI.post(scope ? "editorSave" : "editorClose", scope ? { theme, scope, same: same(theme, base) } : {});
+    // "me" sends only what differs from the server's look, so later server changes still reach the player
+    const mine = {};
+    KEYS.forEach((k) => { if ((theme[k] ?? null) !== (base[k] ?? null)) mine[k] = theme[k]; });
+    CUI.post(scope ? "editorSave" : "editorClose", scope ? { theme: scope === "me" ? mine : theme, scope, same: same(theme, base) } : {});
     CUI.popOut(back.firstChild, () => !open && back.classList.remove("open"), "translateX(30px)");
   }
 

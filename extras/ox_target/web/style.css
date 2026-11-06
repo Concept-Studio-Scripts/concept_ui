@@ -57,6 +57,11 @@ p { margin: 0; }
   display: flex;
   flex-direction: column;
   gap: calc(5px * var(--scale));
+  /* many options: stay on screen and scroll */
+  max-height: calc(50vh - 24px * var(--scale));
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
 }
 
 .option {

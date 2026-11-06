@@ -393,6 +393,19 @@ function CUI.Theme(t)
     }
 end
 
+--- Only the theme values `t` sets, cleaned: a player's own look on top of the server's.
+--- Values it leaves out keep following the server.
+---@return table
+function CUI.ThemeOverrides(t)
+    if type(t) == 'string' then t = { preset = t } end
+    if type(t) ~= 'table' then return {} end
+    local full, out = CUI.Theme(t), {}
+    for _, k in ipairs({ 'preset', 'accent', 'background', 'opacity', 'radius', 'scale' }) do
+        if t[k] ~= nil and full[k] ~= nil then out[k] = full[k] end
+    end
+    return out
+end
+
 local function round2(v) return math.floor(v * 100 + 0.5) / 100 end
 
 --- A theme's panel colours and corners as CSS values: { bg, bg2, radius, light }.
@@ -407,9 +420,11 @@ function CUI.ThemePanel(t)
     if h and #h == 3 then h = h:gsub('.', '%0%0') end
     if h and #h == 6 then r, g, b = tonumber(h:sub(1, 2), 16), tonumber(h:sub(3, 4), 16), tonumber(h:sub(5, 6), 16) end
     local op = (t.opacity and t.opacity > 0) and math.max(0.3, math.min(1, t.opacity)) or look.opacity
-    -- light: dark text reads better on it than white (luminance above 0.179), as in web/js/core.js
+    -- light: dark text reads better on it than white (luminance above 0.179), as in web/js/core.js.
+    -- Judged on what the player sees: the panel over a dark game scene at its opacity.
     local function lin(v) v = v / 255 return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
-    local light = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.179
+    local function seen(v, s) return v * op + s * (1 - op) end
+    local light = 0.2126 * lin(seen(r, 24)) + 0.7152 * lin(seen(g, 26)) + 0.0722 * lin(seen(b, 30)) > 0.179
     local function lift(v) return math.floor((light and v * 0.95 or v + (255 - v) * 0.07) + 0.5) end
     return {
         bg = ('rgba(%d, %d, %d, %g)'):format(r, g, b, round2(op)),

@@ -83,8 +83,10 @@
     const own = rgb(t.background);
     const [r, g, b] = own ? own.split(",").map(Number) : look.bg;
     const op = t.opacity > 0 ? Math.max(0.3, Math.min(1, t.opacity)) : look.opacity;
-    // light: dark text reads better on it than white (luminance above 0.179, where both read the same)
-    const light = luminance([r, g, b]) > 0.179;
+    // light: dark text reads better on it than white (luminance above 0.179, where both read the same).
+    // Judged on what the player sees: the panel over a dark game scene at its opacity (as in sanitize.lua).
+    const SCENE = [24, 26, 30];
+    const light = luminance([r, g, b].map((v, i) => v * op + SCENE[i] * (1 - op))) > 0.179;
     const lift = (v) => Math.round(light ? v * 0.95 : v + (255 - v) * 0.07);
     return {
       bg: `rgba(${r}, ${g}, ${b}, ${round2(op)})`,
