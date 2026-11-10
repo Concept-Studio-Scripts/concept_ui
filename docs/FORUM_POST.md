@@ -1,6 +1,6 @@
 # [FREE] Concept UI: notifications, menus, dialogs and more
 
-Concept UI is a free, open-source UI package for FiveM by Concept Studio. One resource gives your server one look for notifications, prompts, progress bars, dialogs, menus and skill checks. MIT licensed, no build step.
+Concept UI is a free, open-source UI package for FiveM by Concept Studio. One resource gives your server one look for notifications, prompts, progress bars, dialogs, menus and skill checks. GPL-3.0 licensed, no build step.
 
 Questions, ideas or help: our Discord, https://discord.com/invite/HPTZzHHwe6. You do not need it to download or run the script; the download is further down.
 

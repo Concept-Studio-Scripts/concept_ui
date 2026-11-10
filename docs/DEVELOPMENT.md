@@ -32,7 +32,7 @@ lua test/oxlib_spec.lua
 node --test test/core.test.mjs
 ```
 
-They also run on every push and pull request (`.github/workflows/test.yml`). The JavaScript tests check that the Lua and JavaScript layout tables match and that every file the manifest lists exists.
+They also run on every push and pull request (`.github/workflows/ci.yml`). The JavaScript tests check that the Lua and JavaScript layout tables match and that every file the manifest lists exists.
 
 The in-game checklist and results are in [TEST_MATRIX.md](TEST_MATRIX.md).
 

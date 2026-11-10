@@ -33,12 +33,12 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 
 ## Publishing
 
-- [x] Set the date in CHANGELOG.md (2026-11-04). Change it if you publish on another day.
-- [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #2 (feature/release-1.0.0), #7, #8, #9, #10, #11, #12, #13 (cleanup/simplify), then #15 (release/1.0.0-rc) into release/1.0.0, then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
-- [ ] On `main`, run `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` once more and check the zip name and version.
-- [ ] After testing, make the repository public yourself (Settings, General, Danger Zone, Change visibility). It stays private until then.
+Merging the standard release workflow makes release-please open a `chore(main): release 1.0.0` PR. Nothing is published until that PR is merged. The flow is described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [ ] Change the date in the 1.0.0 part of CHANGELOG.md through a normal PR if you publish on another day.
+- [ ] Merge the release PR once it is green. The workflow tags `v1.0.0`, builds the zip and publishes the GitHub release titled `concept_ui v1.0.0` with the 1.0.0 notes.
+- [ ] After testing, make the repository public yourself (Settings, General, Danger Zone, Change visibility).
 - [ ] Set the description and topics from the top of this file (the gear next to About on the repo page).
-- [ ] Create the GitHub release: tag `v1.0.0` on `main`, title `Concept UI 1.0.0`, text from the 1.0.0 part of CHANGELOG.md, attach `dist/concept_ui-1.0.0.zip`.
 - [ ] Check that the release download works while logged out (a private window).
 - [ ] Post the forum thread from docs/FORUM_POST.md in Releases, after rewriting it in your own words. Upload the GIFs, fill in resmon, delete the note at the top.
 - [ ] Put the forum link into the other resource's forum post ("More from Concept Studio").

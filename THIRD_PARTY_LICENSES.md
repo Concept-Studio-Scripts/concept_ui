@@ -36,7 +36,16 @@ SOFTWARE.
 
 ## Font Awesome Free (loaded at runtime, not bundled)
 
-With `Config.FontAwesome = true` the page loads Font Awesome Free 6.5.2 from jsDelivr. Icons: CC BY 4.0, fonts: SIL OFL 1.1, code: MIT (https://fontawesome.com/license/free).
+With `Config.FontAwesome = true` the page loads Font Awesome Free 6.5.2 from jsDelivr. The ox_target page in `extras/ox_target` always loads it the same way. Icons: CC BY 4.0, fonts: SIL OFL 1.1, code: MIT (https://fontawesome.com/license/free).
+
+## Runtime dependencies (not bundled)
+
+| Resource | License | Source |
+| --- | --- | --- |
+| concept_bridge (Concept Bridge) | GPL-3.0 | https://github.com/Concept-Studio-Scripts/concept_bridge |
+| ox_lib | LGPL-3.0 | https://github.com/overextended/ox_lib |
+
+These are separate resources and are not distributed in this package. ox_lib is required by Concept Bridge. Option names follow ox_lib's public API for compatibility. `cui_oxlib install` adds small hook lines to the server's own ox_lib copy; ox_lib itself is not included here.
 
 # SIL Open Font License, Version 1.1
 
@@ -132,6 +141,4 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
-
----
 

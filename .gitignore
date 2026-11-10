@@ -6,3 +6,5 @@ theme.json
 dist/
 # cui_framework install backups
 backups/*.lua
+# written by tools/check-release.mjs during a tagged release
+release-notes.md
