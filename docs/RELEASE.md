@@ -6,7 +6,7 @@ Developer notes for publishing. Not in the release zip.
 
 Free UI package for FiveM: notifications, prompts, progress, dialogs, context, list and radial menus, skill check, themes and an in-game editor. ox_lib compatible, needs Concept Bridge.
 
-Website: https://store.conceptstudio.store (or leave it empty)
+Website: https://conceptstudio.store (or leave it empty)
 
 ## GitHub topics
 

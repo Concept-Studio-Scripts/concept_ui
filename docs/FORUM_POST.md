@@ -94,4 +94,4 @@ Support: https://discord.com/invite/HPTZzHHwe6
 ## More from Concept Studio
 
 - Concept Chat, a chat in the same look, also free: TODO: link to the Concept Chat forum post once it is up. Download: https://github.com/Concept-Studio-Scripts/concept_chat/releases/latest
-- Concept HUD and more on the store: https://store.conceptstudio.store
+- Concept HUD and more on the store: https://conceptstudio.store

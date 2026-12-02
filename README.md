@@ -77,7 +77,7 @@ Every part with examples: [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ## Support
 
-Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
+Made by Concept Studio. More scripts: [conceptstudio.store](https://conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
 
 ## License
 

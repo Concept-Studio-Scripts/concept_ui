@@ -605,4 +605,4 @@ Common problems and what to do about them.
 
 Free and open source. Code: GPL-3.0 (see `LICENSE`). Copyright (C) 2026 Concept Studio. `extras/ox_target` is based on ox_target's page and keeps its MIT license (Overextended). Fonts: Barlow, Barlow Condensed and Syne, SIL OFL 1.1. Font Awesome Free loads from jsDelivr when enabled (icons CC BY 4.0, fonts OFL). See `THIRD_PARTY_LICENSES.md`.
 
-Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
+Made by Concept Studio. More scripts: [conceptstudio.store](https://conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
