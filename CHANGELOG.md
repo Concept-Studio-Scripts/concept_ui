@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.
+
 ## 1.0.0 (2026-11-04)
 
 ### Added
