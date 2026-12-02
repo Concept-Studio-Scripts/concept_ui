@@ -26,7 +26,6 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, ox-lib, ox-core, qbox, qbco
 - [ ] Concept Bridge 1.0.0 or newer is public with a release zip, because this resource does not start without it.
 - [ ] On a test server with the bridge: `ensure concept_ui` starts with no warnings and the console shows `bridge: <version>`.
 - [ ] Without concept_bridge: FiveM refuses to start concept_ui with `Could not find dependency concept_bridge`.
-- [ ] `/cstest` in game: every line passes (run it on ox_core or Qbox and once on ESX if you can).
 - [ ] `/cuidemo` once through in each theme, and `/editui` save as player and as admin.
 - [ ] `cui_oxlib install`, restart, and a few ox_lib scripts (ox_inventory, ox_target, an ox_lib menu) use Concept UI.
 - [ ] resmon: idle, with a notification, with a menu open. Write the numbers into README.md (Performance) and docs/FORUM_POST.md.

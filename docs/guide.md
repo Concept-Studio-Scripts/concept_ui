@@ -34,7 +34,6 @@ Use this guide with your installed version's changelog.
 | --- | --- | --- |
 | `/editui` | players, admins | The theme editor. Save for me, or Save for everyone with `concept_ui.edit` |
 | `/cuidemo` | `concept_ui.edit` | Shows every part once |
-| `/cstest` | `concept_ui.edit` | Tests everything in game and writes a report |
 | `cui_oxlib install` / `status` / `remove` | server console | Send every ox_lib script's UI here |
 | `cui_framework install` / `status` / `uninstall` | server console | The same for QBCore and ESX notifications |
 | `editui reset` | server console | Back to the look in `config.lua` |
@@ -362,7 +361,7 @@ The eye asks concept_ui for its theme with a NUI callback. A server that turns o
 
 ### Concept Bridge
 
-concept_ui needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. The bridge tells concept_ui which framework runs (shown in the startup line and the `/cstest` report), so concept_ui itself has no framework code.
+concept_ui needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. The bridge tells concept_ui which framework runs (shown in the startup line), so concept_ui itself has no framework code.
 
 FiveM cannot check versions in `dependency`, so an older bridge is not caught at start. Use 1.0.0 or newer.
 
@@ -409,7 +408,6 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.Radial` | `{ enabled = true, key = 'z', hold = false }` | Radial menu on/off, key, hold to open |
 | `Config.Text` | `{}` | Override single words of the language file |
 | `Config.Demo` | `{ command = 'cuidemo', permission = 'concept_ui.edit' }` | /cuidemo command and its ACE; false removes it |
-| `Config.Selftest` | `{ enabled = true, command = 'cuitest', combined = 'cstest', permission = 'concept_ui.edit' }` | /cuitest and /cstest self-test, writes selftest_results.md/.json |
 | `Config.OxLibAutoPatch` | `false` | Run cui_oxlib install on its own at start |
 | `Config.OxLibHint` | `true` | Console hint while ox_lib still draws its own UI |
 | `Config.Takeover` | `{ qb = true, esx = true, oxlib = true }` | Which framework UIs cui_framework hands over; false = leave alone |
@@ -438,7 +436,7 @@ Real problems (a menu id that does not exist, a callback that errors) always pri
 
 ### Performance
 
-The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [TEST_MATRIX.md](https://github.com/Concept-Studio-Scripts/concept_ui/blob/main/docs/TEST_MATRIX.md).
+The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events.
 
 ## API reference
 
@@ -553,7 +551,6 @@ The `concept_ui:theme`, `concept_ui:openEditor`, `concept_ui:demo`, `concept_ui:
 | `/uitest <part>` | `Config.Debug` | one part: notify, prompt, keys, progress, circle, alert, input, context, menu, radial, skill |
 | `cui_oxlib install`, `status`, `remove` | server console | the ox_lib hand-over |
 | `cui_framework install`, `status`, `uninstall` | server console | the qb-core and es_extended hand-over, backups go to `backups/` |
-| `/cuitest`, `/cstest` | ACE `concept_ui.edit` (`Config.Selftest.permission`) | self-test, writes `selftest_results.md`; `/cstest` also runs concept_chat's test (`Config.Selftest`) |
 | Radial key (Z) | everyone | `Config.Radial.key`, rebindable in Key Bindings |
 
 ## ox_lib coverage

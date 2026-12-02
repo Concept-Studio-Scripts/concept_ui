@@ -32,18 +32,6 @@ local function oxlib()
     return ('%s%s'):format(version('ox_lib'), patched and ' (patched)' or '')
 end
 
---- The same facts as a table, for the self-test report.
-function CUI.ServerInfo()
-    return {
-        version = version(RES),
-        bridge = started('concept_bridge') and version('concept_bridge') or 'not running',
-        framework = framework(),
-        chat = chat(),
-        oxlib = oxlib(),
-        hud = started('concept_hud') and 'yes' or 'no',
-    }
-end
-
 CreateThread(function()
     -- let the other resources in server.cfg start first
     Wait(2000)

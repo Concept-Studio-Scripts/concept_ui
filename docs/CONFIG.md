@@ -37,7 +37,6 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.Radial` | `{ enabled = true, key = 'z', hold = false }` | Radial menu on/off, key, hold to open |
 | `Config.Text` | `{}` | Override single words of the language file |
 | `Config.Demo` | `{ command = 'cuidemo', permission = 'concept_ui.edit' }` | /cuidemo command and its ACE; false removes it |
-| `Config.Selftest` | `{ enabled = true, command = 'cuitest', combined = 'cstest', permission = 'concept_ui.edit' }` | /cuitest and /cstest self-test, writes selftest_results.md/.json |
 | `Config.OxLibAutoPatch` | `false` | Run cui_oxlib install on its own at start |
 | `Config.OxLibHint` | `true` | Console hint while ox_lib still draws its own UI |
 | `Config.Takeover` | `{ qb = true, esx = true, oxlib = true }` | Which framework UIs cui_framework hands over; false = leave alone |
@@ -67,4 +66,4 @@ Real problems (a menu id that does not exist, a callback that errors) always pri
 
 ## Performance
 
-The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events. The in-game `resmon` numbers are tracked in [TEST_MATRIX.md](TEST_MATRIX.md).
+The only loop that always runs is a 250 ms visibility check (pause menu, concept_hud blocked) in `client/layout.lua`. Menus and progress bars run a per-frame loop only while they are open; everything else waits for events.

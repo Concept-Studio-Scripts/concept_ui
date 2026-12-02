@@ -133,19 +133,6 @@ Config.Demo = {
     permission = 'concept_ui.edit',
 }
 
--- self-test
-
--- /cuitest walks through every part on its own, asks Y/N where only your eyes can tell, and writes
--- selftest_results.md and .json into this folder. /cstest runs it and then concept_chat's test.
--- Only for players with the ACE (add_ace group.admin concept_ui.edit allow). Nothing is saved for the
--- player, no money or items are touched. enabled = false removes both commands.
-Config.Selftest = {
-    enabled = true,
-    command = 'cuitest',
-    combined = 'cstest',
-    permission = 'concept_ui.edit',
-}
-
 -- ox_lib: ox scripts call ox_lib, which draws its own UI. "cui_oxlib install" in the server console adds
 -- one line to each of its UI functions so they come here instead (any ox_lib version; "cui_oxlib remove"
 -- undoes it). With AutoPatch it happens on its own at start, also after an ox_lib update.
