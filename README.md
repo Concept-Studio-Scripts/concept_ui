@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 - Three themes (default, midnight, light), any main colour, and `/editui` to change the look in game, for yourself or for the whole server
 - Hand-over for scripts you cannot edit: ox_lib, QBCore and ESX notifications, plus an ox_target eye in the same look
 - Scales with the screen resolution, text stays readable on any colour, eight languages, UI sounds and controller support
-- `/cuidemo` shows every part once, `/cstest` tests everything in game
+- `/cuidemo` shows every part once
 
 The chat is a separate free resource: [concept_chat](https://github.com/Concept-Studio-Scripts/concept_chat).
 
@@ -57,7 +57,6 @@ Every part with examples: [docs/COMPONENTS.md](docs/COMPONENTS.md).
 | --- | --- | --- |
 | `/editui` | players, admins | The theme editor. Save for me, or Save for everyone with `concept_ui.edit` |
 | `/cuidemo` | `concept_ui.edit` | Shows every part once |
-| `/cstest` | `concept_ui.edit` | Tests everything in game and writes a report |
 | `cui_oxlib install` / `status` / `remove` | server console | Send every ox_lib script's UI here |
 | `cui_framework install` / `status` / `uninstall` | server console | The same for QBCore and ESX notifications |
 | `editui reset` | server console | Back to the look in `config.lua` |

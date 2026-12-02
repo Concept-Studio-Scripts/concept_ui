@@ -61,13 +61,13 @@ add_ace group.admin concept_ui.edit allow
 
 4. Run `cui_oxlib install` in the server console once and restart, so ox_lib scripts use Concept UI too.
 5. If you like, copy `extras/ox_target/web` over `ox_target/web` for the matching eye.
-6. In game, `/cuidemo` shows every part and `/cstest` tests them.
+6. In game, `/cuidemo` shows every part.
 
 The README is in English, Hungarian, German, Spanish, French, Italian, Polish and Portuguese.
 
 ## Performance
 
-TODO: resmon numbers from `docs/TEST_MATRIX.md`.
+TODO: resmon numbers.
 
 | State | resmon |
 | --- | --- |

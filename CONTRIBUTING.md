@@ -4,7 +4,7 @@ Create a focused branch from `main` and use Conventional Commits for commits and
 
 Organization members can merge a green PR without another approval. Resolve valid review findings before merging.
 
-Keep the owner guide in [docs/guide.md](docs/guide.md) and update it in the same PR as the behavior it describes, along with the matching page in `docs/` that ships in the ZIP. Release ZIPs do not include the guide. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md) and [docs/RELEASE.md](docs/RELEASE.md) are developer notes.
+Keep the owner guide in [docs/guide.md](docs/guide.md) and update it in the same PR as the behavior it describes, along with the matching page in `docs/` that ships in the ZIP. Release ZIPs do not include the guide. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/RELEASE.md](docs/RELEASE.md) are developer notes.
 
 Thanks for helping. A few rules keep the code easy to read and safe to run on any server.
 
@@ -25,8 +25,6 @@ node --test test/release-workflow.test.mjs test/manual-changelog.test.mjs test/r
 lua test/sanitize_spec.lua
 lua test/oxlib_spec.lua
 lua test/framework_spec.lua
-lua test/selftest_spec.lua
-node --check web/js/selftest.js
 node --test test/core.test.mjs
 pwsh ./tools/package-release.ps1
 ```

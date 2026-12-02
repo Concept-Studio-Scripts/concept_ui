@@ -34,8 +34,6 @@ node --test test/core.test.mjs
 
 They also run on every push and pull request (`.github/workflows/ci.yml`). The JavaScript tests check that the Lua and JavaScript layout tables match and that every file the manifest lists exists.
 
-The in-game checklist and results are in [TEST_MATRIX.md](TEST_MATRIX.md).
-
 The UI also runs in a normal browser: serve the `web` folder with any local web server (for example `python -m http.server -d web`) to get demo buttons for every part.
 
 ## Release

@@ -6,11 +6,10 @@
 
 ### Added
 
-- concept_bridge 1.0.0 or newer is required (`dependency 'concept_bridge'`). The framework name and data come from the bridge. The startup line and the `/cstest` report show the bridge version.
+- concept_bridge 1.0.0 or newer is required (`dependency 'concept_bridge'`). The framework name and data come from the bridge. The startup line shows the bridge version.
 - The README in eight languages (`docs/README.<lang>.md`). The zip now has `docs/`.
 - Everything scales with the screen resolution (1920 x 1080 base) times the theme size, so 1440p and 4K screens get a matching size without editing the theme.
 - `cui_framework install | status | uninstall`: QBCore and ESX notifications (and ox_lib, same as `cui_oxlib`) show in concept_ui. One guarded line per framework, a backup in `backups/`, a warning at start while a framework is not covered (`Config.Takeover`). `extras/esx_notify` is a stand-in for ESX's own esx_notify, so ESX needs no edits at all.
-- `/cuitest` and `/cstest`: one command tests every part in game with captions and yes / no questions, checks exports, ox_lib return values, focus and props, sweeps themes, sizes, languages and unicode, measures frame times, and writes `selftest_results.md` and `.json`. `/cstest` runs concept_chat's test too. Settings in `Config.Selftest`; docs/TEST_MATRIX.md is now four steps.
 - Text limits count characters, not bytes. Long text is cut on a character boundary, so accents, Cyrillic or emoji never end in a broken `�` (`CUI.Cut`, `CUI.Len`).
 - Enter is ignored while a Chinese, Japanese or Korean input method is still composing.
 - Right-to-left text (Arabic, Hebrew) picks its own direction. Long words wrap instead of leaving the box, and long prompt labels end in `…`.

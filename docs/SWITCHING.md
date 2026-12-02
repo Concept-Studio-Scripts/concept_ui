@@ -59,7 +59,7 @@ The eye asks concept_ui for its theme with a NUI callback. A server that turns o
 
 ## Concept Bridge
 
-concept_ui needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. The bridge tells concept_ui which framework runs (shown in the startup line and the `/cstest` report), so concept_ui itself has no framework code.
+concept_ui needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. The bridge tells concept_ui which framework runs (shown in the startup line), so concept_ui itself has no framework code.
 
 FiveM cannot check versions in `dependency`, so an older bridge is not caught at start. Use 1.0.0 or newer.
 
