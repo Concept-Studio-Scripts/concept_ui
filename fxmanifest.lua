@@ -56,3 +56,14 @@ files {
     'web/js/*.js',
     'web/fonts/*',
 }
+
+-- Open source (GPL-3.0): keep every Lua file readable when uploaded to the Cfx portal.
+escrow_ignore {
+    '*.lua',
+    'client/*.lua',
+    'server/*.lua',
+    'shared/*.lua',
+    'locales/*.lua',
+    'types/*.lua',
+    'extras/esx_notify/*.lua',
+}
