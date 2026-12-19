@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { loadPage } from "./support/page.mjs";
 
 const C = createRequire(import.meta.url)("../web/js/core.js");
 
@@ -122,6 +123,15 @@ test("alert markdown is escaped first", () => {
   assert.equal(C.miniMarkdown("<img src=x onerror=alert(1)> **x**"), "&lt;img src=x onerror=alert(1)&gt; <b>x</b>");
 });
 
+test("Enter in an alert presses the focused button", () => {
+  for (const [focus, want] of [["cancel", "cancel"], ["confirm", "confirm"]]) {
+    const page = loadPage("alert.js");
+    page.emit("alert", { show: true, header: "Sell vehicle" });
+    page.created[0].querySelector(`[data-r="${focus}"]`).focus();
+    page.press("Enter");
+    assert.deepEqual(page.posts, [{ name: "alertResult", result: want }]);
+  }
+});
 
 const MIXED = "Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี 👍 👨‍👩‍👧 e\u0301 " + "a".repeat(300);
 
