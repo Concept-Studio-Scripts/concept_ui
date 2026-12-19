@@ -27,8 +27,7 @@ Client helpers live on one global table, `CUI`; nothing else is global.
 ## Tests
 
 ```bash
-lua test/sanitize_spec.lua
-lua test/oxlib_spec.lua
+for f in test/*_spec.lua; do lua "$f" || break; done
 node --test test/core.test.mjs
 ```
 

@@ -40,7 +40,7 @@ jobs:
       - name: Lua syntax
         run: for f in config.lua fxmanifest.lua locales/*.lua shared/*.lua client/*.lua server/*.lua; do luac -p "$f"; done
       - name: Lua tests
-        run: lua test/sanitize_spec.lua && lua test/oxlib_spec.lua && lua test/framework_spec.lua
+        run: for f in test/*_spec.lua; do lua "$f"; done
       - name: JavaScript tests
         run: node --test test/core.test.mjs
       - name: Verify resource package

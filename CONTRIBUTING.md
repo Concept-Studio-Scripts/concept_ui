@@ -8,7 +8,7 @@ Keep the owner guide in [docs/guide.md](docs/guide.md) and update it in the same
 
 Thanks for helping. A few rules keep the code easy to read and safe to run on any server.
 
-- Run the tests before you open a pull request: `lua test/sanitize_spec.lua`, `lua test/oxlib_spec.lua` and `node --test test/core.test.mjs`. CI runs them too.
+- Run the tests before you open a pull request: every `test/*_spec.lua` with `lua`, and `node --test test/core.test.mjs`. CI runs them too.
 - Client helpers live on one global table, `CUI`. Keep everything else `local`.
 - Anything that reaches the page goes through `shared/sanitize.lua` or a check in the file that sends it. Text is shown with `textContent`; the only HTML is the escaped alert markdown.
 - Two tables live in Lua and JavaScript and must match: the layout choices (`LAYOUT_CHOICES` in `shared/sanitize.lua`, `LAYOUT` in `web/js/core.js`) and the themes (`CUI.THEME_LOOK`, `THEMES`). A test fails when they drift.
@@ -22,9 +22,7 @@ Thanks for helping. A few rules keep the code easy to read and safe to run on an
 ```sh
 node tools/check-release.mjs
 node --test test/release-workflow.test.mjs test/manual-changelog.test.mjs test/release-policy.test.mjs
-lua test/sanitize_spec.lua
-lua test/oxlib_spec.lua
-lua test/framework_spec.lua
+for f in test/*_spec.lua; do lua "$f" || break; done
 node --test test/core.test.mjs
 pwsh ./tools/package-release.ps1
 ```
