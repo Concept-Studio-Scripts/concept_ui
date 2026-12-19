@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { loadPage } from "./support/page.mjs";
 
 const C = createRequire(import.meta.url)("../web/js/core.js");
 
@@ -56,6 +57,20 @@ test("skill check difficulty and hits", () => {
     const s = C.skillZoneStart(50, r);
     assert.ok(s >= 100 && s + 50 <= 360);
   }
+});
+
+test("a skill check started right after a cancelled one keeps its own rounds", () => {
+  const page = loadPage("skill.js");
+  page.emit("skill", { show: true, id: 1, difficulty: ["easy", "easy"], inputs: ["e"] });
+  const zone = page.created[0].querySelector(".cn-s-zone");
+  const start = (-Number(zone.attrs["stroke-dashoffset"]) / (2 * Math.PI * 44)) * 360;
+  page.frame(((start + 10) / 360) * 1900); // one turn takes 1900 ms
+  page.press("e"); // the next round is due in a moment
+  page.emit("skill", { show: false });
+  page.emit("skill", { show: true, id: 2, difficulty: ["easy"], inputs: ["e"] });
+  const before = zone.attrs["stroke-dashoffset"];
+  page.runTimers();
+  assert.equal(zone.attrs["stroke-dashoffset"], before);
 });
 
 test("rgb takes arrays", () => {

@@ -78,7 +78,8 @@
     cancelAnimationFrame(run.raf);
     root.classList.add("hit");
     root.querySelector("svg").animate([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 220 });
-    setTimeout(() => run && stage(), 160);
+    const mine = run; // a check cancelled and started again meanwhile has its own rounds
+    setTimeout(() => run === mine && stage(), 160);
   }
 
   function start(m) {
