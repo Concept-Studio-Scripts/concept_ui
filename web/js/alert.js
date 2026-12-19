@@ -56,7 +56,11 @@
   window.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (!open) return;
-    if (e.key === "Enter") close("confirm");
+    if (e.key === "Enter") {
+      // Enter presses the focused button: after Tab to Cancel it must not confirm
+      e.preventDefault();
+      close(document.activeElement === btnCancel ? "cancel" : "confirm");
+    }
     else if (e.key === "Escape" && allowCancel) close("cancel");
   });
 

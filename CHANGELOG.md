@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Alert dialog: Enter on the focused Cancel button cancels. It confirmed before.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.
