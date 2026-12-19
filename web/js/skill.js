@@ -28,6 +28,7 @@
 
   function stage() {
     const s = run.stages[run.i];
+    run.paused = false;
     run.size = s.areaSize;
     run.speed = s.speedMultiplier;
     run.start = C.skillZoneStart(s.areaSize, Math.random());
@@ -69,12 +70,13 @@
   }
 
   function press(key) {
-    if (!run) return;
+    if (!run || run.paused) return; // (between two rounds the old key and zone are still there)
     if (key !== run.key || !C.skillHit(run.angle, run.start, run.size)) return finish(false);
     pips.children[run.i]?.classList.add("ok");
     CUI.sfx("select");
     run.i++;
     if (run.i >= run.stages.length) return finish(true);
+    run.paused = true;
     cancelAnimationFrame(run.raf);
     root.classList.add("hit");
     root.querySelector("svg").animate([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 220 });

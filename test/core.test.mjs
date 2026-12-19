@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { loadPage } from "./support/page.mjs";
 
 const C = createRequire(import.meta.url)("../web/js/core.js");
 
@@ -56,6 +57,24 @@ test("skill check difficulty and hits", () => {
     const s = C.skillZoneStart(50, r);
     assert.ok(s >= 100 && s + 50 <= 360);
   }
+});
+
+test("a double press counts for one skill check round", () => {
+  const page = loadPage("skill.js");
+  page.emit("skill", { show: true, id: 1, difficulty: ["easy", "easy"], inputs: ["e"] });
+  const zone = page.created[0].querySelector(".cn-s-zone");
+  const turnIntoZone = () => {
+    const start = (-Number(zone.attrs["stroke-dashoffset"]) / (2 * Math.PI * 44)) * 360;
+    page.frame(page.now + ((start + 10) / 360) * 1900); // one turn takes 1900 ms
+  };
+  turnIntoZone();
+  page.press("e");
+  page.press("e"); // again, before the next round starts
+  assert.deepEqual(page.posts, []);
+  page.runTimers();
+  turnIntoZone();
+  page.press("e");
+  assert.deepEqual(page.posts, [{ name: "skillResult", ok: true, id: 1 }]);
 });
 
 test("rgb takes arrays", () => {
