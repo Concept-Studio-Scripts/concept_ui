@@ -3,6 +3,7 @@
 
 local menus = {}
 local open = nil -- the open menu table
+local blocking = false -- the key loop in ShowMenu runs
 
 -- weapons, melee, phone arrows, pause and frontend back: the menu owns those keys while open
 local BLOCKED = { 24, 25, 37, 140, 141, 142, 143, 257, 263, 264, 172, 173, 174, 175, 176, 177, 194, 199, 200, 202, 322 }
@@ -71,7 +72,6 @@ local function ShowMenu(id, startIndex)
         return
     end
     if #menu.options == 0 then return end
-    local wasOpen = open ~= nil
     open = menu
 
     local options = {}
@@ -89,13 +89,16 @@ local function ShowMenu(id, startIndex)
         start = math.max(1, math.min(#options, math.floor(tonumber(startIndex) or 1))),
     })
 
-    if wasOpen then return end
+    -- a menu opened from another menu's callback finds the loop still running
+    if blocking then return end
+    blocking = true
     CreateThread(function()
         while open do
             DisablePlayerFiring(PlayerId(), true)
             for i = 1, #BLOCKED do DisableControlAction(0, BLOCKED[i], true) end
             Wait(0)
         end
+        blocking = false
     end)
 end
 exports('ShowMenu', ShowMenu)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- List menu: opening a menu from another one no longer adds a second key loop per step.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.
