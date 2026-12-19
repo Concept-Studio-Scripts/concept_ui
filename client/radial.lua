@@ -155,7 +155,8 @@ RegisterNUICallback('radialClick', function(data, cb)
     local item = list[index]
     if not item then return end
     local fromMenu = current
-    local res = (current and subMenus[current] and subMenus[current].__resource) or item.__resource
+    -- an item added to another script's submenu belongs to the script that added it
+    local res = item.__resource or (current and subMenus[current] and subMenus[current].__resource)
 
     if item.menu and subMenus[item.menu] then
         history[#history + 1] = { id = current or false }
