@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Radial menu: an export name in `onSelect` is called in the script that added the item, also inside another script's submenu.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.
