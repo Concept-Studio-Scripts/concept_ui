@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Skill check: the timer of a cancelled check no longer restarts a round of the next one.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.
