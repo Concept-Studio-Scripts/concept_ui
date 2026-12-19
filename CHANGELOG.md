@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ShowTextUI` with the same text but another `color`, `iconColor` or `iconAnimation` updates the open prompt.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cuitest`, `/cstest`, `Config.Selftest`). `/cuidemo` stays.

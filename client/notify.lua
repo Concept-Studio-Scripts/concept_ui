@@ -32,7 +32,10 @@ function CUI.ShowTextUI(text, opts)
     local icon = opts.icon
     if type(icon) == 'table' then icon = icon[2] end
     icon = type(icon) == 'string' and icon:sub(1, 64) or nil
-    local extra, sig = nil, (icon or '') .. '\0'
+    local iconColor = type(opts.iconColor) == 'string' and opts.iconColor or nil
+    local color = type(opts.color) == 'string' and opts.color or nil
+    local anim = CUI.IconAnimation(opts.iconAnimation)
+    local extra, sig = nil, table.concat({ icon or '', iconColor or '', color or '', tostring(anim or ''), '' }, '\0')
     if type(opts.keys) == 'table' then
         extra = {}
         for i = 1, math.min(#opts.keys, 4) do
@@ -53,10 +56,10 @@ function CUI.ShowTextUI(text, opts)
         text = label,
         keys = extra,
         icon = icon,
-        iconColor = type(opts.iconColor) == 'string' and opts.iconColor or nil,
-        anim = CUI.IconAnimation(opts.iconAnimation),
+        iconColor = iconColor,
+        anim = anim,
         position = position,
-        color = type(opts.color) == 'string' and opts.color or nil,
+        color = color,
     })
 end
 exports('ShowTextUI', CUI.ShowTextUI)
