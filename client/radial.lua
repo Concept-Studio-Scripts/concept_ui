@@ -197,7 +197,14 @@ AddEventHandler('onResourceStop', function(name)
         if items[i].__resource == name then table.remove(items, i) end
     end
     for id, sub in pairs(subMenus) do
-        if sub.__resource == name then subMenus[id] = nil end
+        if sub.__resource == name then
+            subMenus[id] = nil
+        else
+            -- its items in another script's submenu go too
+            for i = #sub.items, 1, -1 do
+                if sub.items[i].__resource == name then table.remove(sub.items, i) end
+            end
+        end
     end
     refresh()
 end)
